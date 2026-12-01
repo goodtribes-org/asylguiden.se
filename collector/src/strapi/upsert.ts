@@ -11,6 +11,45 @@ import type {
 /** Collectors publish Swedish-language statistics; the site's default locale is sv. */
 const DEFAULT_LOCALE = 'sv';
 
+/**
+ * Resolve a Strapi `country` documentId from its ISO-2 code, cached for the
+ * lifetime of the process. #6 made `country` a first-class dimension; a
+ * collector run touches one country, so this is looked up once, not per article.
+ *
+ * `country` is a localized type, so the lookup passes an explicit locale —
+ * without one Strapi searches the default locale and finds nothing.
+ */
+const countryIdCache = new Map<string, string | null>();
+
+async function resolveCountryId(
+  code: string,
+  locale: string,
+): Promise<string | null> {
+  const cached = countryIdCache.get(code);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  try {
+    const response = await strapiClient.get<StrapiListResponse<{ documentId: string }>>(
+      '/api/countries',
+      { params: { 'filters[code][$eq]': code, 'pagination[pageSize]': 1, locale } },
+    );
+    const found = response.data.data[0]?.documentId ?? null;
+    if (!found) {
+      logger.warn({ code }, 'Country not found in Strapi, article will have no country');
+    }
+    countryIdCache.set(code, found);
+    return found;
+  } catch (err) {
+    // A missing country must not stop a collector run: the article is still
+    // worth writing, and #6's backfill can assign the country afterwards.
+    logger.warn({ code, err }, 'Country lookup failed, article will have no country');
+    countryIdCache.set(code, null);
+    return null;
+  }
+}
+
 export async function findBySourceUrl(
   sourceUrl: string,
   locale: string,
@@ -34,7 +73,10 @@ export async function findBySourceUrl(
   return items.length > 0 ? items[0] : null;
 }
 
-export async function upsertArticle(payload: ArticlePayload): Promise<void> {
+export async function upsertArticle(
+  payload: ArticlePayload,
+  country?: { code: string; defaultLocale?: string },
+): Promise<void> {
   // Strapi requires `slug` and will not derive it from the title over the REST
   // API, so fill it in centrally rather than in every collector's transform.
   // Collector titles carry their period ("… 2026K1 – SCB"), so slugs stay
@@ -45,10 +87,15 @@ export async function upsertArticle(payload: ArticlePayload): Promise<void> {
   // invisible to the readers they were written for.
   const locale = payload.locale ?? DEFAULT_LOCALE;
 
-  const data: ArticlePayload = {
+  const countryId = country
+    ? await resolveCountryId(country.code, country.defaultLocale ?? DEFAULT_LOCALE)
+    : null;
+
+  const data = {
     ...payload,
     locale,
     slug: payload.slug ?? slugify(payload.title),
+    ...(countryId ? { country: countryId } : {}),
   };
 
   const existing = await findBySourceUrl(payload.sourceUrl, locale);
