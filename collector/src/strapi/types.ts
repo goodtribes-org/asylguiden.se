@@ -54,8 +54,12 @@ export type StrapiBlock =
 // Strapi Article payload for create/update
 export interface ArticlePayload {
   title: string;
-  /** Derived from the title in upsertArticle when a transform omits it. */
+  // Optional here, but required by Strapi. upsertArticle derives it from the
+  // title when a collector does not set one, so no collector has to remember.
   slug?: string;
+  // Defaults to sv in upsertArticle. Collectors emit Swedish prose, and leaving
+  // this unset filed every article under Strapi's default locale instead.
+  locale?: string;
   summary: string;
   content: StrapiBlock[];
   sourceUrl: string;

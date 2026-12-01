@@ -5,7 +5,7 @@ import { z } from 'zod';
  *
  * Deliberately permissive about fields we don't use (Zod objects ignore unknown
  * keys by default) and strict about the ones `transform.ts` does read — an
- * upstream rename of `asylum_seekers` should fail loudly here rather than
+ * upstream rename of `applied` should fail loudly here rather than
  * silently produce an article full of zeroes.
  */
 export const unhcrAsylumEntrySchema = z.object({
@@ -14,16 +14,16 @@ export const unhcrAsylumEntrySchema = z.object({
   coo_name: z.string().optional(),
   coa: z.string().optional(),
   coa_name: z.string().optional(),
-  asylum_seekers: z.number().nullable().optional(),
-  recognized_refugees: z.number().nullable().optional(),
-  rejected: z.number().nullable().optional(),
-  decisions_recognized: z.number().nullable().optional(),
-  decisions_other: z.number().nullable().optional(),
-  decisions_rejected: z.number().nullable().optional(),
-  decisions_closed: z.number().nullable().optional(),
-  decisions_total: z.number().nullable().optional(),
-  applied: z.number().nullable().optional(),
-  total: z.number().nullable().optional(),
+  // Field names are the ones the API actually returns, verified against a live
+  // response. The decision counts are prefixed `dec_`, not `decisions_` — Zod
+  // strips keys it does not know, so the longer names would drop every count
+  // and the totals would silently sum to zero.
+  applied: z.number().nullable().optional(), // asylum-applications endpoint
+  dec_recognized: z.number().nullable().optional(),
+  dec_other: z.number().nullable().optional(),
+  dec_rejected: z.number().nullable().optional(),
+  dec_closed: z.number().nullable().optional(),
+  dec_total: z.number().nullable().optional(),
 });
 
 export const unhcrAsylumSeekersResponseSchema = z.object({

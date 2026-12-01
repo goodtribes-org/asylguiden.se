@@ -16,18 +16,21 @@ const client = axios.create({
   headers: { Accept: 'application/json' },
 });
 
-
-
 /**
  * Fetch asylum applications to a country for the most recent available year.
- * UNHCR API: GET /asylum-seekers/?coa=<iso3>&year=<year>&limit=50
+ * UNHCR API: GET /asylum-applications/?coa=<iso3>&year=<year>&limit=50
+ *
+ * The endpoint is `asylum-applications`, not `asylum-seekers`. The latter is a
+ * different concept in UNHCR's model (stock of pending seekers rather than
+ * applications lodged) and no longer exists on this API — it returned a 404
+ * HTML error page, which axios surfaced as a failure for every run.
  */
 export async function fetchAsylumSeekers(
   country: CountryConfig,
   year: number,
 ): Promise<UnhcrAsylumEntry[]> {
   return withRetry(async () => {
-    const response = await client.get('/asylum-seekers/', {
+    const response = await client.get('/asylum-applications/', {
       params: {
         coa: country.iso3,
         year,
