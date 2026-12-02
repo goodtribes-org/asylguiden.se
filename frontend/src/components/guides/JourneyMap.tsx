@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
-import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import { Clock, ExternalLink, FileText, Phone, Wallet } from "lucide-react";
 import type { GuideStep } from "@/types";
+import type { ConceptTip } from "@/lib/concept-linking";
+import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { StepWarning } from "./StepWarning";
 
 /**
@@ -57,7 +58,14 @@ function resolvePrerequisites(step: GuideStep, byKey: Map<string, StepRef>): Ste
  * numbered nodes are decoration on top, laid out with logical properties
  * (`border-s`, `-start-*`, `ps-*`) so they move to the right edge in RTL.
  */
-export function JourneyMap({ steps }: { steps: GuideStep[] }) {
+export function JourneyMap({
+  steps,
+  concepts,
+}: {
+  steps: GuideStep[];
+  /** Concepts marked in the step descriptions (#32); see ConceptLinker. */
+  concepts?: Record<string, ConceptTip>;
+}) {
   const t = useTranslations("guide");
 
   const byKey = new Map<string, StepRef>();
@@ -114,8 +122,7 @@ export function JourneyMap({ steps }: { steps: GuideStep[] }) {
 
             {step.description && step.description.length > 0 && (
               <div className="prose prose-sm mt-3 max-w-none rtl:prose-rtl">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                <BlocksRenderer content={step.description as any} />
+                <ContentBlocks content={step.description} concepts={concepts} />
               </div>
             )}
 

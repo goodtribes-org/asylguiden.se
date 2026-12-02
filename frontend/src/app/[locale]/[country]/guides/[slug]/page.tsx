@@ -3,12 +3,13 @@ import { useTranslations } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { getGuideBySlug } from "@/lib/strapi";
+import { getGuideBySlug, getLinkableConcepts } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { PrintButton } from "@/components/guides/PrintButton";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
+import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
 
 type Props = {
   params: Promise<{ locale: string; country: string; slug: string }>;
@@ -33,15 +34,31 @@ export default async function GuidePage({ params }: Props) {
     redirect(`${countryPath(locale, guideCountry)}/guides/${slug}`);
   }
 
-  return <GuideContent guide={guide} locale={locale} base={countryPath(locale, country)} />;
+  const base = countryPath(locale, country);
+
+  // Inline concept marks (#32): one concept list per page, and steps linked in
+  // the order they render, so each concept is marked at its first occurrence
+  // in the whole guide rather than once per step.
+  const linker = new ConceptLinker(await getLinkableConcepts(locale, country));
+  const steps = (guide.steps ?? []).map((step) => ({
+    ...step,
+    description: linker.link(step.description),
+  }));
+  const tips = linker.tips((s) => `${base}/concepts/${s}`);
+
+  return (
+    <GuideContent guide={{ ...guide, steps }} tips={tips} locale={locale} base={base} />
+  );
 }
 
 function GuideContent({
   guide,
+  tips,
   locale,
   base,
 }: {
   guide: NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>;
+  tips: Record<string, ConceptTip>;
   locale: string;
   base: string;
 }) {
@@ -105,7 +122,7 @@ function GuideContent({
             <h2 id="guide-steps" className="mb-6 text-2xl font-bold text-gray-900">
               {t("guide.steps")}
             </h2>
-            <JourneyMap steps={steps} />
+            <JourneyMap steps={steps} concepts={tips} />
           </section>
         )}
 

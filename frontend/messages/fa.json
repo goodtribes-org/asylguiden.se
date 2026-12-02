@@ -6,6 +6,7 @@
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
     "guides": "راهنماها",
+    "concepts": "مفاهیم",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "این راهنما فرض می‌کند که شما این کارها را قبلاً انجام داده‌اید:",
     "warning": "مهم",
     "print": "چاپ یا ذخیره به صورت PDF"
+  },
+  "concept": {
+    "title": "مفاهیم",
+    "intro": "واژه‌ها و اصطلاحاتی که در {country} با آن‌ها روبه‌رو می‌شوید، با توضیح.",
+    "noConcepts": "هنوز مفهومی وجود ندارد.",
+    "letters": "رفتن به حرف",
+    "explanation": "این چیست",
+    "whyYouNeedIt": "چرا به آن نیاز دارید",
+    "related": "مفاهیم مرتبط",
+    "readMore": "بیشتر درباره {term} بخوانید",
+    "allConcepts": "همه مفاهیم"
   },
   "search": {
     "title": "[TODO] Sökresultat",
