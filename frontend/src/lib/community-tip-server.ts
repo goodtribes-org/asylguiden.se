@@ -1,9 +1,20 @@
 import { createHmac } from "node:crypto";
 
 /**
- * Server-side helpers for community tip submission (#35). Never import from a
- * client component.
+ * Server-side helpers for community tip submission (#35) and reports (#36).
+ * Never import from a client component.
  */
+
+export const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337";
+
+/**
+ * A token scoped to `community-tip.create` + `community-tip.report` only, when
+ * one is configured; the general server token otherwise. Neither ever reaches
+ * the browser.
+ */
+export function communityTipToken(): string | undefined {
+  return process.env.STRAPI_COMMUNITY_TIP_TOKEN || process.env.STRAPI_API_TOKEN;
+}
 
 /**
  * The id stored with a tip in Strapi: a keyed one-way hash of the NextAuth user

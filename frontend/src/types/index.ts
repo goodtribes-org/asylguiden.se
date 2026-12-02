@@ -270,9 +270,17 @@ export type BlockNode = {
 /**
  * What a search hit is (#20). Mirrors backend/src/search/documents.ts — every
  * content type shares one Meilisearch index and is told apart by this field.
- * `community-tip` joins when #36 adds the content type.
+ * `community-tip` (#36): approved, published tips only; always
+ * verificationStatus `community`.
  */
-export type SearchContentType = "article" | "guide" | "step" | "concept" | "authority" | "faq";
+export type SearchContentType =
+  | "article"
+  | "guide"
+  | "step"
+  | "concept"
+  | "authority"
+  | "faq"
+  | "community-tip";
 
 export const SEARCH_CONTENT_TYPES: readonly SearchContentType[] = [
   "article",
@@ -281,6 +289,7 @@ export const SEARCH_CONTENT_TYPES: readonly SearchContentType[] = [
   "concept",
   "authority",
   "faq",
+  "community-tip",
 ];
 
 export interface SearchResult {

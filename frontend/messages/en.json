@@ -95,13 +95,8 @@
       "step": "Step in a guide",
       "concept": "Term",
       "authority": "Authority",
-      "faq": "FAQ"
-    },
-    "status": {
-      "verified": "Checked",
-      "needsReview": "Needs checking",
-      "community": "Tip from others",
-      "machineDraft": "Machine-translated draft"
+      "faq": "FAQ",
+      "community-tip": "Tip from users"
     },
     "stepOf": "Step {number} of: {guide}",
     "clear": "Clear search",
@@ -189,7 +184,26 @@
       "loginPrompt": "Want to share a tip about this guide?",
       "loginLink": "Log in",
       "tooShort": "Write at least {min} characters.",
-      "tooLong": "The tip can be at most {max} characters."
+      "tooLong": "The tip can be at most {max} characters.",
+      "pii": {
+        "heading": "It looks like you have written personal information:",
+        "why": "Other people will be able to read your tip. Details like these can be used to find you or someone else, and for a person in an asylum process that can be dangerous.",
+        "willMask": "Please change the text. If you send it anyway, we hide these details before the tip is stored.",
+        "kinds": {
+          "personalNumber": "Personal identity number or coordination number",
+          "caseNumber": "Case or dossier number",
+          "phone": "Phone number",
+          "email": "E-mail address",
+          "address": "Address"
+        }
+      }
+    },
+    "report": {
+      "button": "Report this tip",
+      "confirm": "Do you want to report this tip? It is hidden immediately until an editor has reviewed it.",
+      "done": "Thank you. The tip is hidden until an editor has reviewed it.",
+      "login": "Log in to report a tip.",
+      "error": "The report could not be sent. Please try again later."
     }
   },
   "trust": {

@@ -95,13 +95,8 @@
       "step": "[TODO] Steg i en guide",
       "concept": "[TODO] Begrepp",
       "authority": "[TODO] Myndighet",
-      "faq": "[TODO] Vanlig fråga"
-    },
-    "status": {
-      "verified": "[TODO] Kontrollerad",
-      "needsReview": "[TODO] Behöver kontrolleras",
-      "community": "[TODO] Tips från andra",
-      "machineDraft": "[TODO] Maskinöversatt utkast"
+      "faq": "[TODO] Vanlig fråga",
+      "community-tip": "نکته از کاربران"
     },
     "stepOf": "[TODO] Steg {number} i: {guide}",
     "clear": "پاک کردن جستجو",
@@ -189,7 +184,26 @@
       "loginPrompt": "می‌خواهید نکته‌ای درباره این راهنما به اشتراک بگذارید؟",
       "loginLink": "ورود",
       "tooShort": "دست‌کم {min} نویسه بنویسید.",
-      "tooLong": "نکته حداکثر می‌تواند {max} نویسه باشد."
+      "tooLong": "نکته حداکثر می‌تواند {max} نویسه باشد.",
+      "pii": {
+        "heading": "به نظر می‌رسد اطلاعات شخصی نوشته‌اید:",
+        "why": "دیگران می‌توانند نکته شما را بخوانند. از چنین اطلاعاتی می‌توان برای پیدا کردن شما یا شخص دیگری استفاده کرد و برای کسی که در روند پناهندگی است این می‌تواند خطرناک باشد.",
+        "willMask": "لطفاً متن را تغییر دهید. اگر با این حال آن را بفرستید، این اطلاعات را پیش از ذخیره نکته پنهان می‌کنیم.",
+        "kinds": {
+          "personalNumber": "شماره شخصی یا شماره هماهنگی",
+          "caseNumber": "شماره پرونده",
+          "phone": "شماره تلفن",
+          "email": "نشانی ایمیل",
+          "address": "نشانی"
+        }
+      }
+    },
+    "report": {
+      "button": "گزارش این نکته",
+      "confirm": "آیا می‌خواهید این نکته را گزارش کنید؟ تا زمانی که یک ویراستار آن را بررسی کند فوراً پنهان می‌شود.",
+      "done": "سپاس. این نکته تا بررسی ویراستار پنهان است.",
+      "login": "برای گزارش یک نکته وارد شوید.",
+      "error": "ارسال گزارش ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
     }
   },
   "trust": {

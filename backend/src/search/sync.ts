@@ -1,5 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import {
+  COMMUNITY_TIP_POPULATE,
+  communityTipDocuments,
   GUIDE_STEP_POPULATE,
   SEARCHABLE_CONTENT_TYPES,
   SEARCH_INDEX,
@@ -18,12 +20,16 @@ import {
  *     the index name changes) that meant search was empty until a human
  *     remembered. `ensureSearchIndex` does it at boot instead.
  *  3. A full reindex runnable from the command line (`npm run search:reindex`).
+ *  4. Community tips (#36): approved, published tips only, and removed the
+ *     moment a tip is unpublished (reported or rejected). See
+ *     communityTipDocuments for why the plugin does not do this.
  *
  * Nothing here may stop Strapi from booting or block a content write: every
  * entry point catches and logs.
  */
 
 const GUIDE_UID = 'api::guide.guide';
+const TIP_UID = 'api::community-tip.community-tip';
 
 type Credentials = { host: string; apiKey: string };
 
@@ -110,23 +116,115 @@ async function syncGuideSteps(strapi: Core.Strapi, documentId: string): Promise<
   await writeStepDocuments(strapi, creds, guides);
 }
 
+async function writeCommunityTips(creds: Credentials, tips: any[]) {
+  const documents = communityTipDocuments(tips);
+  if (documents.length === 0) return 0;
+  await meili(
+    creds,
+    'POST',
+    `/indexes/${SEARCH_INDEX}/documents?primaryKey=_meilisearch_id`,
+    documents,
+  );
+  return documents.length;
+}
+
+/**
+ * Replace the search documents of one community tip (every locale) with what
+ * is currently published AND approved. Delete first, always: an unpublished
+ * tip — reported, rejected — must leave the index even though nothing replaces
+ * it.
+ */
+async function syncCommunityTip(strapi: Core.Strapi, documentId: string): Promise<void> {
+  const creds = await credentials(strapi);
+  if (!creds || !(await indexExists(creds))) return;
+
+  await meili(creds, 'POST', `/indexes/${SEARCH_INDEX}/documents/delete`, {
+    filter: `contentType = "community-tip" AND documentId = "${documentId.replace(/"/g, '')}"`,
+  });
+
+  const tips = await strapi.documents(TIP_UID).findMany({
+    filters: { documentId },
+    locale: '*',
+    status: 'published',
+    populate: COMMUNITY_TIP_POPULATE,
+  } as any);
+  await writeCommunityTips(creds, tips);
+}
+
+/** Every community tip, from scratch. Part of a full reindex. */
+async function reindexCommunityTips(strapi: Core.Strapi, creds: Credentials): Promise<number> {
+  await meili(creds, 'POST', `/indexes/${SEARCH_INDEX}/documents/delete`, {
+    filter: 'contentType = "community-tip"',
+  });
+  const tips = await strapi.documents(TIP_UID).findMany({
+    locale: '*',
+    status: 'published',
+    populate: COMMUNITY_TIP_POPULATE,
+    limit: 10000,
+  } as any);
+  return writeCommunityTips(creds, tips);
+}
+
 // A publish is a delete of the old published row plus a create of the new one,
-// so two syncs for the same guide fire back to back. Chain them per guide so
-// the second never interleaves with the first.
+// so two syncs for the same document fire back to back. Chain them per
+// document so the second never interleaves with the first.
 const pending = new Map<string, Promise<void>>();
 
-function queueGuideSync(strapi: Core.Strapi, documentId: string | undefined) {
+/**
+ * Run `fn` once the current database transaction has committed (or now, if
+ * there is none). Lifecycle hooks fire inside the document service's
+ * transaction; a sync started there inherits it through AsyncLocalStorage and
+ * fails with "Transaction query already complete" when the transaction ends
+ * mid-sync — and it would read uncommitted rows besides.
+ */
+function afterCommit(strapi: Core.Strapi, fn: () => void): void {
+  if (!strapi.db.inTransaction()) {
+    fn();
+    return;
+  }
+  // Nested: joins the open transaction and only registers the callback.
+  strapi.db
+    .transaction(async ({ onCommit }) => {
+      onCommit(fn);
+    })
+    .catch((error) => strapi.log.error(`[search] could not defer sync: ${error.message}`));
+}
+
+function queueSync(
+  strapi: Core.Strapi,
+  uid: string,
+  documentId: string | undefined,
+  sync: (strapi: Core.Strapi, documentId: string) => Promise<void>,
+) {
   if (!documentId) return;
-  const previous = pending.get(documentId) ?? Promise.resolve();
+  afterCommit(strapi, () => enqueueSync(strapi, uid, documentId, sync));
+}
+
+function enqueueSync(
+  strapi: Core.Strapi,
+  uid: string,
+  documentId: string,
+  sync: (strapi: Core.Strapi, documentId: string) => Promise<void>,
+) {
+  const key = `${uid}:${documentId}`;
+  const previous = pending.get(key) ?? Promise.resolve();
   const next = previous
-    .then(() => syncGuideSteps(strapi, documentId))
+    .then(() => sync(strapi, documentId))
     .catch((error) => {
-      strapi.log.error(`[search] could not sync steps of guide ${documentId}: ${error.message}`);
+      strapi.log.error(`[search] could not sync ${uid} ${documentId}: ${error.message}`);
     })
     .finally(() => {
-      if (pending.get(documentId) === next) pending.delete(documentId);
+      if (pending.get(key) === next) pending.delete(key);
     });
-  pending.set(documentId, next);
+  pending.set(key, next);
+}
+
+function queueGuideSync(strapi: Core.Strapi, documentId: string | undefined) {
+  queueSync(strapi, GUIDE_UID, documentId, syncGuideSteps);
+}
+
+function queueTipSync(strapi: Core.Strapi, documentId: string | undefined) {
+  queueSync(strapi, TIP_UID, documentId, syncCommunityTip);
 }
 
 /** Keep step documents in step with guide writes. */
@@ -160,9 +258,40 @@ export function subscribeGuideStepSync(strapi: Core.Strapi): void {
   } as any);
 }
 
-async function documentIdsFor(strapi: Core.Strapi, where: unknown): Promise<string[]> {
+/** Keep community tip documents in step with tip writes (#36). */
+export function subscribeCommunityTipSync(strapi: Core.Strapi): void {
+  strapi.db.lifecycles.subscribe({
+    models: [TIP_UID],
+    async beforeDelete(event: any) {
+      event.state.documentIds = await documentIdsFor(strapi, event.params?.where, TIP_UID);
+    },
+    async beforeDeleteMany(event: any) {
+      event.state.documentIds = await documentIdsFor(strapi, event.params?.where, TIP_UID);
+    },
+    afterCreate(event: any) {
+      queueTipSync(strapi, event.result?.documentId);
+    },
+    afterUpdate(event: any) {
+      queueTipSync(strapi, event.result?.documentId);
+    },
+    afterDelete(event: any) {
+      for (const id of event.state?.documentIds ?? [event.result?.documentId]) {
+        queueTipSync(strapi, id);
+      }
+    },
+    afterDeleteMany(event: any) {
+      for (const id of event.state?.documentIds ?? []) queueTipSync(strapi, id);
+    },
+  } as any);
+}
+
+async function documentIdsFor(
+  strapi: Core.Strapi,
+  where: unknown,
+  uid: string = GUIDE_UID,
+): Promise<string[]> {
   try {
-    const rows = await strapi.db.query(GUIDE_UID).findMany({ where, select: ['documentId'] } as any);
+    const rows = await strapi.db.query(uid as any).findMany({ where, select: ['documentId'] } as any);
     return [...new Set(rows.map((row: any) => row.documentId).filter(Boolean))] as string[];
   } catch {
     return [];
@@ -242,6 +371,8 @@ export async function reindexAll(
   }
 
   await indexContentTypes(strapi, creds, ALL_UIDS);
+  const tips = await reindexCommunityTips(strapi, creds);
+  strapi.log.info(`[search] queued ${tips} community tip document(s)`);
   await waitForTasks(creds);
 
   const failed = await meili(
@@ -287,6 +418,7 @@ export function ensureSearchIndex(strapi: Core.Strapi): void {
     if (missing.length > 0) {
       strapi.log.info(`[search] indexing ${missing.join(', ')} into "${SEARCH_INDEX}"`);
       await indexContentTypes(strapi, creds, missing);
+      if (!exists) await reindexCommunityTips(strapi, creds);
       return;
     }
 

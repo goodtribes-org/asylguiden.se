@@ -7,6 +7,8 @@ import { Search, X } from "lucide-react";
 import { useSearch } from "@/hooks/useSearch";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { highlightHtml } from "@/lib/highlight";
+import { TrustBadge } from "@/components/content/TrustBadge";
 import { searchHitHref } from "@/lib/search-links";
 import type { SearchResult } from "@/types";
 import { useContentBase, useCountry } from "@/hooks/useCountry";
@@ -186,18 +188,23 @@ function DropdownHit({
 }) {
   const content = (
     <>
-      <p className="text-xs text-gray-600">{typeLabel}</p>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-gray-600">{typeLabel}</span>
+        {/* Same badge as the results page (#38): a tip in the dropdown must
+            not look like official content either. */}
+        {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
+      </div>
       <p
         className="text-sm font-medium text-gray-900"
         dangerouslySetInnerHTML={{
-          __html: hit._formatted?.title || hit.title,
+          __html: highlightHtml(hit._formatted?.title, hit.title),
         }}
       />
       {hit._formatted?.summary && (
         <p
           className="text-xs text-gray-600 mt-1 line-clamp-1"
           dangerouslySetInnerHTML={{
-            __html: hit._formatted.summary,
+            __html: highlightHtml(hit._formatted.summary),
           }}
         />
       )}

@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import type { CommunityTip, GuideStep } from "@/types";
 import { TipForm } from "./TipForm";
 import { HelpfulCount, TrustBadge } from "@/components/content/TrustBadge";
+import { ReportTipButton } from "./ReportTipButton";
 
 /**
  * Tips from other users about a guide (#35) — published tips plus the form.
@@ -56,6 +57,7 @@ export function CommunityTips({
                 )}
                 <p className="whitespace-pre-line text-gray-800">{tip.body}</p>
                 <HelpfulCount count={tip.helpfulCount} />
+                <ReportTipButton documentId={tip.documentId} />
               </li>
             );
           })}
