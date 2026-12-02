@@ -7,7 +7,6 @@ import { useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { CountrySwitcher, type CountryOption } from "./CountrySwitcher";
 import { useContentBase } from "@/hooks/useCountry";
-import { cn } from "@/lib/utils";
 
 export function Header({ countries }: { countries: CountryOption[] }) {
   const t = useTranslations("common");
@@ -37,7 +36,7 @@ export function Header({ countries }: { countries: CountryOption[] }) {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav aria-label={t("menu")} className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -67,52 +66,67 @@ export function Header({ countries }: { countries: CountryOption[] }) {
           </Link>
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          className="md:hidden p-2"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle menu"
+        {/* Mobile menu: a native <details> disclosure, so the navigation
+            opens even when JavaScript never loads on a slow connection (#40).
+            <summary> is announced as an expandable button by itself; with JS,
+            React keeps the open state so a link click closes it. */}
+        <details
+          className="md:hidden"
+          open={mobileMenuOpen}
+          onToggle={(e) => setMobileMenuOpen(e.currentTarget.open)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && mobileMenuOpen) {
+              setMobileMenuOpen(false);
+              e.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
         >
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </div>
+          <summary
+            aria-label={t("menu")}
+            className="block cursor-pointer list-none rounded p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 [&::-webkit-details-marker]:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X aria-hidden="true" className="h-6 w-6" />
+            ) : (
+              <Menu aria-hidden="true" className="h-6 w-6" />
+            )}
+          </summary>
 
-      {/* Mobile menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-white px-4 py-4">
-          <nav className="flex flex-col gap-3">
-            {navLinks.map((link) => (
+          <div className="absolute inset-x-0 top-full border-y border-gray-200 bg-white px-4 py-4 shadow-md">
+            <nav aria-label={t("menu")} className="flex flex-col gap-3">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-base font-medium text-gray-700 hover:text-primary-600 py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <hr className="my-2" />
               <Link
-                key={link.href}
-                href={link.href}
+                href={`/${locale}/login`}
                 className="text-base font-medium text-gray-700 hover:text-primary-600 py-2"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {link.label}
+                {t("login")}
               </Link>
-            ))}
-            <hr className="my-2" />
-            <Link
-              href={`/${locale}/login`}
-              className="text-base font-medium text-gray-700 hover:text-primary-600 py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {t("login")}
-            </Link>
-            <Link
-              href={`/${locale}/bookmarks`}
-              className="text-base font-medium text-gray-700 hover:text-primary-600 py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {t("bookmarks")}
-            </Link>
-            <div className="pt-2 flex flex-wrap gap-2">
-              <CountrySwitcher countries={countries} />
-              <LanguageSwitcher />
-            </div>
-          </nav>
-        </div>
-      )}
+              <Link
+                href={`/${locale}/bookmarks`}
+                className="text-base font-medium text-gray-700 hover:text-primary-600 py-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {t("bookmarks")}
+              </Link>
+              <div className="pt-2 flex flex-wrap gap-2">
+                <CountrySwitcher countries={countries} />
+                <LanguageSwitcher />
+              </div>
+            </nav>
+          </div>
+        </details>
+      </div>
     </header>
   );
 }

@@ -92,14 +92,26 @@ export function CountrySwitcher({ countries }: { countries: CountryOption[] }) {
   }
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          ref.current?.querySelector("button")?.focus();
+        }
+      }}
+    >
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg hover:bg-gray-100 transition-colors"
-        aria-label={t("change")}
         aria-expanded={open}
       >
-        <MapPin className="h-4 w-4" />
+        <MapPin aria-hidden="true" className="h-4 w-4" />
+        {/* Visible name stays part of the accessible name (WCAG 2.5.3);
+            an aria-label would have replaced it. */}
+        <span className="sr-only">{t("change")}: </span>
         <span>{currentName ?? t("label")}</span>
       </button>
       {open && (
@@ -107,6 +119,8 @@ export function CountrySwitcher({ countries }: { countries: CountryOption[] }) {
           {countries.map(({ code, name }) => (
             <button
               key={code}
+              type="button"
+              aria-current={code === current ? "true" : undefined}
               onClick={() => switchCountry(code)}
               className={cn(
                 "block w-full px-4 py-2 text-start text-sm hover:bg-gray-50 transition-colors",

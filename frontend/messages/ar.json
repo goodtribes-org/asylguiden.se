@@ -21,7 +21,10 @@
     "noResults": "لم يتم العثور على نتائج",
     "minuteRead": "{count} دقيقة قراءة",
     "showAll": "عرض الكل",
-    "faq": "الأسئلة الشائعة"
+    "faq": "الأسئلة الشائعة",
+    "skipToContent": "انتقل إلى المحتوى",
+    "menu": "القائمة",
+    "changeLanguage": "تغيير اللغة"
   },
   "home": {
     "heroTitle": "مرحباً بك في دليل اللجوء",
@@ -100,7 +103,13 @@
       "community": "نصيحة من الآخرين",
       "machineDraft": "مسودة مترجمة آلياً"
     },
-    "stepOf": "الخطوة {number} في: {guide}"
+    "stepOf": "الخطوة {number} في: {guide}",
+    "clear": "مسح البحث",
+    "searching": "جارٍ البحث…",
+    "resultCount": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "unavailable": "البحث لا يعمل حاليًا",
+    "unavailableHint": "هذا لا يعني أن المعلومات غير موجودة. حاول مرة أخرى بعد قليل، أو تصفح الفئات.",
+    "pagination": "صفحات نتائج البحث"
   },
   "auth": {
     "loginTitle": "تسجيل الدخول",

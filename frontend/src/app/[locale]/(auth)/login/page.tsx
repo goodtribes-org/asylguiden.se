@@ -53,11 +53,14 @@ export default function LoginPage() {
       <h1 className="text-2xl font-bold text-center mb-8">{t("loginTitle")}</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {error && (
-          <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-            {error}
-          </div>
-        )}
+        {/* Always mounted, so the message is announced when it appears (#40). */}
+        <div role="alert">
+          {error && (
+            <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+              {error}
+            </div>
+          )}
+        </div>
 
         <Input
           id="email"

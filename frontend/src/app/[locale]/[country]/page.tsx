@@ -73,7 +73,7 @@ function HomeContent({
             href={`${base}/search`}
             className="max-w-xl mx-auto flex items-center bg-white rounded-full px-6 py-4 text-gray-500 hover:shadow-lg transition-shadow"
           >
-            <Search className="h-5 w-5 me-3 text-gray-400" />
+            <Search aria-hidden="true" className="h-5 w-5 me-3 text-gray-500" />
             <span className="text-lg">{t("home.searchPlaceholder")}</span>
           </Link>
         </div>

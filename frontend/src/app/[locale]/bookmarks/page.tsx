@@ -59,9 +59,9 @@ function BookmarksContent({
 
       {bookmarkCount === 0 ? (
         <div className="text-center py-16">
-          <BookmarkX className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+          <BookmarkX aria-hidden="true" className="h-16 w-16 text-gray-300 mx-auto mb-4" />
           <p className="text-lg text-gray-500 mb-2">{t("bookmarks.empty")}</p>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-600">
             {t("bookmarks.emptyDescription")}
           </p>
         </div>
@@ -70,7 +70,7 @@ function BookmarksContent({
           <p className="text-sm text-gray-500">
             {t("profile.savedArticles")}: {bookmarkCount}
           </p>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-600">
             Article IDs: {articleIds.join(", ")}
           </p>
         </div>

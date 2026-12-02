@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Inter, Noto_Sans_Arabic, Noto_Sans_Ethiopic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -16,16 +16,24 @@ const inter = Inter({
   display: "swap",
 });
 
+// Arabic and Ethiopic are not preloaded (#40). A preload is fetched on every
+// page whatever its language, so a Swedish reader on 3G paid for both scripts
+// up front. Without it, the @font-face rules are still on every page but carry
+// a unicode-range, so the browser downloads a script's font only when text in
+// that script is actually on the page. `display: "swap"` means the text shows
+// in a system font meanwhile, never invisible.
 const notoArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
   variable: "--font-noto-arabic",
   display: "swap",
+  preload: false,
 });
 
 const notoEthiopic = Noto_Sans_Ethiopic({
   subsets: ["ethiopic"],
   variable: "--font-noto-ethiopic",
   display: "swap",
+  preload: false,
 });
 
 type Props = {
@@ -47,6 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  const t = await getTranslations("common");
   // Named in the reader's language, resolved here rather than in the browser.
   const countries = (await getActiveCountryCodes()).map((code) => ({
     code,
@@ -72,9 +81,19 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} dir={dir}>
       <body className={`${fontClass} antialiased bg-white text-gray-900`}>
         <NextIntlClientProvider messages={messages}>
+          {/* First focusable element: lets keyboard and switch users jump
+              past the header on every page (WCAG 2.4.1). */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700 focus:shadow-lg focus:ring-2 focus:ring-primary-500"
+          >
+            {t("skipToContent")}
+          </a>
           {banner && <EmergencyBanner banner={banner} />}
           <Header countries={countries} />
-          <div className="min-h-screen">{children}</div>
+          <div id="main-content" tabIndex={-1} className="min-h-screen focus:outline-none">
+            {children}
+          </div>
           <Footer />
         </NextIntlClientProvider>
       </body>

@@ -21,7 +21,10 @@
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
     "showAll": "[TODO] Visa alla",
-    "faq": "[TODO] Vanliga frågor"
+    "faq": "[TODO] Vanliga frågor",
+    "skipToContent": "U gudub nuxurka",
+    "menu": "Liiska",
+    "changeLanguage": "Beddel luqadda"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -100,7 +103,13 @@
       "community": "[TODO] Tips från andra",
       "machineDraft": "[TODO] Maskinöversatt utkast"
     },
-    "stepOf": "[TODO] Steg {number} i: {guide}"
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "Tirtir raadinta",
+    "searching": "Waa la raadinayaa…",
+    "resultCount": "{count, plural, one {# natiijo} other {# natiijo}}",
+    "unavailable": "Raadintu hadda ma shaqaynayso",
+    "unavailableHint": "Tani macnaheedu maaha in macluumaadku maqan yahay. Isku day mar kale wax yar kadib, ama dhex mar qaybaha.",
+    "pagination": "Bogagga natiijooyinka raadinta"
   },
   "auth": {
     "loginTitle": "[TODO] Logga in",
