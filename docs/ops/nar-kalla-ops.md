@@ -44,6 +44,7 @@ pipelinen till ett resultat innan du går vidare.
 | Loggar från produktion behövs (collector-jobb, backend) | Hämtar dem åt dig |
 | Sökindexet i produktion ska byggas om | Kör ombyggnaden i backend-podden — [Bygg om sökindexet](reindex.md) |
 | Hemligheter (API-nycklar, lösenord) ska skapas eller bytas | Hanterar dem; de ligger aldrig i git |
+| Frontend loggar `[db-migrate] ERROR:` vid start | Jämför databasen med baslinjen och rättar — [Databasmigreringar](databasmigrering.md) |
 | Infrastrukturändringar (se nedan) | Granskar och godkänner |
 
 ## Infrastrukturändringar kräver godkännande

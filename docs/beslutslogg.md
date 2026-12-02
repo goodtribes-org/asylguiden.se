@@ -155,3 +155,17 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Ursprungligt:** Använda en MCP-*connector* som når innehållet.
 - **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
   tjänst som bara finns inne i klustret. Chattbackenden blir i stället MCP-*klient*.
+
+### 12. Frontendens databas migreras när containern startar
+
+**Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
+
+- **Skäl:** Schemaändringar (personlig checklista #33, erfarenhetsrapporter #37) ska
+  nå produktion genom den vanliga pipelinen, utan att någon kör kommandon i klustret.
+  Databasen skapades med `db push`, så första migreringen är en baslinje som bara
+  markeras som körd när tabellerna stämmer exakt med den. Allt annat lämnas orört
+  och loggas, och sajten startar ändå.
+- **Bortvalt:** Ett separat migreringsjobb eller en init-container i Helm-chartet
+  (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
+  bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
+  podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
