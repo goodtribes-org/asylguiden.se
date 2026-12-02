@@ -107,5 +107,11 @@
     "contact": "[TODO] Kontakt",
     "privacyPolicy": "[TODO] Integritetspolicy",
     "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "ሃገር",
+    "change": "ሃገር ቀይር",
+    "notCoveredTitle": "ገና {country} ኣይሸፈንናን",
+    "notCoveredBody": "Asylguiden ገና ን{country} ዝኸውን ትሕዝቶ የብሉን። ሕጂ ሓበሬታ ዘሎ ንዚኦም እዩ፦"
   }
 }

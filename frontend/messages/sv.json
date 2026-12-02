@@ -107,5 +107,11 @@
     "contact": "Kontakt",
     "privacyPolicy": "Integritetspolicy",
     "copyright": "© {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "Land",
+    "change": "Byt land",
+    "notCoveredTitle": "Vi täcker inte {country} än",
+    "notCoveredBody": "Asylguiden har ännu inget innehåll för {country}. Just nu finns information för:"
   }
 }

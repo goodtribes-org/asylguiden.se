@@ -5,17 +5,21 @@ import { useLocale, useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { CountrySwitcher, type CountryOption } from "./CountrySwitcher";
+import { useContentBase } from "@/hooks/useCountry";
 import { cn } from "@/lib/utils";
 
-export function Header() {
+export function Header({ countries }: { countries: CountryOption[] }) {
   const t = useTranslations("common");
   const locale = useLocale();
+  // Content links keep the URL's country; account links do not carry one.
+  const base = useContentBase();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { href: `/${locale}`, label: t("home") },
-    { href: `/${locale}/categories`, label: t("categories") },
-    { href: `/${locale}/search`, label: t("search") },
+    { href: base, label: t("home") },
+    { href: `${base}/categories`, label: t("categories") },
+    { href: `${base}/search`, label: t("search") },
   ];
 
   return (
@@ -23,7 +27,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         {/* Logo */}
         <Link
-          href={`/${locale}`}
+          href={base}
           className="flex items-center gap-2 text-xl font-bold text-primary-700"
         >
           {t("siteName")}
@@ -44,6 +48,7 @@ export function Header() {
 
         {/* Right side */}
         <div className="hidden md:flex items-center gap-3">
+          <CountrySwitcher countries={countries} />
           <LanguageSwitcher />
           <Link
             href={`/${locale}/login`}
@@ -98,7 +103,8 @@ export function Header() {
             >
               {t("bookmarks")}
             </Link>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-2">
+              <CountrySwitcher countries={countries} />
               <LanguageSwitcher />
             </div>
           </nav>

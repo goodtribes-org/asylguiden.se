@@ -4,30 +4,31 @@ import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Card } from "@/components/ui/Card";
+import { countryPath } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ locale: string; country: string; slug: string }>;
 };
 
 export default async function CategoryPage({ params }: Props) {
-  const { locale, slug } = await params;
+  const { locale, country, slug } = await params;
   setRequestLocale(locale);
 
-  const category = await getCategoryBySlug(locale, slug);
+  const category = await getCategoryBySlug(locale, slug, country);
 
   if (!category) {
     notFound();
   }
 
-  return <CategoryContent category={category} locale={locale} />;
+  return <CategoryContent category={category} base={countryPath(locale, country)} />;
 }
 
 function CategoryContent({
   category,
-  locale,
+  base,
 }: {
   category: NonNullable<Awaited<ReturnType<typeof getCategoryBySlug>>>;
-  locale: string;
+  base: string;
 }) {
   const t = useTranslations();
 
@@ -35,8 +36,8 @@ function CategoryContent({
     <main className="max-w-6xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
-          { label: t("common.categories"), href: `/${locale}/categories` },
+          { label: t("common.home"), href: base },
+          { label: t("common.categories"), href: `${base}/categories` },
           { label: category.name },
         ]}
         className="mb-6"
@@ -59,7 +60,7 @@ function CategoryContent({
               key={article.id}
               title={article.title}
               description={article.summary}
-              href={`/${locale}/articles/${article.slug}`}
+              href={`${base}/articles/${article.slug}`}
               imageUrl={article.featuredImage?.url}
               imageAlt={article.featuredImage?.alternativeText || article.title}
               meta={

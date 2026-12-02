@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import type { SearchOptions } from "@/lib/meilisearch";
 import { useDebounce } from "./useDebounce";
+import { useCountry } from "./useCountry";
 import type { SearchResult } from "@/types";
 
 // Deliberately does not import the Meilisearch client. This module is "use
@@ -35,6 +36,9 @@ async function fetchSearch(
 
 export function useSearch(query: string, options?: Partial<SearchOptions>) {
   const locale = useLocale();
+  // Search follows the URL's country unless the caller overrides it (#31).
+  const urlCountry = useCountry();
+  const country = options?.country ?? urlCountry ?? undefined;
   const debouncedQuery = useDebounce(query, 300);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -57,7 +61,7 @@ export function useSearch(query: string, options?: Partial<SearchOptions>) {
 
     fetchSearch(
       debouncedQuery,
-      { locale, hitsPerPage: 5, ...options },
+      { locale, hitsPerPage: 5, ...options, country },
       controller.signal,
     )
       .then((res) => {
@@ -82,7 +86,7 @@ export function useSearch(query: string, options?: Partial<SearchOptions>) {
     debouncedQuery,
     locale,
     options?.category,
-    options?.country,
+    country,
     contentTypesKey,
   ]);
 

@@ -32,12 +32,17 @@ function pathFor(hit: SearchResult): string | null {
   }
 }
 
-export function searchHitHref(hit: SearchResult, locale: string): string | null {
+/**
+ * Link for a hit, under the country being searched (#31). Search only returns
+ * hits for that country (or unassigned ones, for the default), so the current
+ * country is the right prefix.
+ */
+export function searchHitHref(hit: SearchResult, locale: string, country: string): string | null {
   // A step is reached through its guide's page.
   const pageType = hit.contentType === "step" ? "guide" : hit.contentType;
   if (!TYPES_WITH_PAGES.has(pageType)) return null;
   const path = pathFor(hit);
-  return path ? `/${locale}${path}` : null;
+  return path ? `/${locale}/${country}${path}` : null;
 }
 
 /** next-intl keys under `search.status`, from the CMS enum values. */

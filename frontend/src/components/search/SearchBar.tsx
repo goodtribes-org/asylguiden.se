@@ -9,6 +9,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { searchHitHref } from "@/lib/search-links";
 import type { SearchResult } from "@/types";
+import { useContentBase, useCountry } from "@/hooks/useCountry";
 
 interface SearchBarProps {
   className?: string;
@@ -18,6 +19,8 @@ interface SearchBarProps {
 export function SearchBar({ className, autoFocus }: SearchBarProps) {
   const t = useTranslations("search");
   const locale = useLocale();
+  const country = useCountry();
+  const base = useContentBase();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -38,7 +41,7 @@ export function SearchBar({ className, autoFocus }: SearchBarProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (query.trim()) {
-      router.push(`/${locale}/search?q=${encodeURIComponent(query.trim())}`);
+      router.push(`${base}/search?q=${encodeURIComponent(query.trim())}`);
       setShowDropdown(false);
     }
   }
@@ -90,13 +93,13 @@ export function SearchBar({ className, autoFocus }: SearchBarProps) {
                 <DropdownHit
                   key={hit._meilisearch_id}
                   hit={hit}
-                  href={searchHitHref(hit, locale)}
+                  href={country ? searchHitHref(hit, locale, country) : null}
                   typeLabel={t(`types.${hit.contentType}`)}
                   onNavigate={() => setShowDropdown(false)}
                 />
               ))}
               <Link
-                href={`/${locale}/search?q=${encodeURIComponent(query)}`}
+                href={`${base}/search?q=${encodeURIComponent(query)}`}
                 className="block px-4 py-3 text-center text-sm text-primary-600 font-medium hover:bg-primary-50 transition-colors"
                 onClick={() => setShowDropdown(false)}
               >

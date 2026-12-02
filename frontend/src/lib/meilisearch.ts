@@ -1,5 +1,6 @@
 import { MeiliSearch } from "meilisearch";
 import { SEARCH_CONTENT_TYPES } from "@/types";
+import { DEFAULT_COUNTRY } from "@/lib/countries";
 import type { SearchContentType, SearchResult, VerificationStatus } from "@/types";
 
 // Server-side only. Import this from server components and route handlers, never
@@ -30,7 +31,11 @@ export interface SearchOptions {
   locale: string;
   /** Restrict to these content types. Omitted = all of them. */
   contentTypes?: SearchContentType[];
-  /** Country code, e.g. "se". */
+  /**
+   * Country code, e.g. "se" — the URL's country (#31). For the default country,
+   * documents with no country (indexed before #6) are included too; see
+   * countryFilter in strapi.ts for why.
+   */
   country?: string;
   /**
    * Restrict to these verification states. Omitted = all: the status is there
@@ -92,7 +97,13 @@ export async function searchContent(query: string, options: SearchOptions) {
     filter.push(anyOf("category", [category, ...(categoryChildren ?? [])]));
   }
   if (contentTypes?.length) filter.push(anyOf("contentType", contentTypes));
-  if (country) filter.push(`country = ${quote(country)}`);
+  if (country) {
+    filter.push(
+      country === DEFAULT_COUNTRY
+        ? `(country = ${quote(country)} OR country IS NULL)`
+        : `country = ${quote(country)}`,
+    );
+  }
   if (verificationStatuses?.length) {
     filter.push(anyOf("verificationStatus", verificationStatuses));
   }

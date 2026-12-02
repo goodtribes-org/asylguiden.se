@@ -3,13 +3,14 @@ import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { getLifeAreas } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { countryPath } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; country: string }>;
 };
 
 export default async function CategoriesPage({ params }: Props) {
-  const { locale } = await params;
+  const { locale, country } = await params;
   setRequestLocale(locale);
 
   let categories;
@@ -19,14 +20,14 @@ export default async function CategoriesPage({ params }: Props) {
     categories = { data: [], meta: { pagination: undefined } };
   }
 
-  return <CategoriesContent locale={locale} categories={categories.data} />;
+  return <CategoriesContent base={countryPath(locale, country)} categories={categories.data} />;
 }
 
 function CategoriesContent({
-  locale,
+  base,
   categories,
 }: {
-  locale: string;
+  base: string;
   categories: Awaited<ReturnType<typeof getLifeAreas>>["data"];
 }) {
   const t = useTranslations();
@@ -35,7 +36,7 @@ function CategoriesContent({
     <main className="max-w-6xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
+          { label: t("common.home"), href: base },
           { label: t("common.categories") },
         ]}
         className="mb-6"
@@ -50,7 +51,7 @@ function CategoriesContent({
               key={category.id}
               className="rounded-lg border border-gray-200 bg-white p-8 hover:shadow-lg transition-shadow"
             >
-              <Link href={`/${locale}/categories/${category.slug}`} className="group block">
+              <Link href={`${base}/categories/${category.slug}`} className="group block">
                 {category.icon && (
                   <span className="text-4xl mb-3 block">{category.icon}</span>
                 )}
@@ -67,7 +68,7 @@ function CategoriesContent({
                   {category.children.map((child) => (
                     <li key={child.id}>
                       <Link
-                        href={`/${locale}/categories/${child.slug}`}
+                        href={`${base}/categories/${child.slug}`}
                         className="text-sm text-gray-600 hover:text-primary-600 transition-colors"
                       >
                         {child.name}

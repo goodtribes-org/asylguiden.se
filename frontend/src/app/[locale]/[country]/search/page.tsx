@@ -8,14 +8,15 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { SearchResult } from "@/types";
+import { countryPath } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; country: string }>;
   searchParams: Promise<{ q?: string; category?: string; type?: string; page?: string }>;
 };
 
 export default async function SearchPage({ params, searchParams }: Props) {
-  const { locale } = await params;
+  const { locale, country } = await params;
   const { q, category, type, page } = await searchParams;
   setRequestLocale(locale);
 
@@ -32,6 +33,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
     try {
       searchResults = await searchContent(q, {
         locale,
+        country,
         category,
         contentTypes: parseContentTypes(type),
         categoryChildren: categories.data
@@ -48,6 +50,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   return (
     <SearchContent
       locale={locale}
+      country={country}
       query={q || ""}
       category={category}
       type={type}
@@ -60,6 +63,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
 function SearchContent({
   locale,
+  country,
   query,
   category,
   type,
@@ -68,6 +72,7 @@ function SearchContent({
   currentPage,
 }: {
   locale: string;
+  country: string;
   query: string;
   category?: string;
   type?: string;
@@ -76,6 +81,7 @@ function SearchContent({
   currentPage: number;
 }) {
   const t = useTranslations();
+  const base = countryPath(locale, country);
   // Carry an active content-type filter through category and page links.
   const typeParam = type ? `&type=${encodeURIComponent(type)}` : "";
 
@@ -83,7 +89,7 @@ function SearchContent({
     <main className="max-w-4xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
+          { label: t("common.home"), href: base },
           { label: t("search.title") },
         ]}
         className="mb-6"
@@ -97,7 +103,7 @@ function SearchContent({
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-8">
           <Link
-            href={`/${locale}/search${query ? `?q=${encodeURIComponent(query)}${typeParam}` : ""}`}
+            href={`${base}/search${query ? `?q=${encodeURIComponent(query)}${typeParam}` : ""}`}
             className={cn(
               "px-3 py-1.5 rounded-full text-sm font-medium transition-colors",
               !category
@@ -110,7 +116,7 @@ function SearchContent({
           {categories.map((cat) => (
             <Link
               key={cat.id}
-              href={`/${locale}/search?q=${encodeURIComponent(query)}&category=${cat.slug}${typeParam}`}
+              href={`${base}/search?q=${encodeURIComponent(query)}&category=${cat.slug}${typeParam}`}
               className={cn(
                 "px-3 py-1.5 rounded-full text-sm font-medium transition-colors",
                 category === cat.slug
@@ -135,7 +141,7 @@ function SearchContent({
           {searchResults.hits.length > 0 ? (
             <div className="space-y-4">
               {searchResults.hits.map((hit) => (
-                <SearchHit key={hit._meilisearch_id} hit={hit} locale={locale} />
+                <SearchHit key={hit._meilisearch_id} hit={hit} locale={locale} country={country} />
               ))}
             </div>
           ) : (
@@ -154,7 +160,7 @@ function SearchContent({
                 (p) => (
                   <Link
                     key={p}
-                    href={`/${locale}/search?q=${encodeURIComponent(query)}${category ? `&category=${category}` : ""}${typeParam}&page=${p}`}
+                    href={`${base}/search?q=${encodeURIComponent(query)}${category ? `&category=${category}` : ""}${typeParam}&page=${p}`}
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                       p === currentPage
@@ -188,9 +194,17 @@ const CARD_CLASS = "block rounded-lg border border-gray-200 p-5";
  * The status labels are the same wording as ProvenanceNotice (#10); #38 owns
  * the site-wide badge treatment.
  */
-function SearchHit({ hit, locale }: { hit: SearchResult; locale: string }) {
+function SearchHit({
+  hit,
+  locale,
+  country,
+}: {
+  hit: SearchResult;
+  locale: string;
+  country: string;
+}) {
   const t = useTranslations("search");
-  const href = searchHitHref(hit, locale);
+  const href = searchHitHref(hit, locale, country);
   const statusKey = hit.verificationStatus
     ? STATUS_MESSAGE_KEY[hit.verificationStatus]
     : undefined;

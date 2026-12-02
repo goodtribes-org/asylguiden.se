@@ -107,5 +107,11 @@
     "contact": "[TODO] Kontakt",
     "privacyPolicy": "[TODO] Integritetspolicy",
     "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "Країна",
+    "change": "Змінити країну",
+    "notCoveredTitle": "Ми ще не охоплюємо {country}",
+    "notCoveredBody": "Asylguiden поки не має матеріалів для {country}. Зараз є інформація для:"
   }
 }

@@ -107,5 +107,11 @@
     "contact": "اتصل بنا",
     "privacyPolicy": "سياسة الخصوصية",
     "copyright": "© {year} دليل اللجوء. جميع المعلومات مجمعة من مصادر عامة."
+  },
+  "country": {
+    "label": "البلد",
+    "change": "تغيير البلد",
+    "notCoveredTitle": "لا نغطي {country} بعد",
+    "notCoveredBody": "لا يوجد في Asylguiden محتوى عن {country} حتى الآن. تتوفر المعلومات حاليًا عن:"
   }
 }
