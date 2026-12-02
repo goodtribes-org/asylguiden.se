@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { CountrySwitcher, type CountryOption } from "./CountrySwitcher";
 import { useContentBase } from "@/hooks/useCountry";
-import { cn } from "@/lib/utils";
 
 export function Header({ countries }: { countries: CountryOption[] }) {
   const t = useTranslations("common");
@@ -15,6 +14,7 @@ export function Header({ countries }: { countries: CountryOption[] }) {
   // Content links keep the URL's country; account links do not carry one.
   const base = useContentBase();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuId = useId();
 
   const navLinks = [
     { href: base, label: t("home") },
@@ -66,19 +66,34 @@ export function Header({ countries }: { countries: CountryOption[] }) {
           </Link>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile menu button. A disclosure: the label stays "Menu" and
+            aria-expanded carries the state, so it is read in the reader's
+            language rather than a hard-coded English "Toggle menu". */}
         <button
+          type="button"
           className="md:hidden p-2"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle menu"
+          aria-label={t("menu")}
+          aria-expanded={mobileMenuOpen}
+          aria-controls={mobileMenuId}
         >
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {mobileMenuOpen ? (
+            <X aria-hidden="true" className="h-6 w-6" />
+          ) : (
+            <Menu aria-hidden="true" className="h-6 w-6" />
+          )}
         </button>
       </div>
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-white px-4 py-4">
+        <div
+          id={mobileMenuId}
+          className="md:hidden border-t border-gray-200 bg-white px-4 py-4"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setMobileMenuOpen(false);
+          }}
+        >
           <nav className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <Link

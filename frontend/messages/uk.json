@@ -20,7 +20,10 @@
     "error": "[TODO] Något gick fel",
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
-    "showAll": "[TODO] Visa alla"
+    "showAll": "[TODO] Visa alla",
+    "skipToContent": "Перейти до вмісту",
+    "menu": "Меню",
+    "changeLanguage": "Змінити мову"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -99,7 +102,13 @@
       "community": "[TODO] Tips från andra",
       "machineDraft": "[TODO] Maskinöversatt utkast"
     },
-    "stepOf": "[TODO] Steg {number} i: {guide}"
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "Очистити пошук",
+    "searching": "Пошук…",
+    "resultCount": "{count, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}",
+    "unavailable": "Пошук зараз не працює",
+    "unavailableHint": "Це не означає, що інформації немає. Спробуйте ще раз трохи згодом або перегляньте категорії.",
+    "pagination": "Сторінки результатів пошуку"
   },
   "auth": {
     "loginTitle": "[TODO] Logga in",

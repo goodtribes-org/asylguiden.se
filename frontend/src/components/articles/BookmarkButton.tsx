@@ -28,12 +28,12 @@ export function BookmarkButton({ articleId }: BookmarkButtonProps) {
     >
       {bookmarked ? (
         <>
-          <BookmarkCheck className="h-4 w-4" />
+          <BookmarkCheck aria-hidden="true" className="h-4 w-4" />
           {t("bookmarked")}
         </>
       ) : (
         <>
-          <Bookmark className="h-4 w-4" />
+          <Bookmark aria-hidden="true" className="h-4 w-4" />
           {t("bookmark")}
         </>
       )}

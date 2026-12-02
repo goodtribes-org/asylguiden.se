@@ -20,7 +20,10 @@
     "error": "[TODO] Något gick fel",
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
-    "showAll": "[TODO] Visa alla"
+    "showAll": "[TODO] Visa alla",
+    "skipToContent": "ናብ ትሕዝቶ ኺድ",
+    "menu": "ዝርዝር",
+    "changeLanguage": "ቋንቋ ቐይር"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -99,7 +102,13 @@
       "community": "[TODO] Tips från andra",
       "machineDraft": "[TODO] Maskinöversatt utkast"
     },
-    "stepOf": "[TODO] Steg {number} i: {guide}"
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "ምድላይ ኣጽሪ",
+    "searching": "ይደሊ ኣሎ…",
+    "resultCount": "{count, plural, one {# ውጽኢት} other {# ውጽኢታት}}",
+    "unavailable": "ምድላይ ሕጂ ኣይሰርሕን ዘሎ",
+    "unavailableHint": "እዚ ማለት እቲ ሓበሬታ የለን ማለት ኣይኮነን። ድሕሪ ቁሩብ እዋን ደጊምካ ፈትን፣ ወይ ኣብ ምድባት ርአ።",
+    "pagination": "ገጻት ውጽኢት ምድላይ"
   },
   "auth": {
     "loginTitle": "[TODO] Logga in",

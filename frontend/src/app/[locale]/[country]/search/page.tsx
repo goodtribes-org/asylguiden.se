@@ -43,6 +43,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
         hitsPerPage: 10,
       });
     } catch {
+      // Kept distinct from an empty result: "0 hits" tells this audience the
+      // information does not exist, which is worse than saying search is down.
       searchResults = null;
     }
   }
@@ -101,9 +103,10 @@ function SearchContent({
 
       {/* Category filters */}
       {categories.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-8">
+        <nav aria-label={t("search.filterByCategory")} className="flex flex-wrap gap-2 mb-8">
           <Link
             href={`${base}/search${query ? `?q=${encodeURIComponent(query)}${typeParam}` : ""}`}
+            aria-current={!category ? "true" : undefined}
             className={cn(
               "px-3 py-1.5 rounded-full text-sm font-medium transition-colors",
               !category
@@ -117,6 +120,7 @@ function SearchContent({
             <Link
               key={cat.id}
               href={`${base}/search?q=${encodeURIComponent(query)}&category=${cat.slug}${typeParam}`}
+              aria-current={category === cat.slug ? "true" : undefined}
               className={cn(
                 "px-3 py-1.5 rounded-full text-sm font-medium transition-colors",
                 category === cat.slug
@@ -127,13 +131,13 @@ function SearchContent({
               {cat.name}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
 
       {/* Results */}
       {query && searchResults && (
         <>
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-sm text-gray-600 mb-6">
             {t("search.resultsFor", { query })} ({searchResults.estimatedTotalHits}{" "}
             {searchResults.processingTimeMs}ms)
           </p>
@@ -146,21 +150,22 @@ function SearchContent({
             </div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-gray-500 mb-2">
+              <p className="text-gray-600 mb-2">
                 {t("search.noResults", { query })}
               </p>
-              <p className="text-sm text-gray-400">{t("search.tryDifferent")}</p>
+              <p className="text-sm text-gray-600">{t("search.tryDifferent")}</p>
             </div>
           )}
 
           {/* Pagination */}
           {searchResults.totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-8">
+            <nav aria-label={t("search.pagination")} className="flex flex-wrap justify-center gap-2 mt-8">
               {Array.from({ length: searchResults.totalPages }, (_, i) => i + 1).map(
                 (p) => (
                   <Link
                     key={p}
                     href={`${base}/search?q=${encodeURIComponent(query)}${category ? `&category=${category}` : ""}${typeParam}&page=${p}`}
+                    aria-current={p === currentPage ? "page" : undefined}
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                       p === currentPage
@@ -172,14 +177,15 @@ function SearchContent({
                   </Link>
                 )
               )}
-            </div>
+            </nav>
           )}
         </>
       )}
 
       {query && !searchResults && (
-        <div className="text-center py-12 text-gray-500">
-          <p>{t("common.error")}</p>
+        <div role="status" className="text-center py-12">
+          <p className="font-medium text-gray-900 mb-2">{t("search.unavailable")}</p>
+          <p className="text-sm text-gray-600">{t("search.unavailableHint")}</p>
         </div>
       )}
     </main>
@@ -235,7 +241,7 @@ function SearchHit({
         }}
       />
       {hit.contentType === "step" && hit.guideTitle && (
-        <p className="text-sm text-gray-500 mb-1">
+        <p className="text-sm text-gray-600 mb-1">
           {t("stepOf", { number: hit.stepNumber ?? "", guide: hit.guideTitle })}
         </p>
       )}

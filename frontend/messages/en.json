@@ -20,7 +20,10 @@
     "error": "Something went wrong",
     "noResults": "No results found",
     "minuteRead": "{count} min read",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "changeLanguage": "Change language"
   },
   "home": {
     "heroTitle": "Welcome to Asylguiden",
@@ -99,7 +102,13 @@
       "community": "Tip from others",
       "machineDraft": "Machine-translated draft"
     },
-    "stepOf": "Step {number} of: {guide}"
+    "stepOf": "Step {number} of: {guide}",
+    "clear": "Clear search",
+    "searching": "Searching…",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "unavailable": "Search is not working right now",
+    "unavailableHint": "This does not mean the information is missing. Try again in a while, or browse the categories.",
+    "pagination": "Search result pages"
   },
   "auth": {
     "loginTitle": "Log in",

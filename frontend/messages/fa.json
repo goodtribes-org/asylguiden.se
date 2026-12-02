@@ -20,7 +20,10 @@
     "error": "[TODO] Något gick fel",
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
-    "showAll": "[TODO] Visa alla"
+    "showAll": "[TODO] Visa alla",
+    "skipToContent": "رفتن به محتوا",
+    "menu": "منو",
+    "changeLanguage": "تغییر زبان"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -99,7 +102,13 @@
       "community": "[TODO] Tips från andra",
       "machineDraft": "[TODO] Maskinöversatt utkast"
     },
-    "stepOf": "[TODO] Steg {number} i: {guide}"
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "پاک کردن جستجو",
+    "searching": "در حال جستجو…",
+    "resultCount": "{count, plural, one {# نتیجه} other {# نتیجه}}",
+    "unavailable": "جستجو در حال حاضر کار نمی‌کند",
+    "unavailableHint": "این به این معنا نیست که اطلاعات وجود ندارد. کمی بعد دوباره امتحان کنید، یا دسته‌بندی‌ها را مرور کنید.",
+    "pagination": "صفحات نتایج جستجو"
   },
   "auth": {
     "loginTitle": "[TODO] Logga in",

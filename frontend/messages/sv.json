@@ -20,7 +20,10 @@
     "error": "Något gick fel",
     "noResults": "Inga resultat hittades",
     "minuteRead": "{count} min läsning",
-    "showAll": "Visa alla"
+    "showAll": "Visa alla",
+    "skipToContent": "Hoppa till innehållet",
+    "menu": "Meny",
+    "changeLanguage": "Byt språk"
   },
   "home": {
     "heroTitle": "Välkommen till Asylguiden",
@@ -99,7 +102,13 @@
       "community": "Tips från andra",
       "machineDraft": "Maskinöversatt utkast"
     },
-    "stepOf": "Steg {number} i: {guide}"
+    "stepOf": "Steg {number} i: {guide}",
+    "clear": "Rensa sökningen",
+    "searching": "Söker…",
+    "resultCount": "{count, plural, one {# träff} other {# träffar}}",
+    "unavailable": "Sökningen fungerar inte just nu",
+    "unavailableHint": "Det betyder inte att informationen saknas. Försök igen om en stund, eller bläddra bland kategorierna.",
+    "pagination": "Sidor i sökresultatet"
   },
   "auth": {
     "loginTitle": "Logga in",
