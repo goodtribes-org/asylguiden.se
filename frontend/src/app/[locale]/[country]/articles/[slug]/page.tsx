@@ -2,14 +2,15 @@ import { setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
-import { getArticleBySlug, getStrapiImageUrl } from "@/lib/strapi";
+import { getArticleBySlug, getLinkableConcepts, getStrapiImageUrl } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { BlocksRenderer } from "@strapi/blocks-react-renderer";
+import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { Clock, ExternalLink, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
+import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
 
 type Props = {
   params: Promise<{ locale: string; country: string; slug: string }>;
@@ -34,17 +35,26 @@ export default async function ArticlePage({ params }: Props) {
     redirect(`${countryPath(locale, articleCountry)}/articles/${slug}`);
   }
 
+  const base = countryPath(locale, country);
+
+  // Inline concept marks (#32), first occurrence in the article's body text.
+  const linker = new ConceptLinker(await getLinkableConcepts(locale, country));
+  const content = linker.link(article.content);
+  const tips = linker.tips((s) => `${base}/concepts/${s}`);
+
   return (
-    <ArticleContent article={article} locale={locale} base={countryPath(locale, country)} />
+    <ArticleContent article={{ ...article, content }} tips={tips} locale={locale} base={base} />
   );
 }
 
 function ArticleContent({
   article,
+  tips,
   locale,
   base,
 }: {
   article: NonNullable<Awaited<ReturnType<typeof getArticleBySlug>>>;
+  tips: Record<string, ConceptTip>;
   locale: string;
   base: string;
 }) {
@@ -130,7 +140,7 @@ function ArticleContent({
         {/* Content */}
         <div className="prose prose-lg max-w-none rtl:prose-rtl prose-headings:text-gray-900 prose-a:text-primary-600 prose-a:no-underline hover:prose-a:underline">
           {article.content && (
-            <BlocksRenderer content={article.content as any} />
+            <ContentBlocks content={article.content} concepts={tips} />
           )}
         </div>
 

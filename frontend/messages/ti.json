@@ -6,6 +6,7 @@
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
     "guides": "መምርሒታት",
+    "concepts": "ቃላት",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "እዚ መምርሒ እዚ ነዚ ድሮ ከም ዝገበርካዮ ይግምት:",
     "warning": "ኣገዳሲ",
     "print": "ሕተም ወይ ከም PDF ዓቅብ"
+  },
+  "concept": {
+    "title": "ቃላት",
+    "intro": "ኣብ {country} ዘጋጥሙኹም ቃላትን ኣገላልጻታትን፡ ብመብርሂ።",
+    "noConcepts": "ገና ዝኾነ ቃል የለን።",
+    "letters": "ናብ ፊደል ኺድ",
+    "explanation": "እንታይ እዩ",
+    "whyYouNeedIt": "ስለምንታይ የድልየኩም",
+    "related": "ዝተተሓሓዙ ቃላት",
+    "readMore": "ብዛዕባ {term} ተወሳኺ ኣንብብ",
+    "allConcepts": "ኩሎም ቃላት"
   },
   "search": {
     "title": "[TODO] Sökresultat",

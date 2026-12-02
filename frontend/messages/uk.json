@@ -6,6 +6,7 @@
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
     "guides": "Посібники",
+    "concepts": "Поняття",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "Цей посібник передбачає, що ви вже зробили це:",
     "warning": "Важливо",
     "print": "Друкувати або зберегти як PDF"
+  },
+  "concept": {
+    "title": "Поняття",
+    "intro": "Слова й терміни, які ви зустрінете в {country}, з поясненнями.",
+    "noConcepts": "Понять ще немає.",
+    "letters": "Перейти до літери",
+    "explanation": "Що це таке",
+    "whyYouNeedIt": "Навіщо це потрібно",
+    "related": "Пов’язані поняття",
+    "readMore": "Докладніше про {term}",
+    "allConcepts": "Усі поняття"
   },
   "search": {
     "title": "[TODO] Sökresultat",

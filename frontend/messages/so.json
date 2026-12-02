@@ -6,6 +6,7 @@
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
     "guides": "Hagayaal",
+    "concepts": "Erayo",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "Hagahan wuxuu u qaadanayaa inaad horey u samaysay tan:",
     "warning": "Muhiim",
     "print": "Daabac ama u keydi PDF ahaan"
+  },
+  "concept": {
+    "title": "Erayo",
+    "intro": "Erayo iyo ereybixinno aad kala kulmi doonto {country}, oo la sharxay.",
+    "noConcepts": "Weli ma jiraan erayo.",
+    "letters": "U bood xaraf",
+    "explanation": "Waa maxay",
+    "whyYouNeedIt": "Sababta aad ugu baahan tahay",
+    "related": "Erayo la xiriira",
+    "readMore": "Wax badan ka akhri {term}",
+    "allConcepts": "Dhammaan erayada"
   },
   "search": {
     "title": "[TODO] Sökresultat",

@@ -6,6 +6,7 @@
     "articles": "المقالات",
     "categories": "الفئات",
     "guides": "الأدلة",
+    "concepts": "المفاهيم",
     "search": "بحث",
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "يفترض هذا الدليل أنك قد قمت بالفعل بما يلي:",
     "warning": "مهم",
     "print": "اطبع أو احفظ كملف PDF"
+  },
+  "concept": {
+    "title": "المفاهيم",
+    "intro": "كلمات ومصطلحات ستصادفها في {country}، مع شرحها.",
+    "noConcepts": "لا توجد مفاهيم بعد.",
+    "letters": "انتقل إلى حرف",
+    "explanation": "ما هو",
+    "whyYouNeedIt": "لماذا تحتاج إليه",
+    "related": "مفاهيم ذات صلة",
+    "readMore": "اقرأ المزيد عن {term}",
+    "allConcepts": "كل المفاهيم"
   },
   "search": {
     "title": "نتائج البحث",
