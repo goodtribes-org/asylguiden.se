@@ -1,13 +1,16 @@
 import { useTranslations } from "next-intl";
+import type { CountryNotices } from "@/lib/strapi";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { EmergencyNumbers } from "./CountryNotices";
 
-export function Footer() {
+export function Footer({ notices }: { notices: CountryNotices }) {
   const t = useTranslations("footer");
   const year = new Date().getFullYear();
 
   return (
     <footer className="print:hidden border-t border-gray-200 bg-gray-50">
       <div className="mx-auto max-w-6xl px-4 py-12">
+        <EmergencyNumbers notices={notices} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* About */}
           <div>

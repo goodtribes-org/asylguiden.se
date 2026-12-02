@@ -164,6 +164,9 @@
     "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
     "dismiss": "[TODO] Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "شماره‌های اضطراری"
+  },
   "community": {
     "title": "نکته‌هایی از کاربران دیگر",
     "notOfficial": "این‌ها تجربه‌های کاربران دیگر است، نه اطلاعات رسمی. همیشه پیش از هر اقدامی با اداره مربوط بررسی کنید.",

@@ -164,6 +164,9 @@
     "otherLanguage": "This message is only available in {language} right now.",
     "dismiss": "Hide message"
   },
+  "emergencyNumbers": {
+    "title": "Emergency numbers"
+  },
   "community": {
     "title": "Tips from other users",
     "notOfficial": "These are experiences shared by other users, not official information. Always check with the authority before you act.",
