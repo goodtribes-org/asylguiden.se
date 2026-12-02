@@ -201,3 +201,40 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
   bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
   podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
+
+### 15. Chatten: Claude via `@anthropic-ai/sdk`, av utan nyckel, och bara metadata i loggen
+
+**Gäller** (#25)
+
+- **Skäl:** `/api/chat` är en Next-route i frontend (`frontend/src/lib/chat/`), så
+  nyckeln stannar på servern (`ANTHROPIC_API_KEY`, aldrig `NEXT_PUBLIC_*`). Utan
+  nyckel svarar routen 503 och anropar ingenting — koden kan alltså driftsättas
+  innan nyckeln finns. Modellen väljs med `ANTHROPIC_MODEL` (standard
+  `claude-sonnet-5-5`). Djupet styrs med `effort: low`, inte genom att stänga av
+  tänkandet. Avböjda frågor körs om på en reservmodell i samma anrop
+  (`fallbacks: "default"`); avböjer även den får webbläsaren ett eget
+  `refusal`-event i stället för en tom bubbla. Loggen har en rad per anrop med
+  latens, tokenanvändning, `stop_reason` och modell — **ingen** text ur
+  konversationen och inga felmeddelanden från API:t, tills #29 har bestämt vad som
+  får loggas.
+- **Bortvalt:** Stänga av tänkandet för att spara pengar (synliga interna taggar i
+  svaret, och verktygsanrop som blir text för #26). Logga konversationer redan nu
+  (loggar går inte att ta tillbaka). Kräva inloggning för chatten — ett
+  produktbeslut för #29, inte en bieffekt av den här routen.
+
+### 16. Chattens systemprompt är fryst och guardrails bor på två ställen
+
+**Gäller** (#27, `frontend/src/lib/chat/system-prompt.ts`)
+
+- **Skäl:** Prompt caching är en prefixmatchning, så systemprompten är en enda
+  konstant utan datum, id:n, locale eller land; ändringar kräver ny
+  `PROMPT_VERSION` och nytt hash i testet. Sidans språk och land skickas som ett
+  `role: "system"`-meddelande efter historiken, som användaren inte kan förfalska.
+  Modellen får själv bara skriva nödnumret 112; alla andra nummer måste komma
+  ordagrant ur ett verktygssvar. En klassificerar-avböjning kan inte promptas bort,
+  så den delen av "omdirigera, vägra inte tomt" ligger i UI:t (#28) via
+  `refusal`-eventet.
+- **Bortvalt:** Interpolera locale/land i systemprompten (ingen cacheträff); köra
+  ett live-eval i CI på varje PR (kostar tokens och är icke-deterministiskt —
+  fallen och de mekaniska kontrollerna finns i `lib/chat/guardrails.ts` för en
+  medvetet startad körning).
