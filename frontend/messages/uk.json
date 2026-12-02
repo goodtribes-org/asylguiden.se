@@ -20,15 +20,15 @@
     "error": "[TODO] Något gick fel",
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
-    "showAll": "[TODO] Visa alla"
+    "showAll": "[TODO] Visa alla",
+    "faq": "[TODO] Vanliga frågor"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
     "heroSubtitle": "[TODO] Din guide till information om asylprocessen, rättigheter och vardagsliv i Sverige",
     "searchPlaceholder": "[TODO] Sök efter information...",
     "featuredGuides": "[TODO] Utvalda guider",
-    "allCategories": "[TODO] Alla kategorier",
-    "emergencyInfo": "[TODO] Viktig information"
+    "allCategories": "[TODO] Alla kategorier"
   },
   "article": {
     "relatedArticles": "[TODO] Relaterade artiklar",
@@ -91,7 +91,8 @@
       "guide": "[TODO] Guide",
       "step": "[TODO] Steg i en guide",
       "concept": "[TODO] Begrepp",
-      "authority": "[TODO] Myndighet"
+      "authority": "[TODO] Myndighet",
+      "faq": "[TODO] Vanlig fråga"
     },
     "status": {
       "verified": "[TODO] Kontrollerad",
@@ -147,5 +148,16 @@
     "change": "Змінити країну",
     "notCoveredTitle": "Ми ще не охоплюємо {country}",
     "notCoveredBody": "Asylguiden поки не має матеріалів для {country}. Зараз є інформація для:"
+  },
+  "faq": {
+    "title": "[TODO] Vanliga frågor",
+    "intro": "[TODO] Korta svar på frågor som många har. Svaren ersätter inte juridisk rådgivning.",
+    "otherQuestions": "[TODO] Övriga frågor",
+    "noFaqs": "[TODO] Det finns inga vanliga frågor ännu."
+  },
+  "emergencyBanner": {
+    "label": "[TODO] Viktig information",
+    "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
+    "dismiss": "[TODO] Dölj meddelandet"
   }
 }

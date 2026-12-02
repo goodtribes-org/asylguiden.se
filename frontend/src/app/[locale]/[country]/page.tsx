@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
-import { getFeaturedArticles, getCategories } from "@/lib/strapi";
+import { getFeaturedArticles, getCategories, getHomepage } from "@/lib/strapi";
 import { Card } from "@/components/ui/Card";
 import { Search } from "lucide-react";
 import { countryPath } from "@/lib/countries";
@@ -16,6 +16,8 @@ export default async function HomePage({ params }: Props) {
 
   let featuredArticles;
   let categories;
+  // Null when the locale has no homepage entry yet: the built-in hero is used.
+  const homepage = await getHomepage(locale);
 
   try {
     [featuredArticles, categories] = await Promise.all([
@@ -28,16 +30,29 @@ export default async function HomePage({ params }: Props) {
     categories = { data: [], meta: { pagination: undefined } };
   }
 
-  return <HomeContent base={countryPath(locale, country)} featuredArticles={featuredArticles.data} categories={categories.data} />;
+  return (
+    <HomeContent
+      base={countryPath(locale, country)}
+      heroTitle={homepage?.heroTitle?.trim() || null}
+      heroSubtitle={homepage?.heroSubtitle?.trim() || null}
+      featuredArticles={featuredArticles.data}
+      categories={categories.data}
+    />
+  );
 }
 
 function HomeContent({
   base,
+  heroTitle,
+  heroSubtitle,
   featuredArticles,
   categories,
 }: {
   /** `/<locale>/<country>` — every link on the page stays in this country. */
   base: string;
+  /** From the CMS homepage entry; null falls back to the built-in text. */
+  heroTitle: string | null;
+  heroSubtitle: string | null;
   featuredArticles: Awaited<ReturnType<typeof getFeaturedArticles>>["data"];
   categories: Awaited<ReturnType<typeof getCategories>>["data"];
 }) {
@@ -49,10 +64,10 @@ function HomeContent({
       <section className="bg-primary-600 text-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            {t("home.heroTitle")}
+            {heroTitle ?? t("home.heroTitle")}
           </h1>
           <p className="text-xl md:text-2xl text-primary-100 mb-8">
-            {t("home.heroSubtitle")}
+            {heroSubtitle ?? t("home.heroSubtitle")}
           </p>
           <Link
             href={`${base}/search`}

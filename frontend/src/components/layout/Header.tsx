@@ -21,6 +21,7 @@ export function Header({ countries }: { countries: CountryOption[] }) {
     { href: `${base}/categories`, label: t("categories") },
     { href: `${base}/guides`, label: t("guides") },
     { href: `${base}/concepts`, label: t("concepts") },
+    { href: `${base}/faq`, label: t("faq") },
     { href: `${base}/search`, label: t("search") },
   ];
 
