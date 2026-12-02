@@ -187,3 +187,23 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Bortvalt:** Göra Homepage-fältet upprepningsbart med ett land per meddelande
   (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
   Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
+
+### 14. Chatten: Claude via `@anthropic-ai/sdk`, av utan nyckel, och bara metadata i loggen
+
+**Gäller** (#25)
+
+- **Skäl:** `/api/chat` är en Next-route i frontend (`frontend/src/lib/chat/`), så
+  nyckeln stannar på servern (`ANTHROPIC_API_KEY`, aldrig `NEXT_PUBLIC_*`). Utan
+  nyckel svarar routen 503 och anropar ingenting — koden kan alltså driftsättas
+  innan nyckeln finns. Modellen väljs med `ANTHROPIC_MODEL` (standard
+  `claude-sonnet-5-5`). Djupet styrs med `effort: low`, inte genom att stänga av
+  tänkandet. Avböjda frågor körs om på en reservmodell i samma anrop
+  (`fallbacks: "default"`); avböjer även den får webbläsaren ett eget
+  `refusal`-event i stället för en tom bubbla. Loggen har en rad per anrop med
+  latens, tokenanvändning, `stop_reason` och modell — **ingen** text ur
+  konversationen och inga felmeddelanden från API:t, tills #29 har bestämt vad som
+  får loggas.
+- **Bortvalt:** Stänga av tänkandet för att spara pengar (synliga interna taggar i
+  svaret, och verktygsanrop som blir text för #26). Logga konversationer redan nu
+  (loggar går inte att ta tillbaka). Kräva inloggning för chatten — ett
+  produktbeslut för #29, inte en bieffekt av den här routen.
