@@ -1,7 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { parseContentTypes, searchContent } from "@/lib/meilisearch";
-import { searchHitHref, STATUS_MESSAGE_KEY } from "@/lib/search-links";
+import { searchHitHref } from "@/lib/search-links";
+import { TrustBadge } from "@/components/content/TrustBadge";
 import { getLifeAreas } from "@/lib/strapi";
 import { SearchBar } from "@/components/search/SearchBar";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -197,8 +198,8 @@ const CARD_CLASS = "block rounded-lg border border-gray-200 p-5";
 /**
  * One result. Every hit says what kind of thing it is and how far it has been
  * checked (#20) — a guide step and a community tip must never look alike.
- * The status labels are the same wording as ProvenanceNotice (#10); #38 owns
- * the site-wide badge treatment.
+ * The status is the shared TrustBadge (#38), the same one guide and concept
+ * pages show.
  */
 function SearchHit({
   hit,
@@ -211,9 +212,6 @@ function SearchHit({
 }) {
   const t = useTranslations("search");
   const href = searchHitHref(hit, locale, country);
-  const statusKey = hit.verificationStatus
-    ? STATUS_MESSAGE_KEY[hit.verificationStatus]
-    : undefined;
 
   const content = (
     <>
@@ -221,18 +219,7 @@ function SearchHit({
         <span className="inline-block rounded bg-primary-50 px-2 py-0.5 font-medium text-primary-700">
           {t(`types.${hit.contentType}`)}
         </span>
-        {statusKey && (
-          <span
-            className={cn(
-              "inline-block rounded px-2 py-0.5 font-medium",
-              hit.verificationStatus === "verified"
-                ? "bg-green-100 text-green-800"
-                : "bg-yellow-100 text-yellow-800"
-            )}
-          >
-            {t(`status.${statusKey}`)}
-          </span>
-        )}
+        {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
       </div>
       <h2
         className="text-lg font-semibold text-gray-900 mb-1"

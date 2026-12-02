@@ -1,53 +1,24 @@
-import type { Provenance, VerificationStatus } from "@/types";
+import { useTranslations } from "next-intl";
+import type { Provenance } from "@/types";
+import { normalizeStatus, TRUST_MESSAGE_KEY, TrustBadge } from "./TrustBadge";
 
 /**
- * Shows where a piece of content came from and when a human last checked it.
+ * Shows where a piece of content came from and when a human last checked it,
+ * in the site-wide trust treatment (#38, which took this over from #10).
  *
- * This is a deliberately plain first implementation. #38 owns the site-wide
- * treatment of verification badges — when it lands, adopt its visual language
- * here rather than growing a second, competing variant.
- *
- * Two rules this encodes, both from #10:
- *  - the difference between `verified` and `machine-draft` is the whole point,
- *    so the states must not read as interchangeable grey chips;
- *  - `machine-draft` explains what it means. "Draft" on its own tells a reader
- *    nothing about whether they can rely on the text.
+ * Three rules this encodes, and must keep encoding:
+ *  - the states never read as interchangeable grey chips — the badge carries
+ *    icon, colour, border style and text (TrustBadge);
+ *  - every state explains what it means, `machine-draft` above all: "draft" on
+ *    its own tells a reader nothing about whether they can rely on the text;
+ *  - a missing `lastVerifiedAt` renders as "not checked", never as an omitted
+ *    line and never as "Invalid Date" — a missing date must not look verified.
  */
 
-const STATUS_TEXT: Record<VerificationStatus, { label: string; meaning: string }> = {
-  verified: {
-    label: "Kontrollerad",
-    meaning: "En människa har kontrollerat den här informationen mot källan.",
-  },
-  "needs-review": {
-    label: "Behöver kontrolleras",
-    meaning:
-      "Informationen har inte kontrollerats mot källan på ett tag. Läs den med försiktighet och följ länken till källan.",
-  },
-  community: {
-    label: "Tips från andra",
-    meaning:
-      "Det här kommer från andra användare, inte från en myndighet. Kontrollera alltid mot källan innan du agerar.",
-  },
-  "machine-draft": {
-    label: "Maskinöversatt utkast",
-    meaning:
-      "Den här texten är översatt automatiskt och inte granskad av en människa. Den kan innehålla fel — kontrollera mot källan.",
-  },
-};
-
-function formatVerifiedAt(value: string | undefined, locale: string): string {
-  if (!value) {
-    // Never render "Invalid Date", and never omit the line entirely — a missing
-    // date must not look like a verified one.
-    return "Inte kontrollerad";
-  }
-
+function formatVerifiedAt(value: string | undefined, locale: string): string | null {
+  if (!value) return null;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "Inte kontrollerad";
-  }
-
+  if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
 }
 
@@ -58,25 +29,32 @@ export function ProvenanceNotice({
   provenance?: Provenance;
   locale: string;
 }) {
+  const t = useTranslations("trust");
+
   if (!provenance) {
     return null;
   }
 
-  const status = STATUS_TEXT[provenance.verificationStatus] ?? STATUS_TEXT["needs-review"];
+  const verifiedAt = formatVerifiedAt(provenance.lastVerifiedAt, locale);
+  // "Verified" with no date of verification is a contradiction; showing a green
+  // stamp on it would be worse than showing none. Read it as needing review.
+  let status = normalizeStatus(provenance.verificationStatus);
+  if (status === "verified" && !verifiedAt) status = "needs-review";
+  const key = TRUST_MESSAGE_KEY[status];
 
   return (
     <aside className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
-      <p className="font-medium text-gray-900">{status.label}</p>
-      <p className="mt-1 text-gray-700">{status.meaning}</p>
-      <dl className="mt-3 space-y-1 text-gray-600">
-        <div className="flex gap-2">
-          <dt className="font-medium">Senast kontrollerad:</dt>
-          <dd>{formatVerifiedAt(provenance.lastVerifiedAt, locale)}</dd>
+      <TrustBadge status={status} size="md" />
+      <p className="mt-2 text-gray-700">{t(`${key}.meaning`)}</p>
+      <dl className="mt-3 space-y-1 text-gray-700">
+        <div className="flex flex-wrap gap-x-2">
+          <dt className="font-medium">{t("lastVerified")}</dt>
+          <dd>{verifiedAt ?? t("notVerified")}</dd>
         </div>
         {provenance.sourceUrl && (
-          <div className="flex gap-2">
-            <dt className="font-medium">Källa:</dt>
-            <dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-medium">{t("source")}</dt>
+            <dd className="min-w-0 break-words">
               <a
                 className="underline"
                 href={provenance.sourceUrl}
@@ -90,7 +68,7 @@ export function ProvenanceNotice({
         )}
       </dl>
       {provenance.legalDisclaimer && (
-        <p className="mt-3 border-t border-gray-200 pt-3 text-xs text-gray-500">
+        <p className="mt-3 border-t border-gray-200 pt-3 text-xs text-gray-600">
           {provenance.legalDisclaimer}
         </p>
       )}
