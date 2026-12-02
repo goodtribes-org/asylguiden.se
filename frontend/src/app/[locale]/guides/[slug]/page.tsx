@@ -1,0 +1,108 @@
+import { setRequestLocale } from "next-intl/server";
+import { useTranslations } from "next-intl";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Clock } from "lucide-react";
+import { getGuideBySlug } from "@/lib/strapi";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
+import { JourneyMap } from "@/components/guides/JourneyMap";
+import { PrintButton } from "@/components/guides/PrintButton";
+
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+};
+
+// Drafts never reach this page: Strapi's REST API returns only published
+// entries unless `status=draft` is asked for, and the public path never asks.
+export default async function GuidePage({ params }: Props) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+
+  const guide = await getGuideBySlug(locale, slug);
+
+  if (!guide) {
+    notFound();
+  }
+
+  return <GuideContent guide={guide} locale={locale} />;
+}
+
+function GuideContent({
+  guide,
+  locale,
+}: {
+  guide: NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>;
+  locale: string;
+}) {
+  const t = useTranslations();
+
+  // Direct prerequisites only — never followed transitively, so guides that
+  // require each other cannot make the page recurse.
+  const prerequisites = (guide.prerequisites ?? []).filter(
+    (p, i, all) => p.slug !== guide.slug && all.findIndex((q) => q.slug === p.slug) === i
+  );
+  const steps = guide.steps ?? [];
+
+  return (
+    <main className="max-w-3xl mx-auto px-4 py-8">
+      <Breadcrumbs
+        items={[
+          { label: t("common.home"), href: `/${locale}` },
+          { label: t("guide.title"), href: `/${locale}/guides` },
+          { label: guide.title },
+        ]}
+        className="mb-6 print:hidden"
+      />
+
+      <article>
+        <header className="mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{guide.title}</h1>
+          <p className="text-lg text-gray-600 mb-4">{guide.summary}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            {guide.estimatedTotalTime && (
+              <span className="flex items-center gap-1.5 text-sm text-gray-500">
+                <Clock aria-hidden="true" className="h-4 w-4" />
+                {t("guide.totalTime", { time: guide.estimatedTotalTime })}
+              </span>
+            )}
+            <PrintButton label={t("guide.print")} />
+          </div>
+        </header>
+
+        {prerequisites.length > 0 && (
+          <section className="mb-8 rounded-lg border border-primary-200 bg-primary-50 p-4 print:bg-white">
+            <h2 className="font-semibold text-gray-900">{t("guide.prerequisiteGuides")}</h2>
+            <p className="mt-1 text-sm text-gray-700">{t("guide.prerequisiteGuidesIntro")}</p>
+            <ul className="mt-3 space-y-2">
+              {prerequisites.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/${locale}/guides/${p.slug}`}
+                    className="font-medium text-primary-700 underline hover:text-primary-800"
+                  >
+                    {p.title}
+                  </Link>
+                  {p.summary && <p className="text-sm text-gray-600">{p.summary}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {steps.length > 0 && (
+          <section aria-labelledby="guide-steps">
+            <h2 id="guide-steps" className="mb-6 text-2xl font-bold text-gray-900">
+              {t("guide.steps")}
+            </h2>
+            <JourneyMap steps={steps} />
+          </section>
+        )}
+
+        <div className="mt-10">
+          <ProvenanceNotice provenance={guide.provenance} locale={locale} />
+        </div>
+      </article>
+    </main>
+  );
+}
