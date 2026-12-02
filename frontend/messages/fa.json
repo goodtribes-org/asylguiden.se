@@ -129,5 +129,11 @@
     "contact": "[TODO] Kontakt",
     "privacyPolicy": "[TODO] Integritetspolicy",
     "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "کشور",
+    "change": "تغییر کشور",
+    "notCoveredTitle": "هنوز {country} را پوشش نمی‌دهیم",
+    "notCoveredBody": "Asylguiden هنوز محتوایی برای {country} ندارد. در حال حاضر اطلاعات برای این کشورها موجود است:"
   }
 }

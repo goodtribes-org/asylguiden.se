@@ -1,5 +1,7 @@
 import qs from "qs";
-import type { Article, Category, Tag, FAQ, Homepage, Concept, Guide, StrapiResponse } from "@/types";
+import type { Article, Category, Country, Tag, FAQ, Homepage, Concept, Guide, StrapiResponse } from "@/types";
+import { DEFAULT_COUNTRY } from "@/lib/countries";
+import { routing } from "@/i18n/routing";
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337";
 const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
@@ -35,6 +37,54 @@ async function fetchStrapi<T>(
   return res.json();
 }
 
+// Countries (#31)
+
+/**
+ * Strapi filter restricting a query to one country.
+ *
+ * Content written before #6 has no country at all, and the site was
+ * Sweden-only then, so for the default country unassigned content counts as
+ * its own. Without this, adding the country dimension would empty the
+ * Swedish site of every article the collector imported. Other countries get
+ * only content explicitly filed under them.
+ */
+export function countryFilter(country: string): Record<string, unknown> {
+  const own = { country: { code: { $eq: country } } };
+  if (country !== DEFAULT_COUNTRY) return own;
+  return { $or: [own, { country: { id: { $null: true } } }] };
+}
+
+/**
+ * Codes of the countries the site publishes for (`isActive`), default first.
+ *
+ * `country` is a localized type and a request without an explicit locale
+ * returns an empty list (#6), so the default locale is always sent. `code` and
+ * `isActive` are not localized, so one locale is enough; names shown to the
+ * reader come from countryDisplayName, in their own language.
+ *
+ * Never empty: if Strapi is unreachable (a CI build has no CMS) or no country
+ * is active yet, the default country still renders.
+ */
+export async function getActiveCountryCodes(): Promise<string[]> {
+  let codes: string[] = [];
+  try {
+    const response = await fetchStrapi<Country[]>(
+      "/countries",
+      {
+        locale: routing.defaultLocale,
+        filters: { isActive: { $eq: true } },
+        fields: ["code"],
+        pagination: { pageSize: 100 },
+      },
+      { tags: ["countries"] }
+    );
+    codes = response.data.map((c) => c.code.toLowerCase());
+  } catch {
+    codes = [];
+  }
+  return [DEFAULT_COUNTRY, ...codes.filter((c) => c !== DEFAULT_COUNTRY)];
+}
+
 // Articles
 export async function getArticles(
   locale: string,
@@ -43,19 +93,16 @@ export async function getArticles(
     pageSize?: number;
     category?: string;
     featured?: boolean;
-    /** ISO 3166-1 alpha-2 country code, e.g. "se". Routing is #31. */
+    /** ISO 3166-1 alpha-2 country code, e.g. "se" — the URL's country (#31). */
     country?: string;
   } = {}
 ) {
-  const filters: Record<string, unknown> = {};
+  const filters: Record<string, unknown> = params.country ? countryFilter(params.country) : {};
   if (params.category) {
     filters.category = { slug: { $eq: params.category } };
   }
   if (params.featured) {
     filters.isFeatured = { $eq: true };
-  }
-  if (params.country) {
-    filters.country = { code: { $eq: params.country } };
   }
 
   return fetchStrapi<Article[]>("/articles", {
@@ -82,6 +129,7 @@ export async function getArticleBySlug(locale: string, slug: string) {
       featuredImage: { fields: ["url", "alternativeText", "width", "height", "formats"] },
       category: { fields: ["name", "slug", "color", "icon"] },
       tags: { fields: ["name", "slug"] },
+      country: { fields: ["code"] },
       relatedArticles: {
         populate: {
           featuredImage: { fields: ["url", "alternativeText", "width", "height"] },
@@ -95,8 +143,8 @@ export async function getArticleBySlug(locale: string, slug: string) {
   return response.data?.[0] || null;
 }
 
-export async function getFeaturedArticles(locale: string) {
-  return getArticles(locale, { featured: true, pageSize: 6 });
+export async function getFeaturedArticles(locale: string, country: string) {
+  return getArticles(locale, { featured: true, pageSize: 6, country });
 }
 
 // Categories
@@ -124,13 +172,15 @@ export async function getLifeAreas(locale: string) {
   return { ...response, data: response.data.filter((c) => !c.parent) };
 }
 
-export async function getCategoryBySlug(locale: string, slug: string) {
+export async function getCategoryBySlug(locale: string, slug: string, country: string) {
   const response = await fetchStrapi<Category[]>("/categories", {
     locale,
     filters: { slug: { $eq: slug } },
     populate: {
       featuredImage: { fields: ["url", "alternativeText", "width", "height"] },
+      // Categories are a shared taxonomy; the articles listed under one are not.
       articles: {
+        filters: countryFilter(country),
         populate: {
           featuredImage: { fields: ["url", "alternativeText", "width", "height"] },
           category: { fields: ["name", "slug"] },
@@ -237,10 +287,7 @@ export async function getGuides(
   locale: string,
   params: { page?: number; pageSize?: number; country?: string; category?: string } = {}
 ) {
-  const filters: Record<string, unknown> = {};
-  if (params.country) {
-    filters.country = { code: { $eq: params.country } };
-  }
+  const filters: Record<string, unknown> = params.country ? countryFilter(params.country) : {};
   if (params.category) {
     filters.category = { slug: { $eq: params.category } };
   }

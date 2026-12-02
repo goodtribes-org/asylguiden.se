@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getActiveCountryCodes } from "@/lib/strapi";
+import { countryDisplayName } from "@/lib/countries";
 import "../globals.css";
 
 const inter = Inter({
@@ -44,6 +46,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  // Named in the reader's language, resolved here rather than in the browser.
+  const countries = (await getActiveCountryCodes()).map((code) => ({
+    code,
+    name: countryDisplayName(code, locale),
+  }));
   // Persian is right-to-left too, not only Arabic.
   const isRTL = ["ar", "fa"].includes(locale);
   const dir = isRTL ? "rtl" : "ltr";
@@ -61,7 +68,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} dir={dir}>
       <body className={`${fontClass} antialiased bg-white text-gray-900`}>
         <NextIntlClientProvider messages={messages}>
-          <Header />
+          <Header countries={countries} />
           <div className="min-h-screen">{children}</div>
           <Footer />
         </NextIntlClientProvider>

@@ -129,5 +129,11 @@
     "contact": "[TODO] Kontakt",
     "privacyPolicy": "[TODO] Integritetspolicy",
     "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "Dal",
+    "change": "Beddel dalka",
+    "notCoveredTitle": "Weli ma daboolno {country}",
+    "notCoveredBody": "Asylguiden weli kuma laha macluumaad {country}. Hadda waxaa jira macluumaad ku saabsan:"
   }
 }

@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import { getArticleBySlug, getStrapiImageUrl } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -9,13 +9,14 @@ import { Card } from "@/components/ui/Card";
 import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import { Clock, ExternalLink, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ locale: string; country: string; slug: string }>;
 };
 
 export default async function ArticlePage({ params }: Props) {
-  const { locale, slug } = await params;
+  const { locale, country, slug } = await params;
   setRequestLocale(locale);
 
   const article = await getArticleBySlug(locale, slug);
@@ -24,15 +25,28 @@ export default async function ArticlePage({ params }: Props) {
     notFound();
   }
 
-  return <ArticleContent article={article} locale={locale} />;
+  // An article lives in exactly one country; unassigned (pre-#6) articles
+  // belong to the default one. Opened under another country — a hand-edited
+  // URL, or a link shared before the reader switched — send it to its own
+  // country rather than show, say, Swedish rules under a Norwegian heading.
+  const articleCountry = article.country?.code?.toLowerCase() ?? DEFAULT_COUNTRY;
+  if (articleCountry !== country) {
+    redirect(`${countryPath(locale, articleCountry)}/articles/${slug}`);
+  }
+
+  return (
+    <ArticleContent article={article} locale={locale} base={countryPath(locale, country)} />
+  );
 }
 
 function ArticleContent({
   article,
   locale,
+  base,
 }: {
   article: NonNullable<Awaited<ReturnType<typeof getArticleBySlug>>>;
   locale: string;
+  base: string;
 }) {
   const t = useTranslations();
 
@@ -46,12 +60,12 @@ function ArticleContent({
     <main className="max-w-4xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
+          { label: t("common.home"), href: base },
           ...(article.category
             ? [
                 {
                   label: article.category.name,
-                  href: `/${locale}/categories/${article.category.slug}`,
+                  href: `${base}/categories/${article.category.slug}`,
                 },
               ]
             : []),
@@ -151,7 +165,7 @@ function ArticleContent({
                 key={related.id}
                 title={related.title}
                 description={related.summary}
-                href={`/${locale}/articles/${related.slug}`}
+                href={`${base}/articles/${related.slug}`}
                 imageUrl={related.featuredImage?.url}
                 badge={related.category?.name}
               />

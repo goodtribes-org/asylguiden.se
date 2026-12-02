@@ -129,5 +129,11 @@
     "contact": "Contact",
     "privacyPolicy": "Privacy policy",
     "copyright": "© {year} Asylguiden. All information is collected from public sources."
+  },
+  "country": {
+    "label": "Country",
+    "change": "Change country",
+    "notCoveredTitle": "We don't cover {country} yet",
+    "notCoveredBody": "Asylguiden has no content for {country} yet. Right now there is information for:"
   }
 }

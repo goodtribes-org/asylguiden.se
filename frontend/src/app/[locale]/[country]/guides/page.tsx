@@ -3,31 +3,31 @@ import { setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { getGuides } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { countryPath } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; country: string }>;
 };
 
 export default async function GuidesPage({ params }: Props) {
-  const { locale } = await params;
+  const { locale, country } = await params;
   setRequestLocale(locale);
 
   let guides;
   try {
-    // No country filter yet: country routing is #31.
-    guides = await getGuides(locale, { pageSize: 100 });
+    guides = await getGuides(locale, { pageSize: 100, country });
   } catch {
     guides = { data: [], meta: { pagination: undefined } };
   }
 
-  return <GuidesContent locale={locale} guides={guides.data} />;
+  return <GuidesContent base={countryPath(locale, country)} guides={guides.data} />;
 }
 
 function GuidesContent({
-  locale,
+  base,
   guides,
 }: {
-  locale: string;
+  base: string;
   guides: Awaited<ReturnType<typeof getGuides>>["data"];
 }) {
   const t = useTranslations();
@@ -36,7 +36,7 @@ function GuidesContent({
     <main className="max-w-6xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
+          { label: t("common.home"), href: base },
           { label: t("guide.title") },
         ]}
         className="mb-6"
@@ -50,7 +50,7 @@ function GuidesContent({
           {guides.map((guide) => (
             <li key={guide.id}>
               <Link
-                href={`/${locale}/guides/${guide.slug}`}
+                href={`${base}/guides/${guide.slug}`}
                 className="group block h-full rounded-lg border border-gray-200 bg-white p-6 hover:shadow-lg transition-shadow"
               >
                 {guide.category && (

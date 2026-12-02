@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { getGuideBySlug } from "@/lib/strapi";
@@ -8,15 +8,16 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { PrintButton } from "@/components/guides/PrintButton";
+import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 
 type Props = {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ locale: string; country: string; slug: string }>;
 };
 
 // Drafts never reach this page: Strapi's REST API returns only published
 // entries unless `status=draft` is asked for, and the public path never asks.
 export default async function GuidePage({ params }: Props) {
-  const { locale, slug } = await params;
+  const { locale, country, slug } = await params;
   setRequestLocale(locale);
 
   const guide = await getGuideBySlug(locale, slug);
@@ -25,15 +26,24 @@ export default async function GuidePage({ params }: Props) {
     notFound();
   }
 
-  return <GuideContent guide={guide} locale={locale} />;
+  // A guide belongs to one country; opened under another, send it home
+  // (same rule as articles).
+  const guideCountry = guide.country?.code?.toLowerCase() ?? DEFAULT_COUNTRY;
+  if (guideCountry !== country) {
+    redirect(`${countryPath(locale, guideCountry)}/guides/${slug}`);
+  }
+
+  return <GuideContent guide={guide} locale={locale} base={countryPath(locale, country)} />;
 }
 
 function GuideContent({
   guide,
   locale,
+  base,
 }: {
   guide: NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>;
   locale: string;
+  base: string;
 }) {
   const t = useTranslations();
 
@@ -48,8 +58,8 @@ function GuideContent({
     <main className="max-w-3xl mx-auto px-4 py-8">
       <Breadcrumbs
         items={[
-          { label: t("common.home"), href: `/${locale}` },
-          { label: t("guide.title"), href: `/${locale}/guides` },
+          { label: t("common.home"), href: base },
+          { label: t("guide.title"), href: `${base}/guides` },
           { label: guide.title },
         ]}
         className="mb-6 print:hidden"
@@ -78,7 +88,7 @@ function GuideContent({
               {prerequisites.map((p) => (
                 <li key={p.slug}>
                   <Link
-                    href={`/${locale}/guides/${p.slug}`}
+                    href={`${base}/guides/${p.slug}`}
                     className="font-medium text-primary-700 underline hover:text-primary-800"
                   >
                     {p.title}
