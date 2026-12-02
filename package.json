@@ -18,6 +18,11 @@
     "build:backend": "npm run build --workspace=backend",
     "build:collector": "npm run build --workspace=collector",
     "build:mcp": "npm run build --workspace=mcp",
-    "dev:services": "docker compose -f docker-compose.dev.yml up -d"
+    "dev:services": "docker compose -f docker-compose.dev.yml up -d",
+    "eval": "node eval/run.mjs",
+    "test:eval": "node --test \"eval/*.test.mjs\""
+  },
+  "devDependencies": {
+    "yaml": "^1.10.2"
   }
 }
