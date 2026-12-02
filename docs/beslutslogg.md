@@ -173,3 +173,32 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   verifieras mot Strapi 5 och Meilisearch v1.6 för sig. Låta pluginets hooks vara kvar och städa efteråt — två skrivare
   till samma dokument, och felloggar vid varje avpublicering. Skriva om även
   helindexeringen själva — större ändring utan vinst för det här felet.
+
+### 13. Frontendens databas migreras när containern startar
+
+**Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
+
+- **Skäl:** Schemaändringar (personlig checklista #33, erfarenhetsrapporter #37) ska
+  nå produktion genom den vanliga pipelinen, utan att någon kör kommandon i klustret.
+  Databasen skapades med `db push`, så första migreringen är en baslinje som bara
+  markeras som körd när tabellerna stämmer exakt med den. Allt annat lämnas orört
+  och loggas, och sajten startar ändå.
+- **Bortvalt:** Ett separat migreringsjobb eller en init-container i Helm-chartet
+  (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
+  bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
+  podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
+
+### 14. Stegprogress lagras på servern, minimalt
+
+**Gäller** (#33, `frontend/prisma/schema.prisma`)
+
+- **Skäl:** Progress ska överleva byte av telefon och rensad webbläsardata, vilket
+  för en process över flera månader är den verkliga nyttan. Motprestationen: bara
+  guidens `documentId` och stegets `key` (aldrig fritext, och bara nycklar som finns i
+  guiden), datum utan klockslag, ingen loggning, ingen analytics, och en synlig
+  "radera allt" som tar bort progress och sparade sidor men behåller kontot.
+  Sparade sidor och progress pekar på Strapis `documentId`, aldrig på rad-id.
+- **Bortvalt:** Bara lokal lagring i webbläsaren (ingen synk mellan enheter);
+  att översätta gamla bokmärken i SQL-migreringen (kräver uppslagning i Strapi, och
+  en migrering som väntar på Strapi kan fälla starten); att radera `Bookmark` i
+  samma migrering som skapar `SavedItem`.

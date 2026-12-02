@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 type Props = {
@@ -61,6 +62,15 @@ function ProfileContent({
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-4">
+        <Link href={`/${locale}/profile/paths`} className="font-medium text-primary-700 underline hover:text-primary-800">
+          {t("progress.pathsTitle")}
+        </Link>
+        <Link href={`/${locale}/bookmarks`} className="font-medium text-primary-700 underline hover:text-primary-800">
+          {t("bookmarks.title")}
+        </Link>
       </div>
     </main>
   );

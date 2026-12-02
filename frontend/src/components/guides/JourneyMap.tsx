@@ -4,6 +4,7 @@ import type { GuideStep } from "@/types";
 import type { ConceptTip } from "@/lib/concept-linking";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { StepWarning } from "./StepWarning";
+import { StepCheckbox } from "./StepProgress";
 
 /**
  * Anchor id for a step: `step-<key>`. Derived from `key`, so links survive
@@ -100,6 +101,8 @@ export function JourneyMap({
               {t("stepNumber", { number })}
             </p>
             <h3 className="text-xl font-semibold text-gray-900">{step.title}</h3>
+            {/* Signed-in checklist (#33); renders nothing outside StepProgressProvider. */}
+            {step.key && <StepCheckbox stepKey={step.key} title={step.title} />}
 
             {prerequisites.length > 0 && (
               <div className="mt-2 text-sm text-gray-700">
