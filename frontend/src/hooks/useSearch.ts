@@ -22,6 +22,8 @@ async function fetchSearch(
     hitsPerPage: String(options.hitsPerPage ?? 5),
   });
   if (options.category) params.set("category", options.category);
+  if (options.contentTypes?.length) params.set("type", options.contentTypes.join(","));
+  if (options.country) params.set("country", options.country);
 
   const response = await fetch(`/api/search?${params}`, { signal });
   if (!response.ok) throw new Error(`search failed: ${response.status}`);
@@ -37,6 +39,9 @@ export function useSearch(query: string, options?: Partial<SearchOptions>) {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [totalHits, setTotalHits] = useState(0);
+  // Arrays are compared by identity in effect dependencies; a fresh array per
+  // render would refetch on every render.
+  const contentTypesKey = options?.contentTypes?.join(",");
 
   useEffect(() => {
     if (!debouncedQuery || debouncedQuery.length < 2) {
@@ -73,7 +78,13 @@ export function useSearch(query: string, options?: Partial<SearchOptions>) {
     return () => {
       controller.abort();
     };
-  }, [debouncedQuery, locale, options?.category]);
+  }, [
+    debouncedQuery,
+    locale,
+    options?.category,
+    options?.country,
+    contentTypesKey,
+  ]);
 
   return { results, isLoading, totalHits };
 }

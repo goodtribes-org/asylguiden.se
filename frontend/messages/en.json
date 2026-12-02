@@ -51,7 +51,21 @@
     "noResults": "No results for \"{query}\"",
     "tryDifferent": "Try different search terms",
     "filterByCategory": "Filter by category",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "types": {
+      "article": "Article",
+      "guide": "Guide",
+      "step": "Step in a guide",
+      "concept": "Term",
+      "authority": "Authority"
+    },
+    "status": {
+      "verified": "Checked",
+      "needsReview": "Needs checking",
+      "community": "Tip from others",
+      "machineDraft": "Machine-translated draft"
+    },
+    "stepOf": "Step {number} of: {guide}"
   },
   "auth": {
     "loginTitle": "Log in",

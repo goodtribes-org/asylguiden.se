@@ -242,13 +242,40 @@ export type BlockNode = {
 };
 
 // Search types
+
+/**
+ * What a search hit is (#20). Mirrors backend/src/search/documents.ts — every
+ * content type shares one Meilisearch index and is told apart by this field.
+ * `community-tip` joins when #36 adds the content type.
+ */
+export type SearchContentType = "article" | "guide" | "step" | "concept" | "authority";
+
+export const SEARCH_CONTENT_TYPES: readonly SearchContentType[] = [
+  "article",
+  "guide",
+  "step",
+  "concept",
+  "authority",
+];
+
 export interface SearchResult {
-  id: string;
+  /** Unique across content types — use this, not `id`, as a React key. */
+  _meilisearch_id: string;
+  id: number | string;
+  documentId: string;
+  contentType: SearchContentType;
   title: string;
   summary: string;
-  slug: string;
-  category?: string;
+  slug: string | null;
+  category?: string | null;
+  country?: string | null;
   locale: string;
+  /** Null when the content has no provenance — never read that as verified. */
+  verificationStatus?: VerificationStatus | null;
+  /** Step hits only: the guide they belong to and their stable key (#7). */
+  guideTitle?: string;
+  stepKey?: string;
+  stepNumber?: number;
   _formatted?: {
     title?: string;
     summary?: string;

@@ -51,7 +51,21 @@
     "noResults": "لا توجد نتائج لـ \"{query}\"",
     "tryDifferent": "جرب كلمات بحث مختلفة",
     "filterByCategory": "تصفية حسب الفئة",
-    "allCategories": "جميع الفئات"
+    "allCategories": "جميع الفئات",
+    "types": {
+      "article": "مقال",
+      "guide": "دليل",
+      "step": "خطوة في دليل",
+      "concept": "مصطلح",
+      "authority": "جهة رسمية"
+    },
+    "status": {
+      "verified": "تم التحقق منه",
+      "needsReview": "بحاجة إلى تحقق",
+      "community": "نصيحة من الآخرين",
+      "machineDraft": "مسودة مترجمة آلياً"
+    },
+    "stepOf": "الخطوة {number} في: {guide}"
   },
   "auth": {
     "loginTitle": "تسجيل الدخول",
