@@ -1,0 +1,141 @@
+# Beslutslogg
+
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+
+Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
+**alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
+ompröva, och möjligheten att ompröva är hela poängen med loggen.
+
+Status: **Gäller** = finns i koden. **Planerat** = beslutat, inte byggt.
+**Ändrat** = beslutet ändrades under planeringen; det ursprungliga står kvar för att
+förklara varför.
+
+Nya beslut läggs till sist. Ändras ett beslut, skriv inte över det — markera det
+som ändrat och lägg till det nya.
+
+---
+
+### 1. Svenska är källspråket, engelska är pivot för AI-sökningen
+
+**Planerat** (#15, #16)
+
+- **Skäl:** Svenska som källa gör att vi kan återge myndigheternas exakta
+  formulering. Engelska som pivot ger bättre träffsäkerhet i semantisk sökning än
+  att bädda in svensk text direkt, och en enda pivot att underhålla i stället för
+  översättningar mellan alla språkpar.
+- **Följdbeslut:** Översättningen till läsarnas språk (fa, ti, so, uk …) görs
+  **från svenskan, inte från pivoten** — två översättningar i rad driver isär från
+  källan.
+- **Bortvalt:** Engelska som källa (tappar myndigheternas ordalydelse);
+  bädda in svensk text direkt (sämre träffsäkerhet); översätta mellan alla par (N×N
+  att underhålla).
+
+### 2. Hybridsök i Meilisearch i stället för en separat vektordatabas
+
+**Planerat** (#18, #19). I dag körs Meilisearch v1.6 med ren fritextsökning;
+v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
+
+- **Skäl:** Ingen ny tjänst, ingen ny volym, ett system att drifta i stället för två.
+  Fritext och vektorlikhet rankas i samma fråga.
+- **Bortvalt:** Separat vektordatabas — ytterligare en tillståndsbärande tjänst att
+  synka, säkerhetskopiera och felsöka, för ett projekt som förvaltas av få.
+- **Ändrat under planeringen (#19):** Valet av embedder avgör inte bara vem som bäddar
+  in *dokumenten* utan vem som bäddar in *sökfrågan*. Det i sin tur avgör om sökningen
+  måste ske på servern. Det är ett arkitekturval, inte en konfigurationsdetalj.
+
+### 3. Ett gemensamt sökindex för allt innehåll
+
+**Gäller** (#20)
+
+- **Skäl:** Ett index (`content`) ger *en* relevansrankad lista över artiklar,
+  guider, steg, begrepp, myndigheter och vanliga frågor. Inställningarna är kod, så
+  en ny miljö får samma sökning utan att någon klickar.
+- **Bortvalt:** Ett index per innehållstyp — träffar från olika index går inte att
+  rangordna mot varandra.
+- **Konsekvens:** Alla typer måste normaliseras till samma fält (`title`, `summary`,
+  `body` …), eftersom Meilisearch viktar fält efter ordning för hela indexet.
+
+### 4. Community-tips är inloggade och modererade
+
+**Planerat** (#35, #36)
+
+- **Skäl:** Erfarenheter från andra är värdefulla, men ett välmenat felaktigt tips kan
+  få någon att missa en tidsfrist, och folk skriver omedvetet in personuppgifter i
+  fritext. Inloggning ger ansvar och möjlighet att stoppa missbruk; moderering gör att
+  ingenting publiceras automatiskt.
+- **Bortvalt:** Anonyma bidrag (skräp, ingen uppföljning); omodererad publicering
+  (fel och personuppgifter når läsare innan någon sett dem).
+- **Ändrat under planeringen (#36):** Att *maskera* personuppgifter innan bidraget når
+  modereringskön gör moderatorn blind för vad som faktiskt skrevs och går inte att
+  ångra. I stället **varnas användaren** i formuläret innan inskick.
+
+### 5. `lastVerifiedAt` betyder mänsklig kontroll
+
+**Gäller** (#10)
+
+- **Skäl:** Bevakningen av inaktuellt innehåll (#17) bygger på att datumet betyder
+  "en människa jämförde mot källan då". Om en automatisk process skriver det går
+  kontrollerat och nyligen rört innehåll inte att skilja åt.
+- **Regel:** Ingen automatisk väg — collector, översättning, bevakning — skriver
+  `lastVerifiedAt` eller sätter `verified`. Automatik får bara sätta `needs-review`.
+- **Bortvalt:** "Senast uppdaterad" som ersättning (mäter fel sak).
+
+### 6. Seedat innehåll är utkast, och utan telefonnummer
+
+**Gäller**
+
+- **Skäl:** Kontaktuppgifter och processteg är där ett fel kostar läsaren mest. En
+  okontrollerad uppgift som seedats av kod ser lika auktoritativ ut som en
+  kontrollerad. Därför skapas myndigheter och exempelguiden som **utkast**, med
+  `needs-review`, och telefonnummer läggs in av en redaktör mot myndighetens egen sida.
+- **Undantag:** De fem förberedda begreppen publiceras direkt, med `needs-review`, så
+  att sökning på t.ex. "bank id" fungerar från start.
+
+### 7. Seedning och datafyllnad i `bootstrap()`, inte i migrationer
+
+**Gäller** — detaljer i [`backend/README.md`](../backend/README.md#seeding-and-data-migrations)
+
+- **Skäl:** Strapi kör migrationer *före* `bootstrap()`. En migration som beror på
+  seedad data hittar ingenting, gör ingenting — och registreras som körd, så den
+  körs aldrig igen.
+- **Regler:** Idempotent (körs vid varje start) och kastar aldrig (en backend som
+  inte startar är värre än en saknad rad).
+
+### 8. Strapis språk skapas av koden
+
+**Gäller** (`seedLocales` i `backend/src/index.ts`)
+
+- **Skäl:** Strapi håller språk i databasen. En ny miljö startade därför med bara
+  `en`, och allt collectorn skrev hamnade där — osynligt för svenska läsare. Att
+  seeda språken vid start gör uppsättningen reproducerbar.
+- **Bortvalt:** Lägga till språk för hand i varje miljö (glöms, och syns inte förrän
+  innehåll saknas).
+
+### 9. Adresser är `/<språk>/<land>/…`, och språk och land är oberoende
+
+**Gäller** (#31, `frontend/src/lib/countries.ts`)
+
+- **Skäl:** Den som läser somaliska i Sverige är `/so/se/…`; inget härleds ur
+  något annat. Adressen är sanningen om vilket land en sida visar, så en delad länk
+  visar samma land för mottagaren. En cookie används bara för att välja land när
+  adressen saknar ett.
+- **Bortvalt:** Land i en cookie eller ett konto (en delad länk visar fel land);
+  härleda land från språk (somaliska talas i många länder); flaggor i landväljaren
+  (flaggor står för stater, och för den här målgruppen är sammanblandningen särskilt olycklig).
+
+### 10. Collectorn validerar allt och försöker inte igen vid formatfel
+
+**Gäller** (#3)
+
+- **Skäl:** En formatändring hos källan ska ge ett fel, inte en artikel full av nollor.
+  Att försöka igen ger samma svar och döljer att felet är permanent. Se
+  [När en collector fallerar](ops/collector-fel.md).
+- **Bortvalt:** Standardvärden för saknade fält (gör ett fel till en felaktig siffra).
+
+### 11. Chattens koppling till innehållet
+
+**Planerat, ändrat under planeringen** (#26)
+
+- **Ursprungligt:** Använda en MCP-*connector* som når innehållet.
+- **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
+  tjänst som bara finns inne i klustret. Chattbackenden blir i stället MCP-*klient*.
