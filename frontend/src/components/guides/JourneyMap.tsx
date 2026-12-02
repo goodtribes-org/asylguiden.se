@@ -4,9 +4,18 @@ import { Clock, ExternalLink, FileText, Phone, Wallet } from "lucide-react";
 import type { GuideStep } from "@/types";
 import { StepWarning } from "./StepWarning";
 
-/** Anchor id for a step. Derived from `key`, so links survive reordering. */
+/**
+ * Anchor id for a step: `step-<key>`. Derived from `key`, so links survive
+ * reordering. Search hits for steps (#20, `lib/search-links.ts`) link to the
+ * same id, so keep the two in step.
+ */
 export function stepAnchor(key: string): string {
-  return `step-${key.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+  return `step-${key}`;
+}
+
+/** In-page href for a step's anchor; the browser decodes it back to the id. */
+function stepHref(key: string): string {
+  return `#step-${encodeURIComponent(key)}`;
 }
 
 function hostname(url: string): string | null {
@@ -92,7 +101,7 @@ export function JourneyMap({ steps }: { steps: GuideStep[] }) {
                     <li key={ref.step.key} className="inline">
                       {i > 0 && ", "}
                       <a
-                        href={`#${stepAnchor(ref.step.key)}`}
+                        href={stepHref(ref.step.key)}
                         className="text-primary-700 underline hover:text-primary-800"
                       >
                         {t("requiresStep", { number: ref.number, title: ref.step.title })}
