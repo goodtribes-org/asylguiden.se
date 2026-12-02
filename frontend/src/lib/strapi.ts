@@ -1,6 +1,6 @@
 import qs from "qs";
 import { cache } from "react";
-import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
+import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, EmergencyNumber, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 
@@ -200,13 +200,17 @@ export async function getCategoryBySlug(locale: string, slug: string, country: s
 // FAQs
 
 /**
- * Every published FAQ in a locale, ordered by `sortOrder` — globally, so a
- * page that groups them by category keeps that order within each group.
- * Carries the category's own `sortOrder`, which orders the groups.
+ * Every published FAQ of one country in a locale, ordered by `sortOrder` —
+ * globally, so a page that groups them by category keeps that order within
+ * each group. Carries the category's own `sortOrder`, which orders the groups.
+ *
+ * `country` is optional on a FAQ (#79); one without it belongs to the default
+ * country, as everywhere else (countryFilter).
  */
-export async function getFAQs(locale: string) {
+export async function getFAQs(locale: string, country: string) {
   return fetchStrapi<FAQ[]>("/faqs", {
     locale,
+    filters: countryFilter(country),
     sort: ["sortOrder:asc", "id:asc"],
     populate: { category: { fields: ["name", "slug", "sortOrder"] } },
     pagination: { pageSize: 100 },
@@ -236,15 +240,15 @@ export async function getHomepage(locale: string): Promise<Homepage | null> {
   }
 }
 
-function activeBanner(homepage: Homepage | null): EmergencyBanner | null {
-  const banner = homepage?.emergencyBanner;
+function activeBanner(banner: EmergencyBanner | null | undefined): EmergencyBanner | null {
   // `isActive` is the switch, not the presence of text: an editor can write
   // the message in full before turning it on (homepage has no draft step).
   return banner?.isActive && banner.message?.trim() ? banner : null;
 }
 
 /**
- * The emergency banner to show to a reader of `locale`, if any.
+ * The unscoped emergency banner (Homepage) for a reader of `locale`, if any.
+ * Countries can override it with their own — see getCountryNotices.
  *
  * The banner lives on the localized homepage, so each locale has its own. An
  * urgent notice written only in the source language must still reach readers
@@ -252,14 +256,88 @@ function activeBanner(homepage: Homepage | null): EmergencyBanner | null {
  * when the reader's locale has no active banner, the default locale's is used,
  * with `locale` saying which language its text is in.
  */
-export async function getEmergencyBanner(
-  locale: string
-): Promise<(EmergencyBanner & { locale: string }) | null> {
-  const own = activeBanner(await getHomepage(locale));
+export async function getEmergencyBanner(locale: string): Promise<LocalizedBanner | null> {
+  const own = activeBanner((await getHomepage(locale))?.emergencyBanner);
   if (own) return { ...own, locale };
   if (locale === routing.defaultLocale) return null;
-  const source = activeBanner(await getHomepage(routing.defaultLocale));
+  const source = activeBanner((await getHomepage(routing.defaultLocale))?.emergencyBanner);
   return source ? { ...source, locale: routing.defaultLocale } : null;
+}
+
+/** A banner together with the language its text is written in. */
+export type LocalizedBanner = EmergencyBanner & { locale: string };
+
+/**
+ * What the site shows every reader of a country about emergencies (#79): the
+ * urgent notice and the country's emergency numbers. Rendered in the locale
+ * layout, which does not know the country — the client picks the entry for
+ * the URL's country, and `fallbackBanner` for any country without an entry.
+ */
+export type CountryNotices = {
+  fallbackBanner: LocalizedBanner | null;
+  byCountry: Record<string, { banner: LocalizedBanner | null; emergencyNumbers: EmergencyNumber[] }>;
+};
+
+/** Active countries in one locale with their banner and numbers; [] on failure. */
+async function getCountryEntries(locale: string): Promise<Country[]> {
+  try {
+    const response = await fetchStrapi<Country[]>(
+      "/countries",
+      {
+        locale,
+        filters: { isActive: { $eq: true } },
+        fields: ["code"],
+        populate: { emergencyNumbers: true, emergencyBanner: true },
+        pagination: { pageSize: 100 },
+      },
+      { tags: ["countries"] }
+    );
+    return response.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The emergency banner and numbers for each active country, for a reader of
+ * `locale`.
+ *
+ * A country's own banner (on the Country entry) comes first: in the reader's
+ * language, else in the default locale. Only a country with no active banner
+ * of its own falls back to the unscoped one on Homepage (getEmergencyBanner).
+ * A country-specific notice in Swedish is more use to its readers than a
+ * general one in their own language that may be about another country.
+ *
+ * Countries are created in the default locale and need not exist in others
+ * (#6), so the default-locale entries are the base and the reader's locale only
+ * overrides what it has.
+ */
+export async function getCountryNotices(locale: string): Promise<CountryNotices> {
+  const isDefault = locale === routing.defaultLocale;
+  const [fallbackBanner, base, own] = await Promise.all([
+    getEmergencyBanner(locale),
+    getCountryEntries(routing.defaultLocale),
+    isDefault ? Promise.resolve([]) : getCountryEntries(locale),
+  ]);
+  const ownByCode = new Map(own.map((c) => [c.code.toLowerCase(), c]));
+
+  const byCountry: CountryNotices["byCountry"] = {};
+  for (const entry of base) {
+    const code = entry.code.toLowerCase();
+    const translated = ownByCode.get(code);
+    const ownBanner = activeBanner(translated?.emergencyBanner);
+    const baseBanner = activeBanner(entry.emergencyBanner);
+    const banner = ownBanner
+      ? { ...ownBanner, locale }
+      : baseBanner
+        ? { ...baseBanner, locale: routing.defaultLocale }
+        : fallbackBanner;
+    const emergencyNumbers = (
+      translated?.emergencyNumbers?.length ? translated.emergencyNumbers : entry.emergencyNumbers ?? []
+    ).filter((n) => n.number?.trim());
+    byCountry[code] = { banner, emergencyNumbers };
+  }
+  return { fallbackBanner, byCountry };
 }
 
 // Helper to get the full image URL

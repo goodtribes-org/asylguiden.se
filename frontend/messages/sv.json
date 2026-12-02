@@ -164,6 +164,9 @@
     "otherLanguage": "Meddelandet finns bara på {language} just nu.",
     "dismiss": "Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "Nödnummer"
+  },
   "community": {
     "title": "Tips från andra användare",
     "notOfficial": "Det här är erfarenheter från andra användare, inte officiell information. Kontrollera alltid med myndigheten innan du agerar.",

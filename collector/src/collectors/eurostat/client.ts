@@ -19,7 +19,7 @@ const client = axios.create({
 
 /**
  * Fetch EU asylum applications dataset (migr_asyappctza).
- * Filtered to Sweden as destination, most recent year.
+ * Filtered to the given country as destination, most recent year.
  */
 export async function fetchEurostatAsylumApplications(
   country: CountryConfig,
@@ -50,7 +50,7 @@ export async function fetchEurostatAsylumApplications(
 
 /**
  * Fetch EU asylum decisions dataset (migr_asydcfsta).
- * Filtered to Sweden as destination, most recent year.
+ * Filtered to the given country as destination, most recent year.
  */
 export async function fetchEurostatAsylumDecisions(
   country: CountryConfig,

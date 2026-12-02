@@ -6,7 +6,8 @@ import { AlertTriangle, X } from "lucide-react";
 import type { EmergencyBanner as EmergencyBannerData } from "@/types";
 
 /**
- * Site-wide urgent notice, edited in Strapi on the homepage single type (#34).
+ * Site-wide urgent notice, edited in Strapi on the homepage single type (#34)
+ * or, for one country only, on that Country entry (#79 — see CountryNotices).
  *
  *  - Announced by screen readers (`role="status"`, polite) without moving
  *    focus away from whatever the reader is doing.
@@ -51,8 +52,11 @@ function languageName(code: string, inLocale: string): string {
 
 export function EmergencyBanner({
   banner,
+  children,
 }: {
   banner: EmergencyBannerData & { locale: string };
+  /** Shown under the message — the country's emergency numbers (#79). */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("emergencyBanner");
   const pageLocale = useLocale();
@@ -118,6 +122,7 @@ export function EmergencyBanner({
               {banner.linkText?.trim() || href}
             </a>
           )}
+          {children}
         </div>
         <button
           type="button"

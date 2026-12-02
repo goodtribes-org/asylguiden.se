@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #79)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -155,3 +155,17 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Ursprungligt:** Använda en MCP-*connector* som når innehållet.
 - **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
   tjänst som bara finns inne i klustret. Chattbackenden blir i stället MCP-*klient*.
+
+### 12. Akutmeddelande per land ligger på landet, med Homepage som reserv
+
+**Gäller** (#79)
+
+- **Skäl:** Ett meddelande om ett lands myndigheter är fel information i ett annat
+  land. Landets eget meddelande (Country → *emergencyBanner*, per språk) går före det
+  på Homepage, även när landets bara finns på svenska: ett meddelande om rätt land
+  på fel språk är mer värt än ett på rätt språk som kanske handlar om ett annat land.
+  Homepage-meddelandet blir reserven för länder utan eget, så inget befintligt
+  innehåll behöver flyttas.
+- **Bortvalt:** Göra Homepage-fältet upprepningsbart med ett land per meddelande
+  (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
+  Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
