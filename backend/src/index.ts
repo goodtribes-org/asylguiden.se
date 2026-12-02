@@ -2,7 +2,7 @@ import type { Core } from '@strapi/strapi';
 import {
   ensureSearchIndex,
   subscribeCommunityTipSync,
-  subscribeGuideStepSync,
+  subscribeSearchSync,
 } from './search/sync';
 import {
   configureModerationQueue,
@@ -490,10 +490,11 @@ export default {
     await configureModerationQueue(strapi);
 
     // Search (#20). After seeding, so a fresh environment indexes its seeds.
-    // Neither call can throw into boot: the step hooks catch per write, and
+    // Neither call can throw into boot: the sync hooks catch per write, and
     // ensureSearchIndex runs in the background.
     try {
-      subscribeGuideStepSync(strapi);
+      // Live sync of every searchable type, guide steps and tips (#78).
+      subscribeSearchSync(strapi);
       subscribeCommunityTipSync(strapi);
       // `npm run search:reindex` boots Strapi to do a full rebuild itself; a
       // concurrent boot-time pass would only race it.
