@@ -14,6 +14,10 @@ export interface CountryConfig {
   iso3: string;
   /** ISO 3166-1 alpha-2, uppercase. Eurostat's `geo` dimension. */
   eurostatGeo: string;
+  /**
+   * The country's name in Swedish, as it appears in article text ("Sverige").
+   * Collector articles are written in Swedish whatever the country (#79).
+   */
   name: string;
 }
 

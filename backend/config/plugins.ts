@@ -18,6 +18,10 @@ import {
  * What the types are and how each becomes a search document lives in
  * src/search/documents.ts; indexing on boot and `npm run search:reindex` live
  * in src/search/sync.ts. Guide *steps* are not plugin documents — see there.
+ *
+ * The plugin indexes whole types; it does NOT keep them in sync on writes. Its
+ * lifecycle hooks fail on unpublish in Strapi 5 and are switched off for these
+ * types (src/extensions/meilisearch); sync.ts syncs every write instead (#78).
  */
 function searchPluginContentTypes() {
   return Object.fromEntries(
@@ -33,7 +37,8 @@ function searchPluginContentTypes() {
           populate: type.populate,
         },
         // Must keep `id` = the entry's id: the plugin derives the document id
-        // from it, and uses it to delete documents of unpublished entries.
+        // from it, and the boot reconcile in sync.ts compares it with the
+        // published rows to find documents of unpublished entries.
         transformEntry({ entry }) {
           return type.transform(entry);
         },

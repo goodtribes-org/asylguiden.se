@@ -38,6 +38,17 @@
       "relation": "manyToOne",
       "target": "api::category.category"
     },
+    "country": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::country.country",
+      "description": "Optional (#79). A FAQ without a country belongs to the default country (se), the same rule as other content from before the country dimension.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "sortOrder": {
       "type": "integer",
       "default": 0,
