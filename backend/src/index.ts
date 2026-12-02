@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { ensureSearchIndex, subscribeGuideStepSync } from './search/sync';
 
 /**
  * Locales the site serves, mirroring frontend/src/i18n/routing.ts.
@@ -472,6 +473,20 @@ export default {
       await backfillArticleCountry(strapi);
     } catch (err) {
       strapi.log.error("[bootstrap] country seed/backfill failed", err);
+    }
+
+    // Search (#20). After seeding, so a fresh environment indexes its seeds.
+    // Neither call can throw into boot: the step hooks catch per write, and
+    // ensureSearchIndex runs in the background.
+    try {
+      subscribeGuideStepSync(strapi);
+      // `npm run search:reindex` boots Strapi to do a full rebuild itself; a
+      // concurrent boot-time pass would only race it.
+      if (process.env.SEARCH_REINDEX_RUNNING !== '1') {
+        ensureSearchIndex(strapi);
+      }
+    } catch (err) {
+      strapi.log.error("[bootstrap] search setup failed", err);
     }
   },
 };

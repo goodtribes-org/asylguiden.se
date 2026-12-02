@@ -1,5 +1,6 @@
 import { MeiliSearch } from "meilisearch";
-import type { SearchResult } from "@/types";
+import { SEARCH_CONTENT_TYPES } from "@/types";
+import type { SearchContentType, SearchResult, VerificationStatus } from "@/types";
 
 // Server-side only. Import this from server components and route handlers, never
 // from a "use client" module — the client hook goes through /api/search instead.
@@ -18,8 +19,25 @@ const client = new MeiliSearch({
   apiKey: process.env.MEILI_SEARCH_KEY || process.env.MEILI_MASTER_KEY || "",
 });
 
+/**
+ * Every content type lives in this one index (#20), so a search returns a
+ * single relevance-ranked list. Must match SEARCH_INDEX in
+ * backend/src/search/documents.ts.
+ */
+export const SEARCH_INDEX = "content";
+
 export interface SearchOptions {
   locale: string;
+  /** Restrict to these content types. Omitted = all of them. */
+  contentTypes?: SearchContentType[];
+  /** Country code, e.g. "se". */
+  country?: string;
+  /**
+   * Restrict to these verification states. Omitted = all: the status is there
+   * so callers (the chat, #27) can rank verified content first, not so that
+   * `needs-review` content is hidden by default.
+   */
+  verificationStatuses?: VerificationStatus[];
   category?: string;
   /**
    * Slugs of the selected category's children (#11). Selecting a life area
@@ -32,22 +50,77 @@ export interface SearchOptions {
   hitsPerPage?: number;
 }
 
-export async function searchArticles(query: string, options: SearchOptions) {
-  const { locale, category, categoryChildren, page = 1, hitsPerPage = 10 } = options;
+/**
+ * Parse a `type` query parameter ("guide,step") into known content types.
+ * Unknown values are dropped rather than passed into the filter.
+ */
+export function parseContentTypes(value: string | null | undefined): SearchContentType[] | undefined {
+  if (!value) return undefined;
+  const types = value
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t): t is SearchContentType => (SEARCH_CONTENT_TYPES as readonly string[]).includes(t));
+  return types.length ? types : undefined;
+}
 
-  const filter: string[] = [`locale = "${locale}"`];
+/** Quote a value for a Meilisearch filter expression. */
+function quote(value: string): string {
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+function anyOf(attribute: string, values: readonly string[]): string {
+  return `${attribute} IN [${values.map(quote).join(", ")}]`;
+}
+
+// Every attribute filtered on here must be in SEARCH_SETTINGS.filterableAttributes
+// in the backend. Meilisearch rejects a filter on any other attribute.
+export async function searchContent(query: string, options: SearchOptions) {
+  const {
+    locale,
+    category,
+    categoryChildren,
+    contentTypes,
+    country,
+    verificationStatuses,
+    page = 1,
+    hitsPerPage = 10,
+  } = options;
+
+  const filter: string[] = [`locale = ${quote(locale)}`];
   if (category) {
     // A life area matches itself and everything filed beneath it.
-    const slugs = [category, ...(categoryChildren ?? [])];
-    filter.push(`(${slugs.map((s) => `category = "${s}"`).join(" OR ")})`);
+    filter.push(anyOf("category", [category, ...(categoryChildren ?? [])]));
+  }
+  if (contentTypes?.length) filter.push(anyOf("contentType", contentTypes));
+  if (country) filter.push(`country = ${quote(country)}`);
+  if (verificationStatuses?.length) {
+    filter.push(anyOf("verificationStatus", verificationStatuses));
   }
 
-  const index = client.index("article");
+  const index = client.index(SEARCH_INDEX);
 
   const results = await index.search<SearchResult>(query, {
     filter,
     page,
     hitsPerPage,
+    // Everything a result list renders, and nothing more: `body` holds the
+    // full text and would multiply the response size for no visible gain.
+    attributesToRetrieve: [
+      "_meilisearch_id",
+      "id",
+      "documentId",
+      "contentType",
+      "title",
+      "summary",
+      "slug",
+      "category",
+      "country",
+      "locale",
+      "verificationStatus",
+      "guideTitle",
+      "stepKey",
+      "stepNumber",
+    ],
     attributesToHighlight: ["title", "summary"],
     highlightPreTag: '<mark class="bg-yellow-200">',
     highlightPostTag: "</mark>",
