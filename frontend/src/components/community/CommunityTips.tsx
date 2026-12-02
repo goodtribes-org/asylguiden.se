@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Users } from "lucide-react";
 import type { CommunityTip, GuideStep } from "@/types";
 import { TipForm } from "./TipForm";
+import { HelpfulCount, TrustBadge } from "@/components/content/TrustBadge";
 import { ReportTipButton } from "./ReportTipButton";
 
 /**
@@ -44,12 +45,18 @@ export function CommunityTips({
             const step = tip.relatedStepKey ? stepNumber.get(tip.relatedStepKey) : undefined;
             return (
               <li key={tip.documentId} className="rounded-md border border-amber-200 bg-white p-4">
+                {/* Every tip carries the label itself, not only the section —
+                    a tip read on its own (scrolled to, shared, screenshotted)
+                    must still say it is not official. Always "community": a
+                    tip never becomes verified (#35). */}
+                <TrustBadge status="community" className="mb-2" />
                 {step && (
                   <p className="mb-1 text-xs font-medium text-gray-500">
                     {t("appliesToStep", { number: step.number, title: step.title })}
                   </p>
                 )}
                 <p className="whitespace-pre-line text-gray-800">{tip.body}</p>
+                <HelpfulCount count={tip.helpfulCount} />
                 <ReportTipButton documentId={tip.documentId} />
               </li>
             );

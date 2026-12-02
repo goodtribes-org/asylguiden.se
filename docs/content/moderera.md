@@ -1,6 +1,6 @@
 # Moderera community-tips
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (#38)
 
 > Community-tips (#35) och modereringskön (#36). Teknisk bakgrund, behörigheter
 > och beslut: [community-tips.md](../community-tips.md).
@@ -12,8 +12,9 @@ kön är kortast på tisdagar, att ett kontor har tolk men inte ett annat. Ett t
 kopplas till en guide, ett steg eller ett begrepp, skickas in av en inloggad
 användare och **publiceras aldrig utan att en moderator godkänt det**.
 
-Tips är alltid märkta *"Tips från andra"* (status `community`) och visas skilt från
-det officiella innehållet.
+Tips är alltid märkta *"Andra i samma situation berättar"* (status `community`) och
+visas skilt från det officiella innehållet — varje tips bär märkningen själv, även i
+sökningen (#38).
 
 ## Så här gör du i Strapi
 
@@ -24,7 +25,7 @@ det officiella innehållet.
    e-post och gatuadresser har redan maskerats vid inskick (`[personnummer]` …),
    men **namn hittas inte automatiskt** — utgå från att något kan ha missats.
 3. **Godkänn = Publicera.** Status sätts då till `approved`, märkningen förblir
-   *Tips från andra*, och tipset syns på guidesidan och i sökningen.
+   *Andra i samma situation berättar*, och tipset syns på guidesidan och i sökningen.
 4. **Avslå** = sätt `moderationStatus` till `rejected`, skriv skälet i
    `moderationNote` och spara. Var tipset publicerat avpubliceras det samtidigt.
 5. `submittedByUserId` är en pseudonym: samma värde = samma person. Den går inte

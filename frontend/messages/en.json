@@ -98,12 +98,6 @@
       "faq": "FAQ",
       "community-tip": "Tip from users"
     },
-    "status": {
-      "verified": "Checked",
-      "needsReview": "Needs checking",
-      "community": "Tip from others",
-      "machineDraft": "Machine-translated draft"
-    },
     "stepOf": "Step {number} of: {guide}",
     "clear": "Clear search",
     "searching": "Searching…",
@@ -211,5 +205,27 @@
       "login": "Log in to report a tip.",
       "error": "The report could not be sent. Please try again later."
     }
+  },
+  "trust": {
+    "verified": {
+      "label": "Checked against the source",
+      "meaning": "A person has checked this information against the source."
+    },
+    "needsReview": {
+      "label": "Needs checking",
+      "meaning": "This information has not been checked against the source for a while. Read it with care and follow the link to the source."
+    },
+    "community": {
+      "label": "Others in the same situation say",
+      "meaning": "This comes from other users, not from an authority. Always check with the source before you act."
+    },
+    "machineDraft": {
+      "label": "Machine-translated, not reviewed",
+      "meaning": "This text was translated automatically and has not been reviewed by a person. It may contain errors — check against the source."
+    },
+    "lastVerified": "Last checked:",
+    "notVerified": "Not checked",
+    "source": "Source:",
+    "helpful": "{count, plural, one {# person found this helpful} other {# people found this helpful}}"
   }
 }

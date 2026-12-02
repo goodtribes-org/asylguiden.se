@@ -98,12 +98,6 @@
       "faq": "[TODO] Vanlig fråga",
       "community-tip": "Talo ka timid isticmaalayaal"
     },
-    "status": {
-      "verified": "[TODO] Kontrollerad",
-      "needsReview": "[TODO] Behöver kontrolleras",
-      "community": "[TODO] Tips från andra",
-      "machineDraft": "[TODO] Maskinöversatt utkast"
-    },
     "stepOf": "[TODO] Steg {number} i: {guide}",
     "clear": "Tirtir raadinta",
     "searching": "Waa la raadinayaa…",
@@ -211,5 +205,27 @@
       "login": "Gal si aad uga warbixiso talo.",
       "error": "Warbixinta lama diri karin. Fadlan mar kale isku day goor dambe."
     }
+  },
+  "trust": {
+    "verified": {
+      "label": "Waxaa lagu hubiyay isha",
+      "meaning": "Qof ayaa macluumaadkan ku hubiyay isha."
+    },
+    "needsReview": {
+      "label": "Waxay u baahan tahay hubin",
+      "meaning": "Macluumaadkan muddo lagama hubin isha. Si taxaddar leh u akhri oo raac xiriirka isha."
+    },
+    "community": {
+      "label": "Kuwo kale oo xaalad isku mid ah ku jira ayaa sheegaya",
+      "meaning": "Tani waxay ka timid isticmaalayaal kale, kamana iman hay'ad dawladeed. Had iyo jeer ku hubi isha ka hor intaadan wax samayn."
+    },
+    "machineDraft": {
+      "label": "Mashiin ayaa turjumay, lama hubin",
+      "meaning": "Qoraalkan si toos ah ayaa loo turjumay, qofna dib uma eegin. Waxaa laga yaabaa inuu khaladaad leeyahay — ku hubi isha."
+    },
+    "lastVerified": "Markii ugu dambeysay ee la hubiyay:",
+    "notVerified": "Lama hubin",
+    "source": "Isha:",
+    "helpful": "{count, plural, one {# qof ayay u faa'iidaysay} other {# qof ayay u faa'iidaysay}}"
   }
 }

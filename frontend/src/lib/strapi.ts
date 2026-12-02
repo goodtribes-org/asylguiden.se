@@ -423,7 +423,7 @@ export async function getCommunityTips(locale: string, guideDocumentId: string):
       {
         locale,
         filters: { relatedGuide: { documentId: { $eq: guideDocumentId } } },
-        fields: ["body", "relatedStepKey", "publishedAt"],
+        fields: ["body", "relatedStepKey", "helpfulCount", "publishedAt"],
         populate: { provenance: { fields: ["verificationStatus"] } },
         sort: ["publishedAt:desc"],
         pagination: { pageSize: 50 },

@@ -98,12 +98,6 @@
       "faq": "[TODO] Vanlig fråga",
       "community-tip": "ምኽሪ ካብ ተጠቀምቲ"
     },
-    "status": {
-      "verified": "[TODO] Kontrollerad",
-      "needsReview": "[TODO] Behöver kontrolleras",
-      "community": "[TODO] Tips från andra",
-      "machineDraft": "[TODO] Maskinöversatt utkast"
-    },
     "stepOf": "[TODO] Steg {number} i: {guide}",
     "clear": "ምድላይ ኣጽሪ",
     "searching": "ይደሊ ኣሎ…",
@@ -211,5 +205,27 @@
       "login": "ብዛዕባ ምኽሪ ንምሕባር እቶ።",
       "error": "ሓበሬታ ክስደድ ኣይከኣለን። በጃኻ ጸኒሕካ ደጊምካ ፈትን።"
     }
+  },
+  "trust": {
+    "verified": {
+      "label": "ምስ ምንጩ ተረጋጊጹ",
+      "meaning": "ሰብ ነዚ ሓበሬታ ምስ ምንጩ ኣረጋጊጽዎ እዩ።"
+    },
+    "needsReview": {
+      "label": "ምርግጋጽ የድልዮ",
+      "meaning": "እዚ ሓበሬታ ንነዊሕ እዋን ምስ ምንጩ ኣይተረጋገጸን። ብጥንቃቐ ኣንብቦን ናብ ምንጩ ዝወስድ መላግቦ ተኸተልን።"
+    },
+    "community": {
+      "label": "ኣብ ተመሳሳሊ ኩነታት ዘለዉ ካልኦት ይነግሩ",
+      "meaning": "እዚ ካብ ካልኦት ተጠቀምቲ እዩ፡ ካብ መንግስታዊ ኣካል ኣይኮነን። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስ ምንጩ ኣረጋግጽ።"
+    },
+    "machineDraft": {
+      "label": "ብማሽን ዝተተርጎመ፡ ዘይተገምገመ",
+      "meaning": "እዚ ጽሑፍ ብኣውቶማቲክ ተተርጒሙ እዩ፡ ሰብ ድማ ኣይገምገሞን። ጌጋታት ክህልዎ ይኽእል — ምስ ምንጩ ኣረጋግጽ።"
+    },
+    "lastVerified": "ናይ መወዳእታ ምርግጋጽ:",
+    "notVerified": "ኣይተረጋገጸን",
+    "source": "ምንጪ:",
+    "helpful": "{count, plural, one {# ሰብ ጠቒምዎ} other {# ሰባት ጠቒምዎም}}"
   }
 }

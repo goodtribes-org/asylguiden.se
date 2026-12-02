@@ -1,4 +1,4 @@
-import type { SearchContentType, SearchResult, VerificationStatus } from "@/types";
+import type { SearchContentType, SearchResult } from "@/types";
 
 /**
  * Content types whose page exists in this frontend. A hit of any other type is
@@ -57,11 +57,3 @@ export function searchHitHref(hit: SearchResult, locale: string, country: string
   const path = pathFor(hit);
   return path ? `/${locale}/${country}${path}` : null;
 }
-
-/** next-intl keys under `search.status`, from the CMS enum values. */
-export const STATUS_MESSAGE_KEY: Record<VerificationStatus, string> = {
-  verified: "verified",
-  "needs-review": "needsReview",
-  community: "community",
-  "machine-draft": "machineDraft",
-};

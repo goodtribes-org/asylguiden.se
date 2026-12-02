@@ -98,12 +98,6 @@
       "faq": "[TODO] Vanlig fråga",
       "community-tip": "نکته از کاربران"
     },
-    "status": {
-      "verified": "[TODO] Kontrollerad",
-      "needsReview": "[TODO] Behöver kontrolleras",
-      "community": "[TODO] Tips från andra",
-      "machineDraft": "[TODO] Maskinöversatt utkast"
-    },
     "stepOf": "[TODO] Steg {number} i: {guide}",
     "clear": "پاک کردن جستجو",
     "searching": "در حال جستجو…",
@@ -211,5 +205,27 @@
       "login": "برای گزارش یک نکته وارد شوید.",
       "error": "ارسال گزارش ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
     }
+  },
+  "trust": {
+    "verified": {
+      "label": "بررسی‌شده با منبع",
+      "meaning": "یک نفر این اطلاعات را با منبع بررسی کرده است."
+    },
+    "needsReview": {
+      "label": "نیاز به بررسی دارد",
+      "meaning": "این اطلاعات مدتی است که با منبع بررسی نشده است. با احتیاط بخوانید و پیوند منبع را دنبال کنید."
+    },
+    "community": {
+      "label": "دیگرانی در همین وضعیت می‌گویند",
+      "meaning": "این مطلب از کاربران دیگر است، نه از یک نهاد رسمی. همیشه پیش از اقدام آن را با منبع بررسی کنید."
+    },
+    "machineDraft": {
+      "label": "ترجمهٔ ماشینی، بررسی‌نشده",
+      "meaning": "این متن به‌طور خودکار ترجمه شده و انسانی آن را بررسی نکرده است. ممکن است اشتباه داشته باشد — آن را با منبع مقایسه کنید."
+    },
+    "lastVerified": "آخرین بررسی:",
+    "notVerified": "بررسی نشده",
+    "source": "منبع:",
+    "helpful": "{count, plural, one {# نفر این را مفید دانست} other {# نفر این را مفید دانستند}}"
   }
 }
