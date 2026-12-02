@@ -7,6 +7,7 @@ import { getCommunityTips, getGuideBySlug, getLinkableConcepts } from "@/lib/str
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
+import { StepProgressProvider } from "@/components/guides/StepProgress";
 import { PrintButton } from "@/components/guides/PrintButton";
 import { CommunityTips } from "@/components/community/CommunityTips";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
@@ -135,7 +136,13 @@ function GuideContent({
             <h2 id="guide-steps" className="mb-6 text-2xl font-bold text-gray-900">
               {t("guide.steps")}
             </h2>
-            <JourneyMap steps={steps} concepts={tips} />
+            {/* Signed-in step checklist (#33): one data source for this page and "Mina vägar". */}
+            <StepProgressProvider
+              guideDocumentId={guide.documentId}
+              stepKeys={steps.map((s) => s.key).filter(Boolean)}
+            >
+              <JourneyMap steps={steps} concepts={tips} />
+            </StepProgressProvider>
           </section>
         )}
 

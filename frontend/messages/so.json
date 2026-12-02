@@ -227,5 +227,25 @@
     "notVerified": "Lama hubin",
     "source": "Isha:",
     "helpful": "{count, plural, one {# qof ayay u faa'iidaysay} other {# qof ayay u faa'iidaysay}}"
+  },
+  "progress": {
+    "summary": "{done} ka mid ah {total} tallaabo ayaa dhammaaday",
+    "progressLabel": "Tallaabooyinka aad dhammaysay",
+    "privateNote": "Adiga keliya ayaa arka tallaabooyinka aad calaamadisay.",
+    "myPaths": "Waddooyinkayga",
+    "saveFailed": "Lama kaydin karin. Fadlan isku day mar kale.",
+    "markDone": "Waa dhammaaday",
+    "pathsTitle": "Waddooyinkayga",
+    "pathsIntro": "Hagayaasha aad bilowday iyo inta aad gaartay.",
+    "pathsEmpty": "Weli ma aadan calaamadin tallaabo dhammaatay.",
+    "remaining": "Tallaabooyinka haray: {count}",
+    "myDataTitle": "Xogtaada la kaydiyay",
+    "myDataIntro": "Waxaan kaydinnaa oo keliya tallaabooyinka aad calaamadisay inay dhammaadeen iyo waxa aad kaydisay — weligeen qoraal adiga kuu gaar ah ma kaydinno. Wakhti kasta waad tirtiri kartaa dhammaan. Akoonkaagu wuu sii jirayaa.",
+    "deleteAll": "Tirtir dhammaan horumarkayga iyo boggaga la kaydiyay",
+    "deleteConfirm": "Ma tirtirtaa dhammaan tallaabooyinka la calaamadiyay iyo boggaga la kaydiyay? Dib looma celin karo.",
+    "deleteConfirmButton": "Haa, tirtir dhammaan",
+    "cancel": "Jooji",
+    "deleted": "Wax walba waa la tirtiray.",
+    "deleteFailed": "Lama tirtiri karin. Fadlan isku day mar kale."
   }
 }

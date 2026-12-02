@@ -169,3 +169,18 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
   bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
   podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
+
+### 13. Stegprogress lagras på servern, minimalt
+
+**Gäller** (#33, `frontend/prisma/schema.prisma`)
+
+- **Skäl:** Progress ska överleva byte av telefon och rensad webbläsardata, vilket
+  för en process över flera månader är den verkliga nyttan. Motprestationen: bara
+  guidens `documentId` och stegets `key` (aldrig fritext, och bara nycklar som finns i
+  guiden), datum utan klockslag, ingen loggning, ingen analytics, och en synlig
+  "radera allt" som tar bort progress och sparade sidor men behåller kontot.
+  Sparade sidor och progress pekar på Strapis `documentId`, aldrig på rad-id.
+- **Bortvalt:** Bara lokal lagring i webbläsaren (ingen synk mellan enheter);
+  att översätta gamla bokmärken i SQL-migreringen (kräver uppslagning i Strapi, och
+  en migrering som väntar på Strapi kan fälla starten); att radera `Bookmark` i
+  samma migrering som skapar `SavedItem`.
