@@ -1,6 +1,6 @@
 # Granska översättningar
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (#38)
 
 ## Läget i dag
 
@@ -41,7 +41,7 @@ följer fel instruktion med full tillit.
 > #15/#16 är byggda.
 
 - Maskinöversatt innehåll märks `machine-draft` och visas för läsaren som
-  "Maskinöversatt utkast".
+  "Maskinöversatt, inte granskad", med en förklaring av vad det innebär.
 - Granskning markeras **per språk, inte per dokument.** Att engelskan är granskad
   gör inte somaliskan granskad. Varje språkversion har sitt eget
   granskningsfält, och du sätter bara det för det språk du faktiskt läst.

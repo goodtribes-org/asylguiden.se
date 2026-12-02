@@ -1,6 +1,6 @@
 # Verifiera innehåll
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (#38)
 
 Att verifiera är en **redaktionell metod, inte en knapp**. Du jämför det vi skriver
 med vad källan säger i dag, och intygar med ditt namn och ett datum att de stämmer
@@ -29,18 +29,24 @@ Status och vad läsaren ser på sidan:
 
 | verificationStatus | Etikett på sajten | När den används |
 |---|---|---|
-| `verified` | Kontrollerad | En människa har kontrollerat texten mot källan |
+| `verified` | Kontrollerad mot källan | En människa har kontrollerat texten mot källan |
 | `needs-review` | Behöver kontrolleras | Standard för allt nytt. Även när något kan ha blivit inaktuellt |
-| `community` | Tips från andra | Erfarenheter från användare, inte från en myndighet (planerat, #35) |
-| `machine-draft` | Maskinöversatt utkast | Automatiskt översatt, inte granskat (planerat, #15/#16) |
+| `community` | Andra i samma situation berättar | Tips från användare, inte från en myndighet (#35) |
+| `machine-draft` | Maskinöversatt, inte granskad | Automatiskt översatt, inte granskat (planerat, #15/#16) |
+
+Etiketten ser likadan ut överallt — guide- och begreppssidor, sökresultat och tips
+(`TrustBadge`, #38): ikon, färg, kantlinje och text, aldrig bara färg. Under
+etiketten förklaras vad statusen betyder, på läsarens språk.
 
 Datumet visas bredvid etiketten. Saknas det står det **"Inte kontrollerad"** — ett
-tomt datum får aldrig se ut som ett kontrollerat.
+tomt datum får aldrig se ut som ett kontrollerat. Står det `verified` men datumet
+saknas visas posten som **"Behöver kontrolleras"**: en grön stämpel utan datum är
+värre än ingen stämpel.
 
 ## Statusen gäller alla språk samtidigt
 
 `provenance` delas av **alla språkversioner** av en post. Sätter du `verified` på
-den svenska guiden visas "Kontrollerad" även på den arabiska och den engelska.
+den svenska guiden visas "Kontrollerad mot källan" även på den arabiska och den engelska.
 
 Sätt därför bara `verified` när **varje publicerad språkversion** säger samma sak
 som källan — eller avpublicera språkversioner du inte kunnat kontrollera. Ett
