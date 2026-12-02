@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79, #82)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -187,3 +187,17 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Bortvalt:** Göra Homepage-fältet upprepningsbart med ett land per meddelande
   (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
   Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
+
+### 14. Frontendens databas migreras när containern startar
+
+**Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
+
+- **Skäl:** Schemaändringar (personlig checklista #33, erfarenhetsrapporter #37) ska
+  nå produktion genom den vanliga pipelinen, utan att någon kör kommandon i klustret.
+  Databasen skapades med `db push`, så första migreringen är en baslinje som bara
+  markeras som körd när tabellerna stämmer exakt med den. Allt annat lämnas orört
+  och loggas, och sajten startar ändå.
+- **Bortvalt:** Ett separat migreringsjobb eller en init-container i Helm-chartet
+  (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
+  bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
+  podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
