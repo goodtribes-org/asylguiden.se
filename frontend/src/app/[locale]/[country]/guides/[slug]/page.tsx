@@ -3,13 +3,15 @@ import { useTranslations } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { getGuideBySlug, getLinkableConcepts } from "@/lib/strapi";
+import { getCommunityTips, getGuideBySlug, getLinkableConcepts } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { PrintButton } from "@/components/guides/PrintButton";
+import { CommunityTips } from "@/components/community/CommunityTips";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
+import type { CommunityTip } from "@/types";
 
 type Props = {
   params: Promise<{ locale: string; country: string; slug: string }>;
@@ -46,19 +48,30 @@ export default async function GuidePage({ params }: Props) {
   }));
   const tips = linker.tips((s) => `${base}/concepts/${s}`);
 
+  // Published tips only (#35): unmoderated submissions are drafts in Strapi.
+  const communityTips = await getCommunityTips(locale, guide.documentId);
+
   return (
-    <GuideContent guide={{ ...guide, steps }} tips={tips} locale={locale} base={base} />
+    <GuideContent
+      guide={{ ...guide, steps }}
+      tips={tips}
+      communityTips={communityTips}
+      locale={locale}
+      base={base}
+    />
   );
 }
 
 function GuideContent({
   guide,
   tips,
+  communityTips,
   locale,
   base,
 }: {
   guide: NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>;
   tips: Record<string, ConceptTip>;
+  communityTips: CommunityTip[];
   locale: string;
   base: string;
 }) {
@@ -130,6 +143,14 @@ function GuideContent({
           <ProvenanceNotice provenance={guide.provenance} locale={locale} />
         </div>
       </article>
+
+      {/* Outside <article> on purpose: tips are not part of the guide (#35). */}
+      <CommunityTips
+        tips={communityTips}
+        steps={steps}
+        guideDocumentId={guide.documentId}
+        locale={locale}
+      />
     </main>
   );
 }

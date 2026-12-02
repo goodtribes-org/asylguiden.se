@@ -168,5 +168,28 @@
     "label": "[TODO] Viktig information",
     "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
     "dismiss": "[TODO] Dölj meddelandet"
+  },
+  "community": {
+    "title": "ምኽርታት ካብ ካልኦት ተጠቀምቲ",
+    "notOfficial": "እዚኦም ካብ ካልኦት ተጠቀምቲ ዝተኻፈሉ ተሞክሮታት እዮም፣ ወግዓዊ ሓበሬታ ኣይኮኑን። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስቲ ትካል ኣረጋግጽ።",
+    "empty": "ብዛዕባ እዚ መምርሒ ክሳብ ሕጂ ምኽሪ የለን።",
+    "appliesToStep": "ብዛዕባ ስጉምቲ {number}: {title}",
+    "form": {
+      "heading": "ምኽሪ ኣካፍል",
+      "moderationNotice": "ምኽርኻ ቅድሚ ምርኣዩ ብኣዳላዊ ይምርመር። እዚ ቍሩብ መዓልታት ክወስድ ይኽእል፣ ኩሉ ምኽሪ ድማ ኣይሕተምን። ስምካ ፈጺሙ ኣይርአን።",
+      "privacyWarning": "ካልኦት ዝጸሓፍካዮ ከንብቡ ይኽእሉ እዮም። ናይ ውልቂ ቍጽሪ፣ ቍጽሪ ፋይል፣ ቍጽሪ ተሌፎን፣ ኣድራሻ ወይ ስም ሰራሕተኛ ፋይልካ ወይ ካልእ ሰብ ኣይትጽሓፍ።",
+      "stepLabel": "እዚ ምኽሪ ብዛዕባ ኣየናይ ስጉምቲ እዩ?",
+      "wholeGuide": "ብምሉኡ መምርሒ",
+      "bodyLabel": "ምኽርኻ",
+      "submit": "ምኽሪ ስደድ",
+      "submitting": "ይስደድ ኣሎ…",
+      "success": "የቐንየለይ! ምኽርኻ ተሰዲዱ ኣሎ፣ ቅድሚ ምርኣዩ ድማ ክምርመር እዩ።",
+      "error": "ምኽሪ ክስደድ ኣይከኣለን። በጃኻ ጸኒሕካ ደጊምካ ፈትን።",
+      "rateLimited": "ኣብ ሓጺር ግዜ ብዙሓት ምኽርታት ሰዲድካ። በጃኻ ጸኒሕካ ደጊምካ ፈትን።",
+      "loginPrompt": "ብዛዕባ እዚ መምርሒ ምኽሪ ከተካፍል ትደሊ ዶ?",
+      "loginLink": "እቶ",
+      "tooShort": "እንተወሓደ {min} ፊደላት ጸሓፍ።",
+      "tooLong": "ምኽሪ ካብ {max} ፊደላት ክበዝሕ የብሉን።"
+    }
   }
 }
