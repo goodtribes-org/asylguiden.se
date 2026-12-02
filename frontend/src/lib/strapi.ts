@@ -1,5 +1,5 @@
 import qs from "qs";
-import type { Article, Category, Country, Tag, FAQ, Homepage, Concept, Guide, StrapiResponse } from "@/types";
+import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 
@@ -86,7 +86,10 @@ export async function getActiveCountryCodes(): Promise<string[]> {
 }
 
 // Articles
-export async function getArticles(
+//
+// Not exported: nothing lists articles directly yet — there is no article
+// index page. getFeaturedArticles is the only caller.
+async function getArticles(
   locale: string,
   params: {
     page?: number;
@@ -193,44 +196,69 @@ export async function getCategoryBySlug(locale: string, slug: string, country: s
   return response.data?.[0] || null;
 }
 
-// Tags
-export async function getTags(locale: string) {
-  return fetchStrapi<Tag[]>("/tags", {
-    locale,
-    pagination: { pageSize: 100 },
-  }, { tags: ["tags"] });
-}
-
 // FAQs
-export async function getFAQs(locale: string, category?: string) {
-  const filters: Record<string, unknown> = {};
-  if (category) {
-    filters.category = { slug: { $eq: category } };
-  }
 
+/**
+ * Every published FAQ in a locale, ordered by `sortOrder` — globally, so a
+ * page that groups them by category keeps that order within each group.
+ * Carries the category's own `sortOrder`, which orders the groups.
+ */
+export async function getFAQs(locale: string) {
   return fetchStrapi<FAQ[]>("/faqs", {
     locale,
-    filters,
-    sort: ["sortOrder:asc"],
-    populate: { category: { fields: ["name", "slug"] } },
+    sort: ["sortOrder:asc", "id:asc"],
+    populate: { category: { fields: ["name", "slug", "sortOrder"] } },
+    pagination: { pageSize: 100 },
   }, { tags: ["faqs"] });
 }
 
 // Homepage
-export async function getHomepage(locale: string) {
-  return fetchStrapi<Homepage>("/homepage", {
-    locale,
-    populate: {
-      heroImage: { fields: ["url", "alternativeText", "width", "height"] },
-      featuredArticles: {
-        populate: {
-          featuredImage: { fields: ["url", "alternativeText", "width", "height"] },
-          category: { fields: ["name", "slug", "color"] },
-        },
-      },
-      emergencyBanner: true,
-    },
-  }, { tags: ["homepage"] });
+
+/**
+ * The homepage entry for one locale, or null when it cannot be had.
+ *
+ * `homepage` is a localized single type, so an editor who has not created the
+ * entry for a locale leaves that locale with nothing (Strapi answers 404). The
+ * homepage must never depend on that, so every failure — a missing entry, an
+ * unreachable CMS during a build — comes back as null and the caller renders
+ * its built-in defaults.
+ */
+export async function getHomepage(locale: string): Promise<Homepage | null> {
+  try {
+    const response = await fetchStrapi<Homepage>("/homepage", {
+      locale,
+      populate: { emergencyBanner: true },
+    }, { tags: ["homepage"] });
+    return response.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function activeBanner(homepage: Homepage | null): EmergencyBanner | null {
+  const banner = homepage?.emergencyBanner;
+  // `isActive` is the switch, not the presence of text: an editor can write
+  // the message in full before turning it on (homepage has no draft step).
+  return banner?.isActive && banner.message?.trim() ? banner : null;
+}
+
+/**
+ * The emergency banner to show to a reader of `locale`, if any.
+ *
+ * The banner lives on the localized homepage, so each locale has its own. An
+ * urgent notice written only in the source language must still reach readers
+ * of every other locale — those who read the least Swedish need it most — so
+ * when the reader's locale has no active banner, the default locale's is used,
+ * with `locale` saying which language its text is in.
+ */
+export async function getEmergencyBanner(
+  locale: string
+): Promise<(EmergencyBanner & { locale: string }) | null> {
+  const own = activeBanner(await getHomepage(locale));
+  if (own) return { ...own, locale };
+  if (locale === routing.defaultLocale) return null;
+  const source = activeBanner(await getHomepage(routing.defaultLocale));
+  return source ? { ...source, locale: routing.defaultLocale } : null;
 }
 
 // Helper to get the full image URL

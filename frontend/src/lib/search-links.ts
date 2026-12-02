@@ -9,10 +9,13 @@ import type { SearchContentType, SearchResult, VerificationStatus } from "@/type
  * Add a type here in the change that builds its page: guides (#30), concepts
  * (#32). Authorities have no page planned yet.
  */
-const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set(["article", "guide", "step"]);
+const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set(["article", "guide", "step", "faq"]);
 
 /** Where a hit of each type lives, once its page exists. */
 function pathFor(hit: SearchResult): string | null {
+  // FAQs have no slug and no page of their own: link to the question on the
+  // FAQ page, where its <details> carries this id (#34).
+  if (hit.contentType === "faq") return `/faq#faq-${encodeURIComponent(hit.documentId)}`;
   if (!hit.slug) return null;
   switch (hit.contentType) {
     case "article":

@@ -19,15 +19,15 @@
     "error": "حدث خطأ ما",
     "noResults": "لم يتم العثور على نتائج",
     "minuteRead": "{count} دقيقة قراءة",
-    "showAll": "عرض الكل"
+    "showAll": "عرض الكل",
+    "faq": "الأسئلة الشائعة"
   },
   "home": {
     "heroTitle": "مرحباً بك في دليل اللجوء",
     "heroSubtitle": "دليلك للمعلومات حول عملية اللجوء والحقوق والحياة اليومية في السويد",
     "searchPlaceholder": "ابحث عن معلومات...",
     "featuredGuides": "أدلة مميزة",
-    "allCategories": "جميع الفئات",
-    "emergencyInfo": "معلومات مهمة"
+    "allCategories": "جميع الفئات"
   },
   "article": {
     "relatedArticles": "مقالات ذات صلة",
@@ -79,7 +79,8 @@
       "guide": "دليل",
       "step": "خطوة في دليل",
       "concept": "مصطلح",
-      "authority": "جهة رسمية"
+      "authority": "جهة رسمية",
+      "faq": "سؤال شائع"
     },
     "status": {
       "verified": "تم التحقق منه",
@@ -135,5 +136,16 @@
     "change": "تغيير البلد",
     "notCoveredTitle": "لا نغطي {country} بعد",
     "notCoveredBody": "لا يوجد في Asylguiden محتوى عن {country} حتى الآن. تتوفر المعلومات حاليًا عن:"
+  },
+  "faq": {
+    "title": "الأسئلة الشائعة",
+    "intro": "إجابات قصيرة عن أسئلة يطرحها كثيرون. لا تغني الإجابات عن الاستشارة القانونية.",
+    "otherQuestions": "أسئلة أخرى",
+    "noFaqs": "لا توجد أسئلة شائعة بعد."
+  },
+  "emergencyBanner": {
+    "label": "معلومات مهمة",
+    "otherLanguage": "هذه الرسالة متوفرة حاليًا باللغة {language} فقط.",
+    "dismiss": "إخفاء الرسالة"
   }
 }

@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { getActiveCountryCodes } from "@/lib/strapi";
+import { EmergencyBanner } from "@/components/layout/EmergencyBanner";
+import { getActiveCountryCodes, getEmergencyBanner } from "@/lib/strapi";
 import { countryDisplayName } from "@/lib/countries";
 import "../globals.css";
 
@@ -51,6 +52,9 @@ export default async function LocaleLayout({ children, params }: Props) {
     code,
     name: countryDisplayName(code, locale),
   }));
+  // On every page, not only the homepage: readers arrive on articles and
+  // guides from search, and an urgent notice has to reach them there too.
+  const banner = await getEmergencyBanner(locale);
   // Persian is right-to-left too, not only Arabic.
   const isRTL = ["ar", "fa"].includes(locale);
   const dir = isRTL ? "rtl" : "ltr";
@@ -68,6 +72,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} dir={dir}>
       <body className={`${fontClass} antialiased bg-white text-gray-900`}>
         <NextIntlClientProvider messages={messages}>
+          {banner && <EmergencyBanner banner={banner} />}
           <Header countries={countries} />
           <div className="min-h-screen">{children}</div>
           <Footer />

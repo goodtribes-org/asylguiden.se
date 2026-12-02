@@ -3,8 +3,8 @@
  * content type is turned into it (#20).
  *
  * All content types share ONE index. That is what lets a search return a single
- * relevance-ranked list across articles, guides, steps, concepts and
- * authorities, filtered by `contentType` when a surface wants only one kind.
+ * relevance-ranked list across articles, guides, steps, concepts,
+ * authorities and FAQs, filtered by `contentType` when a surface wants only one kind.
  *
  * Sharing an index has two consequences that this module exists to handle:
  *
@@ -50,7 +50,8 @@ export type SearchContentType =
   | 'guide'
   | 'step'
   | 'concept'
-  | 'authority';
+  | 'authority'
+  | 'faq';
 // | 'community-tip' — add when #36 lands the content type.
 
 export interface SearchDocument {
@@ -187,6 +188,21 @@ export function authorityDocument(entry: Entry): SearchDocument {
   };
 }
 
+/**
+ * A FAQ (#34). It has no slug and no country: the frontend links a hit to the
+ * question's anchor on the FAQ page, and country-less content shows under the
+ * default country — the same rule as unassigned articles.
+ */
+export function faqDocument(entry: Entry): SearchDocument {
+  const body = blocksToText(entry.answer);
+  return {
+    ...baseDocument(entry, 'faq'),
+    title: entry.question ?? '',
+    summary: excerpt(body),
+    body,
+  };
+}
+
 /** Meilisearch ids allow only [A-Za-z0-9_-]. */
 function idPart(value: unknown): string {
   return String(value ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
@@ -260,6 +276,11 @@ export const SEARCHABLE_CONTENT_TYPES: Record<
     uid: 'api::authority.authority',
     populate: ['country', 'provenance'],
     transform: authorityDocument,
+  },
+  faq: {
+    uid: 'api::faq.faq',
+    populate: ['category'],
+    transform: faqDocument,
   },
 };
 

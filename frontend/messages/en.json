@@ -19,15 +19,15 @@
     "error": "Something went wrong",
     "noResults": "No results found",
     "minuteRead": "{count} min read",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "faq": "FAQ"
   },
   "home": {
     "heroTitle": "Welcome to Asylguiden",
     "heroSubtitle": "Your guide to information about the asylum process, rights and daily life in Sweden",
     "searchPlaceholder": "Search for information...",
     "featuredGuides": "Featured guides",
-    "allCategories": "All categories",
-    "emergencyInfo": "Important information"
+    "allCategories": "All categories"
   },
   "article": {
     "relatedArticles": "Related articles",
@@ -79,7 +79,8 @@
       "guide": "Guide",
       "step": "Step in a guide",
       "concept": "Term",
-      "authority": "Authority"
+      "authority": "Authority",
+      "faq": "FAQ"
     },
     "status": {
       "verified": "Checked",
@@ -135,5 +136,16 @@
     "change": "Change country",
     "notCoveredTitle": "We don't cover {country} yet",
     "notCoveredBody": "Asylguiden has no content for {country} yet. Right now there is information for:"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "intro": "Short answers to questions many people have. The answers do not replace legal advice.",
+    "otherQuestions": "Other questions",
+    "noFaqs": "There are no frequently asked questions yet."
+  },
+  "emergencyBanner": {
+    "label": "Important information",
+    "otherLanguage": "This message is only available in {language} right now.",
+    "dismiss": "Hide message"
   }
 }
