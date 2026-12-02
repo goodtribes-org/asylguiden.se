@@ -309,7 +309,9 @@ export function stepDocuments(guide: Entry): Array<SearchDocument & { _meilisear
 }
 
 /**
- * The content types the plugin keeps in sync, keyed by Strapi model name.
+ * The searchable content types, keyed by Strapi model name — which must equal
+ * the `contentType` their transformer writes (sync.ts deletes by it). The
+ * plugin indexes them; sync.ts keeps them in sync on writes (#78).
  * `populate` must load every relation/component a transformer reads — an
  * unpopulated relation reaches it as undefined and silently indexes null.
  */
