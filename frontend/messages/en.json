@@ -168,5 +168,28 @@
     "label": "Important information",
     "otherLanguage": "This message is only available in {language} right now.",
     "dismiss": "Hide message"
+  },
+  "community": {
+    "title": "Tips from other users",
+    "notOfficial": "These are experiences shared by other users, not official information. Always check with the authority before you act.",
+    "empty": "There are no tips about this guide yet.",
+    "appliesToStep": "About step {number}: {title}",
+    "form": {
+      "heading": "Share a tip",
+      "moderationNotice": "Your tip is reviewed by an editor before it is shown. This can take a few days, and not every tip is published. Your name is never shown.",
+      "privacyWarning": "Other people will be able to read what you write. Do not include your personal identity number, case number, phone number, address, or the name of a case officer or anyone else.",
+      "stepLabel": "Which step is the tip about?",
+      "wholeGuide": "The whole guide",
+      "bodyLabel": "Your tip",
+      "submit": "Send tip",
+      "submitting": "Sending…",
+      "success": "Thank you! Your tip has been sent and will be reviewed before it is shown.",
+      "error": "The tip could not be sent. Please try again later.",
+      "rateLimited": "You have sent many tips in a short time. Please try again later.",
+      "loginPrompt": "Want to share a tip about this guide?",
+      "loginLink": "Log in",
+      "tooShort": "Write at least {min} characters.",
+      "tooLong": "The tip can be at most {max} characters."
+    }
   }
 }

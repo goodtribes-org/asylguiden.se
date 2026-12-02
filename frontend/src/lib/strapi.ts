@@ -1,6 +1,6 @@
 import qs from "qs";
 import { cache } from "react";
-import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, StrapiResponse } from "@/types";
+import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 
@@ -402,4 +402,36 @@ export async function getGuidesByAuthority(locale: string, authoritySlug: string
     },
     { tags: ["guides"] }
   );
+}
+
+// Community tips (#35)
+
+/**
+ * Published community tips about one guide, in one locale.
+ *
+ * Published only — the REST API's default, and Strapi's community-tip
+ * controller refuses anything else. Only the fields the page shows are asked
+ * for; the contributor pseudonym is private in Strapi and never returned.
+ *
+ * Never throws: the guide page must render without its tips if Strapi does not
+ * know the type yet (or a CI build has no CMS).
+ */
+export async function getCommunityTips(locale: string, guideDocumentId: string): Promise<CommunityTip[]> {
+  try {
+    const response = await fetchStrapi<CommunityTip[]>(
+      "/community-tips",
+      {
+        locale,
+        filters: { relatedGuide: { documentId: { $eq: guideDocumentId } } },
+        fields: ["body", "relatedStepKey", "publishedAt"],
+        populate: { provenance: { fields: ["verificationStatus"] } },
+        sort: ["publishedAt:desc"],
+        pagination: { pageSize: 50 },
+      },
+      { tags: ["community-tips"] }
+    );
+    return response.data ?? [];
+  } catch {
+    return [];
+  }
 }

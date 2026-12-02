@@ -168,5 +168,28 @@
     "label": "Viktig information",
     "otherLanguage": "Meddelandet finns bara på {language} just nu.",
     "dismiss": "Dölj meddelandet"
+  },
+  "community": {
+    "title": "Tips från andra användare",
+    "notOfficial": "Det här är erfarenheter från andra användare, inte officiell information. Kontrollera alltid med myndigheten innan du agerar.",
+    "empty": "Det finns inga tips om den här guiden ännu.",
+    "appliesToStep": "Gäller steg {number}: {title}",
+    "form": {
+      "heading": "Dela ett tips",
+      "moderationNotice": "Ditt tips granskas av en redaktör innan det visas. Det kan ta några dagar, och alla tips publiceras inte. Ditt namn visas aldrig.",
+      "privacyWarning": "Andra kommer att kunna läsa det du skriver. Skriv inte ditt personnummer, ärendenummer, telefonnummer, adress eller namn på handläggare eller andra personer.",
+      "stepLabel": "Vilket steg gäller tipset?",
+      "wholeGuide": "Hela guiden",
+      "bodyLabel": "Ditt tips",
+      "submit": "Skicka tips",
+      "submitting": "Skickar…",
+      "success": "Tack! Ditt tips har skickats och granskas innan det visas.",
+      "error": "Tipset kunde inte skickas. Försök igen senare.",
+      "rateLimited": "Du har skickat många tips på kort tid. Försök igen senare.",
+      "loginPrompt": "Vill du dela ett tips om den här guiden?",
+      "loginLink": "Logga in",
+      "tooShort": "Skriv minst {min} tecken.",
+      "tooLong": "Tipset får vara högst {max} tecken."
+    }
   }
 }

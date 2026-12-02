@@ -109,6 +109,30 @@ export interface Provenance {
   legalDisclaimer?: string;
 }
 
+export type ModerationStatus = "pending" | "approved" | "rejected";
+
+/**
+ * A tip from a signed-in user (#35). Only PUBLISHED tips reach the frontend —
+ * publication is the moderator's act. `provenance.verificationStatus` is always
+ * `community`. The contributor is never part of the public shape: Strapi marks
+ * `submittedByUserId` and `moderationNote` private, so they are not in API
+ * responses at all.
+ */
+export interface CommunityTip {
+  id: number;
+  documentId: string;
+  body: string;
+  relatedStepKey?: string | null;
+  submittedLocale?: string | null;
+  moderationStatus?: ModerationStatus;
+  helpfulCount?: number;
+  provenance?: Provenance;
+  locale: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string;
+}
+
 export interface RequiredDocument {
   id: number;
   label: string;

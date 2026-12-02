@@ -168,5 +168,28 @@
     "label": "[TODO] Viktig information",
     "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
     "dismiss": "[TODO] Dölj meddelandet"
+  },
+  "community": {
+    "title": "Talooyin ka yimid isticmaalayaal kale",
+    "notOfficial": "Kuwani waa waayo-aragnimada isticmaalayaal kale, ma aha macluumaad rasmi ah. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
+    "empty": "Weli ma jiraan talooyin ku saabsan hagahan.",
+    "appliesToStep": "Ku saabsan tallaabada {number}: {title}",
+    "form": {
+      "heading": "La wadaag talo",
+      "moderationNotice": "Taladaada waxaa dib u eegaya tifaftire ka hor inta aan la soo bandhigin. Tani waxay qaadan kartaa dhowr maalmood, mana aha talo kasta in la daabaco. Magacaaga weligii lama muujiyo.",
+      "privacyWarning": "Dadka kale ayaa akhrin kara waxaad qorto. Ha qorin lambarkaaga shakhsiga ah, lambarka kiiskaaga, lambarka taleefanka, cinwaankaaga, ama magaca sarkaalka kiiska ama qof kale.",
+      "stepLabel": "Talada tallaabadee ayay ku saabsan tahay?",
+      "wholeGuide": "Hagaha oo dhan",
+      "bodyLabel": "Taladaada",
+      "submit": "Dir talada",
+      "submitting": "Waa la dirayaa…",
+      "success": "Mahadsanid! Taladaada waa la diray, waxaana dib loo eegi doonaa ka hor inta aan la soo bandhigin.",
+      "error": "Talada lama diri karin. Fadlan mar kale isku day goor dambe.",
+      "rateLimited": "Waxaad dirtay talooyin badan muddo gaaban gudaheed. Fadlan mar kale isku day goor dambe.",
+      "loginPrompt": "Ma rabtaa inaad la wadaagto talo ku saabsan hagahan?",
+      "loginLink": "Gal",
+      "tooShort": "Qor ugu yaraan {min} xaraf.",
+      "tooLong": "Taladu waa inay ahaataa ugu badnaan {max} xaraf."
+    }
   }
 }
