@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { searchArticles } from "@/lib/meilisearch";
+import { parseContentTypes, searchContent } from "@/lib/meilisearch";
 
 // Server-side search proxy.
 //
@@ -39,9 +39,11 @@ export async function GET(request: Request) {
   };
 
   try {
-    const results = await searchArticles(query, {
+    const results = await searchContent(query, {
       locale,
       category: params.get("category") ?? undefined,
+      contentTypes: parseContentTypes(params.get("type")),
+      country: params.get("country") ?? undefined,
       page: parsePositiveInt(params.get("page"), 1),
       // Capped so a hand-crafted request cannot ask Meilisearch for the world.
       hitsPerPage: Math.min(parsePositiveInt(params.get("hitsPerPage"), 5), 50),

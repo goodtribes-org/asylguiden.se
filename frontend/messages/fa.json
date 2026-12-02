@@ -73,7 +73,21 @@
     "noResults": "[TODO] Inga resultat för \"{query}\"",
     "tryDifferent": "[TODO] Försök med andra sökord",
     "filterByCategory": "[TODO] Filtrera efter kategori",
-    "allCategories": "[TODO] Alla kategorier"
+    "allCategories": "[TODO] Alla kategorier",
+    "types": {
+      "article": "[TODO] Artikel",
+      "guide": "[TODO] Guide",
+      "step": "[TODO] Steg i en guide",
+      "concept": "[TODO] Begrepp",
+      "authority": "[TODO] Myndighet"
+    },
+    "status": {
+      "verified": "[TODO] Kontrollerad",
+      "needsReview": "[TODO] Behöver kontrolleras",
+      "community": "[TODO] Tips från andra",
+      "machineDraft": "[TODO] Maskinöversatt utkast"
+    },
+    "stepOf": "[TODO] Steg {number} i: {guide}"
   },
   "auth": {
     "loginTitle": "[TODO] Logga in",

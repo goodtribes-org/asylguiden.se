@@ -7,6 +7,8 @@ import { Search, X } from "lucide-react";
 import { useSearch } from "@/hooks/useSearch";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { searchHitHref } from "@/lib/search-links";
+import type { SearchResult } from "@/types";
 
 interface SearchBarProps {
   className?: string;
@@ -85,27 +87,13 @@ export function SearchBar({ className, autoFocus }: SearchBarProps) {
           ) : results.length > 0 ? (
             <>
               {results.map((hit) => (
-                <Link
-                  key={hit.id}
-                  href={`/${locale}/articles/${hit.slug}`}
-                  className="block px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
-                  onClick={() => setShowDropdown(false)}
-                >
-                  <p
-                    className="text-sm font-medium text-gray-900"
-                    dangerouslySetInnerHTML={{
-                      __html: hit._formatted?.title || hit.title,
-                    }}
-                  />
-                  {hit._formatted?.summary && (
-                    <p
-                      className="text-xs text-gray-500 mt-1 line-clamp-1"
-                      dangerouslySetInnerHTML={{
-                        __html: hit._formatted.summary,
-                      }}
-                    />
-                  )}
-                </Link>
+                <DropdownHit
+                  key={hit._meilisearch_id}
+                  hit={hit}
+                  href={searchHitHref(hit, locale)}
+                  typeLabel={t(`types.${hit.contentType}`)}
+                  onNavigate={() => setShowDropdown(false)}
+                />
               ))}
               <Link
                 href={`/${locale}/search?q=${encodeURIComponent(query)}`}
@@ -123,5 +111,53 @@ export function SearchBar({ className, autoFocus }: SearchBarProps) {
         </div>
       )}
     </div>
+  );
+}
+
+const ROW_CLASS =
+  "block px-4 py-3 border-b border-gray-100 last:border-b-0";
+
+/** A hit whose type has no page yet is shown, but not as a link (see search-links.ts). */
+function DropdownHit({
+  hit,
+  href,
+  typeLabel,
+  onNavigate,
+}: {
+  hit: SearchResult;
+  href: string | null;
+  typeLabel: string;
+  onNavigate: () => void;
+}) {
+  const content = (
+    <>
+      <p className="text-xs text-gray-500">{typeLabel}</p>
+      <p
+        className="text-sm font-medium text-gray-900"
+        dangerouslySetInnerHTML={{
+          __html: hit._formatted?.title || hit.title,
+        }}
+      />
+      {hit._formatted?.summary && (
+        <p
+          className="text-xs text-gray-500 mt-1 line-clamp-1"
+          dangerouslySetInnerHTML={{
+            __html: hit._formatted.summary,
+          }}
+        />
+      )}
+    </>
+  );
+
+  return href ? (
+    <Link
+      href={href}
+      className={cn(ROW_CLASS, "hover:bg-gray-50 transition-colors")}
+      onClick={onNavigate}
+    >
+      {content}
+    </Link>
+  ) : (
+    <div className={ROW_CLASS}>{content}</div>
   );
 }

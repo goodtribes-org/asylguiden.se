@@ -79,6 +79,24 @@ dependency on seeded content).
 
 ---
 
+## Search index (Meilisearch)
+
+Everything searchable — articles, guides, guide steps, concepts, authorities — lives in
+**one** Meilisearch index, `content`, told apart by a `contentType` field. The index
+settings (filterable and searchable attributes) are code, in `src/search/documents.ts`;
+nothing has to be clicked in the Meilisearch admin panel.
+
+- **On boot** the backend indexes any searchable type the index does not have yet
+  (fresh volume, renamed index) and re-applies the settings if they drifted.
+- **On every write** the plugin updates the document; `src/search/sync.ts` keeps the
+  per-step documents of guides in step. Only published content is indexed.
+- **Manual rebuild:** `npm run search:reindex` (add `-- --fresh` to drop the index
+  first, e.g. after a wiped volume). Run it where the backend runs, with the same
+  environment; it waits for Meilisearch and prints the document count.
+
+To make a new content type searchable, add it to `SEARCHABLE_CONTENT_TYPES` in
+`src/search/documents.ts` and add its label to the frontend messages (`search.types`).
+
 ---
 
 <sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>

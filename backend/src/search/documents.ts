@@ -1,0 +1,272 @@
+/**
+ * The shape every searchable thing takes in Meilisearch, and how each Strapi
+ * content type is turned into it (#20).
+ *
+ * All content types share ONE index. That is what lets a search return a single
+ * relevance-ranked list across articles, guides, steps, concepts and
+ * authorities, filtered by `contentType` when a surface wants only one kind.
+ *
+ * Sharing an index has two consequences that this module exists to handle:
+ *
+ *  - Meilisearch has no per-field weights, only the ORDER of
+ *    `searchableAttributes`, and that order applies to the whole index. A
+ *    concept's `term` and an authority's `name` therefore have to land in the
+ *    same `title` field as an article's title, or the ordering means nothing
+ *    for them. Every transformer normalises to `SearchDocument`.
+ *  - Relations are flattened to plain strings (`country` → its code, `category`
+ *    → its slug). Filtering on nested objects is clumsy, and the frontend
+ *    filters on these.
+ *
+ * Adding a content type (community tips, #35/#36) is one entry in
+ * `SEARCHABLE_CONTENT_TYPES` plus a label in the frontend messages.
+ */
+
+/** Every index-level setting lives here, as code — never clicked in admin. */
+export const SEARCH_INDEX = 'content';
+
+export const SEARCH_SETTINGS = {
+  // Meilisearch REJECTS a filter on an attribute that is not declared here, and
+  // both frontend call paths turn that error into an error message, not a
+  // result. Every filter the frontend (or the chat, #27) uses must be listed.
+  // `parentDocumentId` is how a guide's step documents are found and replaced
+  // when the guide changes (see steps.ts).
+  filterableAttributes: [
+    'locale',
+    'country',
+    'contentType',
+    'category',
+    'verificationStatus',
+    'parentDocumentId',
+  ],
+  // Order is weight: title > aliases > summary > body.
+  searchableAttributes: ['title', 'aliases', 'summary', 'body'],
+  // rankingRules are deliberately left at Meilisearch's defaults — the baseline
+  // configuration from #62 set none. #19 adds `embedders` here once #18 has
+  // upgraded Meilisearch; v1.6 does not support them.
+};
+
+export type SearchContentType =
+  | 'article'
+  | 'guide'
+  | 'step'
+  | 'concept'
+  | 'authority';
+// | 'community-tip' — add when #36 lands the content type.
+
+export interface SearchDocument {
+  /** Strapi row id. The plugin derives `_meilisearch_id` (`<type>-<id>`) from it. */
+  id: number | string;
+  documentId: string;
+  contentType: SearchContentType;
+  title: string;
+  aliases: string[];
+  summary: string;
+  body: string;
+  slug: string | null;
+  locale: string | null;
+  country: string | null;
+  category: string | null;
+  verificationStatus: string | null;
+  [extra: string]: unknown;
+}
+
+type Entry = Record<string, any>;
+
+/**
+ * Flatten Strapi `blocks` rich text to plain text.
+ *
+ * Raw block JSON in a searchable field would make node names like "paragraph"
+ * or "list-item" match queries. Only the `text` leaves are kept, one line per
+ * top-level block.
+ */
+export function blocksToText(blocks: unknown): string {
+  if (!Array.isArray(blocks)) return '';
+
+  const textOf = (node: any): string => {
+    if (!node || typeof node !== 'object') return '';
+    if (typeof node.text === 'string') return node.text;
+    if (Array.isArray(node.children)) return node.children.map(textOf).join('');
+    return '';
+  };
+
+  return blocks
+    .map((block) => {
+      // Lists hold one item per child; keep the items apart.
+      if (block?.type === 'list' && Array.isArray(block.children)) {
+        return block.children.map(textOf).join('\n');
+      }
+      return textOf(block);
+    })
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** A short plain-text excerpt for types that have no summary field. */
+export function excerpt(text: string, max = 200): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+/**
+ * `concept.aliases` is a `json` field. Strapi hands it over as whatever was
+ * stored, so normalise to a flat array of strings: anything else is not
+ * searchable the way "bank id" → BankID needs it to be.
+ */
+export function normaliseAliases(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((v): v is string => typeof v === 'string' && v.trim() !== '');
+  }
+  if (typeof value === 'string' && value.trim() !== '') return [value];
+  return [];
+}
+
+function baseDocument(entry: Entry, contentType: SearchContentType): SearchDocument {
+  return {
+    id: entry.id,
+    documentId: entry.documentId,
+    contentType,
+    title: '',
+    aliases: [],
+    summary: '',
+    body: '',
+    slug: entry.slug ?? null,
+    locale: entry.locale ?? null,
+    country: entry.country?.code ?? null,
+    category: entry.category?.slug ?? null,
+    // Null, not a default, when there is no provenance: a missing status must
+    // never be indexed as if someone had checked it.
+    verificationStatus: entry.provenance?.verificationStatus ?? null,
+  };
+}
+
+export function articleDocument(entry: Entry): SearchDocument {
+  return {
+    ...baseDocument(entry, 'article'),
+    title: entry.title ?? '',
+    summary: entry.summary ?? '',
+    body: blocksToText(entry.content),
+  };
+}
+
+export function guideDocument(entry: Entry): SearchDocument {
+  const steps: Entry[] = Array.isArray(entry.steps) ? entry.steps : [];
+  return {
+    ...baseDocument(entry, 'guide'),
+    title: entry.title ?? '',
+    summary: entry.summary ?? '',
+    // Step titles only. The steps' full text is indexed as separate `step`
+    // documents (steps.ts); repeating it here would make every step query
+    // return the guide as a duplicate hit.
+    body: steps.map((step) => step?.title).filter(Boolean).join('\n'),
+  };
+}
+
+export function conceptDocument(entry: Entry): SearchDocument {
+  return {
+    ...baseDocument(entry, 'concept'),
+    title: entry.term ?? '',
+    aliases: normaliseAliases(entry.aliases),
+    summary: entry.shortDefinition ?? '',
+    body: [blocksToText(entry.explanation), blocksToText(entry.whyYouNeedIt)]
+      .filter(Boolean)
+      .join('\n'),
+  };
+}
+
+export function authorityDocument(entry: Entry): SearchDocument {
+  const body = blocksToText(entry.whatTheyDo);
+  return {
+    ...baseDocument(entry, 'authority'),
+    title: entry.name ?? '',
+    summary: excerpt(body),
+    body,
+  };
+}
+
+/** Meilisearch ids allow only [A-Za-z0-9_-]. */
+function idPart(value: unknown): string {
+  return String(value ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+}
+
+/**
+ * One search document per step of a published guide entry (one locale).
+ *
+ * The plugin indexes content types, and a step is a repeatable component, so
+ * it can only produce one document per guide. Steps are written by steps.ts
+ * instead, with their own ids. Identity is the guide's documentId + locale +
+ * the step's `key` (#7), so a hit can deep-link to the right step and a
+ * reordering of steps does not change any document id.
+ *
+ * #19 must chunk on the same unit, or vectors and text end up describing
+ * different things.
+ */
+export function stepDocuments(guide: Entry): Array<SearchDocument & { _meilisearch_id: string }> {
+  const parent = guideDocument(guide);
+  const steps: Entry[] = Array.isArray(guide.steps) ? guide.steps : [];
+
+  return steps.map((step, position) => {
+    const description = blocksToText(step?.description);
+    const documents = Array.isArray(step?.requiredDocuments)
+      ? step.requiredDocuments.map((doc: Entry) => doc?.label).filter(Boolean)
+      : [];
+    const stepKey = step?.key || String(position + 1);
+
+    return {
+      ...parent,
+      _meilisearch_id: `step-${idPart(guide.documentId)}-${idPart(guide.locale)}-${idPart(stepKey)}`,
+      id: `${guide.id}-${idPart(stepKey)}`,
+      contentType: 'step' as const,
+      title: step?.title ?? '',
+      aliases: [],
+      summary: excerpt(description || step?.warningNote || ''),
+      body: [description, step?.warningNote, ...documents].filter(Boolean).join('\n'),
+      parentDocumentId: guide.documentId,
+      guideTitle: guide.title ?? '',
+      stepKey,
+      stepNumber: position + 1,
+    };
+  });
+}
+
+/**
+ * The content types the plugin keeps in sync, keyed by Strapi model name.
+ * `populate` must load every relation/component a transformer reads — an
+ * unpopulated relation reaches it as undefined and silently indexes null.
+ */
+export const SEARCHABLE_CONTENT_TYPES: Record<
+  string,
+  { uid: string; populate: string[]; transform: (entry: Entry) => SearchDocument }
+> = {
+  article: {
+    uid: 'api::article.article',
+    populate: ['category', 'country', 'provenance'],
+    transform: articleDocument,
+  },
+  guide: {
+    uid: 'api::guide.guide',
+    populate: ['category', 'country', 'provenance', 'steps'],
+    transform: guideDocument,
+  },
+  concept: {
+    uid: 'api::concept.concept',
+    populate: ['country', 'provenance'],
+    transform: conceptDocument,
+  },
+  authority: {
+    uid: 'api::authority.authority',
+    populate: ['country', 'provenance'],
+    transform: authorityDocument,
+  },
+};
+
+/** Populate for the guide entries step documents are built from. */
+export const GUIDE_STEP_POPULATE = {
+  category: true,
+  country: true,
+  provenance: true,
+  steps: { populate: ['requiredDocuments'] },
+};

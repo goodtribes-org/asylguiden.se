@@ -73,7 +73,21 @@
     "noResults": "Inga resultat för \"{query}\"",
     "tryDifferent": "Försök med andra sökord",
     "filterByCategory": "Filtrera efter kategori",
-    "allCategories": "Alla kategorier"
+    "allCategories": "Alla kategorier",
+    "types": {
+      "article": "Artikel",
+      "guide": "Guide",
+      "step": "Steg i en guide",
+      "concept": "Begrepp",
+      "authority": "Myndighet"
+    },
+    "status": {
+      "verified": "Kontrollerad",
+      "needsReview": "Behöver kontrolleras",
+      "community": "Tips från andra",
+      "machineDraft": "Maskinöversatt utkast"
+    },
+    "stepOf": "Steg {number} i: {guide}"
   },
   "auth": {
     "loginTitle": "Logga in",
