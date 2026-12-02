@@ -2,10 +2,8 @@
 
 > Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
 
-> **Planerat — finns inte än.** Community-tips (#35) och modereringskön (#36) är
-> inte byggda. Den här sidan beskriver **reglerna** som ska gälla, så att de är
-> bestämda innan funktionen släpps. Beskrivningen av *hur* man klickar i
-> adminpanelen skrivs när kön finns.
+> Community-tips (#35) och modereringskön (#36). Teknisk bakgrund, behörigheter
+> och beslut: [community-tips.md](../community-tips.md).
 
 ## Vad ett community-tips är
 
@@ -16,6 +14,21 @@ användare och **publiceras aldrig utan att en moderator godkänt det**.
 
 Tips är alltid märkta *"Tips från andra"* (status `community`) och visas skilt från
 det officiella innehållet.
+
+## Så här gör du i Strapi
+
+1. **Content Manager → Community tip.** Listan visar tipsets text, status, guide,
+   steg, språk, om det har anmälts, och när det kom in — äldst först. Lägg till
+   filtret *moderationStatus är pending* och bokmärk sidan: det är kön.
+2. Öppna ett tips. Läs **hela** texten. Personnummer, ärendenummer, telefonnummer,
+   e-post och gatuadresser har redan maskerats vid inskick (`[personnummer]` …),
+   men **namn hittas inte automatiskt** — utgå från att något kan ha missats.
+3. **Godkänn = Publicera.** Status sätts då till `approved`, märkningen förblir
+   *Tips från andra*, och tipset syns på guidesidan och i sökningen.
+4. **Avslå** = sätt `moderationStatus` till `rejected`, skriv skälet i
+   `moderationNote` och spara. Var tipset publicerat avpubliceras det samtidigt.
+5. `submittedByUserId` är en pseudonym: samma värde = samma person. Den går inte
+   att koppla till en e-postadress härifrån, och ska inte behöva det.
 
 ## Godkänn när
 
@@ -57,5 +70,6 @@ Tipset rättar ingenting själv.
 
 ## Anmälda tips
 
-Publicerade tips ska kunna anmälas av läsare och går då tillbaka till kön. Bedöm
-dem på nytt med samma regler som ovan.
+Inloggade läsare kan anmäla ett publicerat tips. Det **avpubliceras direkt**, får
+status `pending` och `lastReportedAt` sätts — det ligger alltså i kön igen. Bedöm
+det på nytt med samma regler som ovan, och publicera igen om anmälan var fel.

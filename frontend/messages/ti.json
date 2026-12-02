@@ -95,7 +95,8 @@
       "step": "[TODO] Steg i en guide",
       "concept": "[TODO] Begrepp",
       "authority": "[TODO] Myndighet",
-      "faq": "[TODO] Vanlig fråga"
+      "faq": "[TODO] Vanlig fråga",
+      "community-tip": "ምኽሪ ካብ ተጠቀምቲ"
     },
     "status": {
       "verified": "[TODO] Kontrollerad",
@@ -189,7 +190,26 @@
       "loginPrompt": "ብዛዕባ እዚ መምርሒ ምኽሪ ከተካፍል ትደሊ ዶ?",
       "loginLink": "እቶ",
       "tooShort": "እንተወሓደ {min} ፊደላት ጸሓፍ።",
-      "tooLong": "ምኽሪ ካብ {max} ፊደላት ክበዝሕ የብሉን።"
+      "tooLong": "ምኽሪ ካብ {max} ፊደላት ክበዝሕ የብሉን።",
+      "pii": {
+        "heading": "ውልቃዊ ሓበሬታ ዝጸሓፍካ ይመስል:",
+        "why": "ካልኦት ምኽርኻ ከንብቡ ይኽእሉ እዮም። ከምዚ ዝኣመሰለ ሓበሬታ ንዓኻ ወይ ንኻልእ ሰብ ንምርካብ ክውዕል ይኽእል፣ ንሓደ ኣብ መስርሕ ዑቕባ ዘሎ ሰብ ድማ ሓደገኛ ክኸውን ይኽእል።",
+        "willMask": "በጃኻ ጽሑፍ ቀይሮ። ብዘየገድስ እንተ ሰዲድካዮ፣ ቅድሚ ምኽሪ ምዕቋሩ ነዚ ሓበሬታ ክንሓብኦ ኢና።",
+        "kinds": {
+          "personalNumber": "ናይ ውልቂ ቍጽሪ ወይ ቍጽሪ ምውህሃድ",
+          "caseNumber": "ቍጽሪ ጉዳይ ወይ ፋይል",
+          "phone": "ቍጽሪ ተሌፎን",
+          "email": "ኣድራሻ ኢመይል",
+          "address": "ኣድራሻ"
+        }
+      }
+    },
+    "report": {
+      "button": "ብዛዕባ እዚ ምኽሪ ሓብር",
+      "confirm": "ብዛዕባ እዚ ምኽሪ ክትሕብር ትደሊ ዶ? ኣዳላዊ ክሳብ ዝምርምሮ ብቕጽበት ይሕባእ።",
+      "done": "የቐንየለይ። ምኽሪ ኣዳላዊ ክሳብ ዝምርምሮ ተሓቢኡ ኣሎ።",
+      "login": "ብዛዕባ ምኽሪ ንምሕባር እቶ።",
+      "error": "ሓበሬታ ክስደድ ኣይከኣለን። በጃኻ ጸኒሕካ ደጊምካ ፈትን።"
     }
   }
 }

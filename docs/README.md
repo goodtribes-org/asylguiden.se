@@ -25,7 +25,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [Rätta fel information](content/korrigering.md) | Något som är publicerat visar sig vara fel |
 | [Granska översättningar](content/granska-oversattning.md) | Du ska granska en språkversion |
 | [Begrepp, FAQ och akutmeddelande](content/ovrigt-innehall.md) | Du ska förklara ett ord, svara på en vanlig fråga eller nå alla läsare snabbt |
-| [Moderera community-tips](content/moderera.md) | *Planerat* — funktionen finns inte än |
+| [Moderera community-tips](content/moderera.md) | Det finns tips i kön, eller ett tips har anmälts |
 
 ## Systemdrift
 

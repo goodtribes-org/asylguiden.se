@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { tipSubmissionSchema } from "@/lib/community-tip-schema";
-import { contributorPseudonym, createRateLimiter } from "@/lib/community-tip-server";
+import { TIP_BODY_MAX, tipSubmissionSchema } from "@/lib/community-tip-schema";
+import {
+  STRAPI_URL,
+  communityTipToken,
+  contributorPseudonym,
+  createRateLimiter,
+} from "@/lib/community-tip-server";
+import { maskPii } from "@/lib/pii";
 
 /**
  * Submit a community tip (#35). POST only: this route creates, it never reads,
@@ -15,10 +21,15 @@ import { contributorPseudonym, createRateLimiter } from "@/lib/community-tip-ser
  * whatever this route sends — nothing submitted is public until a moderator
  * publishes it.
  *
+ * Personal data the scrubber recognises (#36) is masked HERE, before the tip
+ * leaves this process: the unmasked text never reaches Strapi's database. The
+ * form has already warned the writer and let them rephrase; this is the net
+ * under that, not a guarantee — names, for one, cannot be detected, and the
+ * moderator must assume something was missed.
+ *
  * The tip text is never logged, here or on failure.
  */
 
-const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337";
 
 /** Raw request size cap, checked before parsing. The body field itself is ≤ 2000 chars. */
 const MAX_REQUEST_BYTES = 16 * 1024;
@@ -26,14 +37,6 @@ const MAX_REQUEST_BYTES = 16 * 1024;
 // Per contributor: 5 an hour, 20 a day.
 const allowHourly = createRateLimiter(5, 60 * 60 * 1000);
 const allowDaily = createRateLimiter(20, 24 * 60 * 60 * 1000);
-
-/**
- * A token scoped to `community-tip.create` only, when one is configured; the
- * general server token otherwise. Neither ever reaches the browser.
- */
-function strapiToken(): string | undefined {
-  return process.env.STRAPI_COMMUNITY_TIP_TOKEN || process.env.STRAPI_API_TOKEN;
-}
 
 export async function POST(request: NextRequest) {
   const session = await auth();
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest) {
 
   // Derived from the session, never from the request body.
   const contributor = contributorPseudonym(session.user.id);
-  const token = strapiToken();
+  const token = communityTipToken();
   if (!contributor || !token) {
     console.error("[community-tip] submission disabled: auth secret or Strapi token missing");
     return NextResponse.json({ error: "unavailable" }, { status: 503 });
@@ -79,6 +82,13 @@ export async function POST(request: NextRequest) {
 
   if (!allowHourly(contributor) || !allowDaily(contributor)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  }
+
+  // Mask before storage (#36). The tokens are longer than some of what they
+  // replace, so check the limit again on what will actually be stored.
+  const body = maskPii(tip.body).text;
+  if (body.length > TIP_BODY_MAX) {
+    return NextResponse.json({ error: "too_long" }, { status: 400 });
   }
 
   let response: Response;
@@ -91,7 +101,7 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         data: {
-          body: tip.body,
+          body,
           locale: tip.locale,
           guideDocumentId: tip.guideDocumentId,
           stepKey: tip.stepKey,

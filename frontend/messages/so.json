@@ -95,7 +95,8 @@
       "step": "[TODO] Steg i en guide",
       "concept": "[TODO] Begrepp",
       "authority": "[TODO] Myndighet",
-      "faq": "[TODO] Vanlig fråga"
+      "faq": "[TODO] Vanlig fråga",
+      "community-tip": "Talo ka timid isticmaalayaal"
     },
     "status": {
       "verified": "[TODO] Kontrollerad",
@@ -189,7 +190,26 @@
       "loginPrompt": "Ma rabtaa inaad la wadaagto talo ku saabsan hagahan?",
       "loginLink": "Gal",
       "tooShort": "Qor ugu yaraan {min} xaraf.",
-      "tooLong": "Taladu waa inay ahaataa ugu badnaan {max} xaraf."
+      "tooLong": "Taladu waa inay ahaataa ugu badnaan {max} xaraf.",
+      "pii": {
+        "heading": "Waxay u egtahay inaad qortay macluumaad shakhsi ah:",
+        "why": "Dadka kale ayaa akhrin kara taladaada. Macluumaadka noocan oo kale ah waxaa loo isticmaali karaa in lagu helo adiga ama qof kale, qof ku jira habka magangalyada taasi waxay noqon kartaa khatar.",
+        "willMask": "Fadlan beddel qoraalka. Haddii aad dirto si kastaba, waxaan qarin doonaa macluumaadkan ka hor inta aan talada la kaydin.",
+        "kinds": {
+          "personalNumber": "Lambarka shakhsiga ama lambarka isku-dubbaridka",
+          "caseNumber": "Lambarka kiiska ama faylka",
+          "phone": "Lambarka taleefanka",
+          "email": "Cinwaanka iimaylka",
+          "address": "Cinwaan"
+        }
+      }
+    },
+    "report": {
+      "button": "Ka warbixi talada",
+      "confirm": "Ma rabtaa inaad ka warbixiso taladan? Isla markiiba waa la qarinayaa ilaa tifaftire dib u eego.",
+      "done": "Mahadsanid. Talada waa la qariyay ilaa tifaftire dib u eego.",
+      "login": "Gal si aad uga warbixiso talo.",
+      "error": "Warbixinta lama diri karin. Fadlan mar kale isku day goor dambe."
     }
   }
 }
