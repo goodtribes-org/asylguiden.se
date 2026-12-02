@@ -6,6 +6,7 @@
     "articles": "Articles",
     "categories": "Categories",
     "guides": "Guides",
+    "concepts": "Concepts",
     "search": "Search",
     "login": "Log in",
     "register": "Register",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "This guide assumes you have already done this:",
     "warning": "Important",
     "print": "Print or save as PDF"
+  },
+  "concept": {
+    "title": "Concepts",
+    "intro": "Words and terms you will come across in {country}, explained.",
+    "noConcepts": "There are no concepts yet.",
+    "letters": "Jump to letter",
+    "explanation": "What it is",
+    "whyYouNeedIt": "Why you need it",
+    "related": "Related concepts",
+    "readMore": "Read more about {term}",
+    "allConcepts": "All concepts"
   },
   "search": {
     "title": "Search results",

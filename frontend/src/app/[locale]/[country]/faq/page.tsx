@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import { getFAQs } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { countryPath } from "@/lib/countries";
 import type { Category, FAQ } from "@/types";
 
@@ -90,8 +90,7 @@ function FAQContent({ base, groups }: { base: string; groups: FAQGroup[] }) {
                       </summary>
                       {faq.answer?.length ? (
                         <div className="px-5 pb-5 prose max-w-none rtl:prose-rtl prose-a:text-primary-600">
-                          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                          <BlocksRenderer content={faq.answer as any} />
+                          <ContentBlocks content={faq.answer} />
                         </div>
                       ) : null}
                     </details>

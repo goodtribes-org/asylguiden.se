@@ -6,6 +6,7 @@
     "articles": "Artiklar",
     "categories": "Kategorier",
     "guides": "Guider",
+    "concepts": "Begrepp",
     "search": "Sök",
     "login": "Logga in",
     "register": "Registrera",
@@ -65,6 +66,17 @@
     "prerequisiteGuidesIntro": "Den här guiden förutsätter att du redan har gjort det här:",
     "warning": "Viktigt",
     "print": "Skriv ut eller spara som PDF"
+  },
+  "concept": {
+    "title": "Begrepp",
+    "intro": "Ord och begrepp du möter i {country}, förklarade.",
+    "noConcepts": "Det finns inga begrepp ännu.",
+    "letters": "Hoppa till bokstav",
+    "explanation": "Vad det är",
+    "whyYouNeedIt": "Varför du behöver det",
+    "related": "Relaterade begrepp",
+    "readMore": "Läs mer om {term}",
+    "allConcepts": "Alla begrepp"
   },
   "search": {
     "title": "Sökresultat",

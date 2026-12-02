@@ -1,4 +1,5 @@
 import qs from "qs";
+import { cache } from "react";
 import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
@@ -275,12 +276,60 @@ export async function getConceptBySlug(locale: string, slug: string) {
     {
       locale,
       filters: { slug: { $eq: slug } },
-      populate: { relatedConcepts: { fields: ["term", "slug", "shortDefinition"] } },
+      populate: {
+        country: { fields: ["code", "name"] },
+        // Only published related concepts come back, and only those that exist
+        // in this locale — so every one rendered has a page to link to.
+        relatedConcepts: { fields: ["term", "slug", "shortDefinition"] },
+        // ProvenanceNotice (#10) needs this; components are not populated by default.
+        provenance: { populate: { sourceAuthority: { fields: ["name"] } } },
+      },
     },
     { tags: ["concepts"] }
   );
 
   return response.data?.[0] ?? null;
+}
+
+/**
+ * Every concept of one country in one locale, with what the glossary and the
+ * inline marks need (#32) — and nothing heavier: no blocks, no relations.
+ *
+ * Wrapped in React's `cache`, so however many blocks fields a page links, the
+ * list is fetched once per render; across renders the fetch cache applies.
+ * Paged through rather than capped, so the 101st concept is not silently
+ * missing from the glossary.
+ */
+export const getConcepts = cache(async (locale: string, country: string) => {
+  const concepts: Concept[] = [];
+  for (let page = 1; ; page++) {
+    const response = await fetchStrapi<Concept[]>(
+      "/concepts",
+      {
+        locale,
+        filters: countryFilter(country),
+        fields: ["term", "slug", "shortDefinition", "aliases"],
+        pagination: { page, pageSize: 100 },
+      },
+      { tags: ["concepts"] }
+    );
+    concepts.push(...response.data);
+    const pageCount = response.meta.pagination?.pageCount ?? 1;
+    if (page >= pageCount) break;
+  }
+  return concepts;
+});
+
+/**
+ * Concepts for inline marks. Never throws: a page whose body text cannot be
+ * annotated is still a page, and an unreachable CMS must not take it down.
+ */
+export async function getLinkableConcepts(locale: string, country: string): Promise<Concept[]> {
+  try {
+    return await getConcepts(locale, country);
+  } catch {
+    return [];
+  }
 }
 
 // Guides
