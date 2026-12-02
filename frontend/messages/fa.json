@@ -5,6 +5,7 @@
     "home": "[TODO] Hem",
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
+    "guides": "راهنماها",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "[TODO] Artiklar i {category}",
     "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "راهنماها",
+    "intro": "گام به گام در روندهای رایج: کجا بروید، چه چیزی همراه داشته باشید و به چه ترتیبی.",
+    "noGuides": "هنوز راهنمایی وجود ندارد.",
+    "steps": "گام به گام",
+    "stepNumber": "گام {number}",
+    "totalTime": "زمان کل: {time}",
+    "authority": "اداره",
+    "bring": "همراه داشته باشید",
+    "estimatedTime": "زمان",
+    "cost": "هزینه",
+    "phone": "تلفن",
+    "interpreterAvailable": "مترجم موجود است",
+    "action": "رفتن به خدمات الکترونیکی یا رزرو وقت",
+    "requires": "ابتدا این را انجام دهید",
+    "requiresStep": "گام {number}: {title}",
+    "prerequisiteGuides": "پیش از شروع",
+    "prerequisiteGuidesIntro": "این راهنما فرض می‌کند که شما این کارها را قبلاً انجام داده‌اید:",
+    "warning": "مهم",
+    "print": "چاپ یا ذخیره به صورت PDF"
   },
   "search": {
     "title": "[TODO] Sökresultat",

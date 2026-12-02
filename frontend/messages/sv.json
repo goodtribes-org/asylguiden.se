@@ -5,6 +5,7 @@
     "home": "Hem",
     "articles": "Artiklar",
     "categories": "Kategorier",
+    "guides": "Guider",
     "search": "Sök",
     "login": "Logga in",
     "register": "Registrera",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "Artiklar i {category}",
     "noArticles": "Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "Guider",
+    "intro": "Steg för steg genom vanliga processer: vart du ska gå, vad du ska ta med och i vilken ordning.",
+    "noGuides": "Det finns inga guider ännu.",
+    "steps": "Steg för steg",
+    "stepNumber": "Steg {number}",
+    "totalTime": "Total tid: {time}",
+    "authority": "Myndighet",
+    "bring": "Ta med",
+    "estimatedTime": "Tid",
+    "cost": "Kostnad",
+    "phone": "Telefon",
+    "interpreterAvailable": "Tolk finns",
+    "action": "Gå till e-tjänst eller bokning",
+    "requires": "Gör först",
+    "requiresStep": "Steg {number}: {title}",
+    "prerequisiteGuides": "Innan du börjar",
+    "prerequisiteGuidesIntro": "Den här guiden förutsätter att du redan har gjort det här:",
+    "warning": "Viktigt",
+    "print": "Skriv ut eller spara som PDF"
   },
   "search": {
     "title": "Sökresultat",

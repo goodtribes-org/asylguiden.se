@@ -5,6 +5,7 @@
     "home": "Home",
     "articles": "Articles",
     "categories": "Categories",
+    "guides": "Guides",
     "search": "Search",
     "login": "Log in",
     "register": "Register",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "Articles in {category}",
     "noArticles": "No articles in this category yet"
+  },
+  "guide": {
+    "title": "Guides",
+    "intro": "Step by step through common processes: where to go, what to bring and in which order.",
+    "noGuides": "There are no guides yet.",
+    "steps": "Step by step",
+    "stepNumber": "Step {number}",
+    "totalTime": "Total time: {time}",
+    "authority": "Authority",
+    "bring": "Bring",
+    "estimatedTime": "Time",
+    "cost": "Cost",
+    "phone": "Phone",
+    "interpreterAvailable": "Interpreter available",
+    "action": "Go to e-service or booking",
+    "requires": "Do first",
+    "requiresStep": "Step {number}: {title}",
+    "prerequisiteGuides": "Before you start",
+    "prerequisiteGuidesIntro": "This guide assumes you have already done this:",
+    "warning": "Important",
+    "print": "Print or save as PDF"
   },
   "search": {
     "title": "Search results",

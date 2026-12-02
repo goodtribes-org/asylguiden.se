@@ -5,6 +5,7 @@
     "home": "[TODO] Hem",
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
+    "guides": "Посібники",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "[TODO] Artiklar i {category}",
     "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "Посібники",
+    "intro": "Крок за кроком через поширені процеси: куди йти, що взяти з собою і в якому порядку.",
+    "noGuides": "Посібників поки немає.",
+    "steps": "Крок за кроком",
+    "stepNumber": "Крок {number}",
+    "totalTime": "Загальний час: {time}",
+    "authority": "Установа",
+    "bring": "Візьміть із собою",
+    "estimatedTime": "Час",
+    "cost": "Вартість",
+    "phone": "Телефон",
+    "interpreterAvailable": "Є перекладач",
+    "action": "Перейти до електронної послуги або запису",
+    "requires": "Спочатку зробіть",
+    "requiresStep": "Крок {number}: {title}",
+    "prerequisiteGuides": "Перш ніж почати",
+    "prerequisiteGuidesIntro": "Цей посібник передбачає, що ви вже зробили це:",
+    "warning": "Важливо",
+    "print": "Друкувати або зберегти як PDF"
   },
   "search": {
     "title": "[TODO] Sökresultat",
