@@ -21,6 +21,7 @@
     "noResults": "Inga resultat hittades",
     "minuteRead": "{count} min läsning",
     "showAll": "Visa alla",
+    "faq": "Vanliga frågor",
     "skipToContent": "Hoppa till innehållet",
     "menu": "Meny",
     "changeLanguage": "Byt språk"
@@ -30,8 +31,7 @@
     "heroSubtitle": "Din guide till information om asylprocessen, rättigheter och vardagsliv i Sverige",
     "searchPlaceholder": "Sök efter information...",
     "featuredGuides": "Utvalda guider",
-    "allCategories": "Alla kategorier",
-    "emergencyInfo": "Viktig information"
+    "allCategories": "Alla kategorier"
   },
   "article": {
     "relatedArticles": "Relaterade artiklar",
@@ -94,7 +94,8 @@
       "guide": "Guide",
       "step": "Steg i en guide",
       "concept": "Begrepp",
-      "authority": "Myndighet"
+      "authority": "Myndighet",
+      "faq": "Vanlig fråga"
     },
     "status": {
       "verified": "Kontrollerad",
@@ -156,5 +157,16 @@
     "change": "Byt land",
     "notCoveredTitle": "Vi täcker inte {country} än",
     "notCoveredBody": "Asylguiden har ännu inget innehåll för {country}. Just nu finns information för:"
+  },
+  "faq": {
+    "title": "Vanliga frågor",
+    "intro": "Korta svar på frågor som många har. Svaren ersätter inte juridisk rådgivning.",
+    "otherQuestions": "Övriga frågor",
+    "noFaqs": "Det finns inga vanliga frågor ännu."
+  },
+  "emergencyBanner": {
+    "label": "Viktig information",
+    "otherLanguage": "Meddelandet finns bara på {language} just nu.",
+    "dismiss": "Dölj meddelandet"
   }
 }

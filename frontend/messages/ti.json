@@ -21,6 +21,7 @@
     "noResults": "[TODO] Inga resultat hittades",
     "minuteRead": "[TODO] {count} min läsning",
     "showAll": "[TODO] Visa alla",
+    "faq": "[TODO] Vanliga frågor",
     "skipToContent": "ናብ ትሕዝቶ ኺድ",
     "menu": "ዝርዝር",
     "changeLanguage": "ቋንቋ ቐይር"
@@ -30,8 +31,7 @@
     "heroSubtitle": "[TODO] Din guide till information om asylprocessen, rättigheter och vardagsliv i Sverige",
     "searchPlaceholder": "[TODO] Sök efter information...",
     "featuredGuides": "[TODO] Utvalda guider",
-    "allCategories": "[TODO] Alla kategorier",
-    "emergencyInfo": "[TODO] Viktig information"
+    "allCategories": "[TODO] Alla kategorier"
   },
   "article": {
     "relatedArticles": "[TODO] Relaterade artiklar",
@@ -94,7 +94,8 @@
       "guide": "[TODO] Guide",
       "step": "[TODO] Steg i en guide",
       "concept": "[TODO] Begrepp",
-      "authority": "[TODO] Myndighet"
+      "authority": "[TODO] Myndighet",
+      "faq": "[TODO] Vanlig fråga"
     },
     "status": {
       "verified": "[TODO] Kontrollerad",
@@ -156,5 +157,16 @@
     "change": "ሃገር ቀይር",
     "notCoveredTitle": "ገና {country} ኣይሸፈንናን",
     "notCoveredBody": "Asylguiden ገና ን{country} ዝኸውን ትሕዝቶ የብሉን። ሕጂ ሓበሬታ ዘሎ ንዚኦም እዩ፦"
+  },
+  "faq": {
+    "title": "[TODO] Vanliga frågor",
+    "intro": "[TODO] Korta svar på frågor som många har. Svaren ersätter inte juridisk rådgivning.",
+    "otherQuestions": "[TODO] Övriga frågor",
+    "noFaqs": "[TODO] Det finns inga vanliga frågor ännu."
+  },
+  "emergencyBanner": {
+    "label": "[TODO] Viktig information",
+    "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
+    "dismiss": "[TODO] Dölj meddelandet"
   }
 }
