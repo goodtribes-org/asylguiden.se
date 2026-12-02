@@ -5,6 +5,7 @@
     "home": "[TODO] Hem",
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
+    "guides": "መምርሒታት",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "[TODO] Artiklar i {category}",
     "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "መምርሒታት",
+    "intro": "ስጉምቲ ብስጉምቲ ብልሙዳት መስርሕታት: ናበይ ከም እትኸይድ፡ እንታይ ሒዝካ ከም እትኸይድን ብኸመይ ስርዓትን።",
+    "noGuides": "ገና መምርሒታት የለዉን።",
+    "steps": "ስጉምቲ ብስጉምቲ",
+    "stepNumber": "ስጉምቲ {number}",
+    "totalTime": "ጠቕላላ ግዜ: {time}",
+    "authority": "ትካል",
+    "bring": "ሒዝካ ኺድ",
+    "estimatedTime": "ግዜ",
+    "cost": "ዋጋ",
+    "phone": "ተሌፎን",
+    "interpreterAvailable": "ተርጓሚ ይርከብ",
+    "action": "ናብ ኤሌክትሮኒካዊ ኣገልግሎት ወይ ቆጸራ ኺድ",
+    "requires": "ቅድም እዚ ግበር",
+    "requiresStep": "ስጉምቲ {number}: {title}",
+    "prerequisiteGuides": "ቅድሚ ምጅማርካ",
+    "prerequisiteGuidesIntro": "እዚ መምርሒ እዚ ነዚ ድሮ ከም ዝገበርካዮ ይግምት:",
+    "warning": "ኣገዳሲ",
+    "print": "ሕተም ወይ ከም PDF ዓቅብ"
   },
   "search": {
     "title": "[TODO] Sökresultat",

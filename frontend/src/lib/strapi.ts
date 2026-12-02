@@ -229,6 +229,8 @@ const GUIDE_DETAIL_POPULATE = {
       requiredDocuments: true,
     },
   },
+  // ProvenanceNotice (#10) needs this; components are not populated by default.
+  provenance: { populate: { sourceAuthority: { fields: ["name"] } } },
 };
 
 export async function getGuides(

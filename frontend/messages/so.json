@@ -5,6 +5,7 @@
     "home": "[TODO] Hem",
     "articles": "[TODO] Artiklar",
     "categories": "[TODO] Kategorier",
+    "guides": "Hagayaal",
     "search": "[TODO] Sök",
     "login": "[TODO] Logga in",
     "register": "[TODO] Registrera",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "[TODO] Artiklar i {category}",
     "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "Hagayaal",
+    "intro": "Tallaabo tallaabo nidaamyada caadiga ah: meesha aad aadayso, waxa aad la imanayso iyo kala horreynta.",
+    "noGuides": "Weli ma jiraan hagayaal.",
+    "steps": "Tallaabo tallaabo",
+    "stepNumber": "Tallaabada {number}",
+    "totalTime": "Wadarta waqtiga: {time}",
+    "authority": "Hay'adda",
+    "bring": "La imow",
+    "estimatedTime": "Waqtiga",
+    "cost": "Kharashka",
+    "phone": "Taleefanka",
+    "interpreterAvailable": "Turjubaan waa la heli karaa",
+    "action": "U gudub adeegga elektarooniga ah ama ballanta",
+    "requires": "Marka hore samee",
+    "requiresStep": "Tallaabada {number}: {title}",
+    "prerequisiteGuides": "Intaadan bilaabin",
+    "prerequisiteGuidesIntro": "Hagahan wuxuu u qaadanayaa inaad horey u samaysay tan:",
+    "warning": "Muhiim",
+    "print": "Daabac ama u keydi PDF ahaan"
   },
   "search": {
     "title": "[TODO] Sökresultat",

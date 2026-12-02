@@ -5,6 +5,7 @@
     "home": "الرئيسية",
     "articles": "المقالات",
     "categories": "الفئات",
+    "guides": "الأدلة",
     "search": "بحث",
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -43,6 +44,27 @@
   "category": {
     "articlesInCategory": "مقالات في {category}",
     "noArticles": "لا توجد مقالات في هذه الفئة بعد"
+  },
+  "guide": {
+    "title": "الأدلة",
+    "intro": "خطوة بخطوة عبر الإجراءات الشائعة: إلى أين تذهب، وماذا تحضر معك، وبأي ترتيب.",
+    "noGuides": "لا توجد أدلة بعد.",
+    "steps": "خطوة بخطوة",
+    "stepNumber": "الخطوة {number}",
+    "totalTime": "الوقت الإجمالي: {time}",
+    "authority": "الجهة",
+    "bring": "أحضر معك",
+    "estimatedTime": "الوقت",
+    "cost": "التكلفة",
+    "phone": "الهاتف",
+    "interpreterAvailable": "يتوفر مترجم",
+    "action": "انتقل إلى الخدمة الإلكترونية أو الحجز",
+    "requires": "قم بهذا أولاً",
+    "requiresStep": "الخطوة {number}: {title}",
+    "prerequisiteGuides": "قبل أن تبدأ",
+    "prerequisiteGuidesIntro": "يفترض هذا الدليل أنك قد قمت بالفعل بما يلي:",
+    "warning": "مهم",
+    "print": "اطبع أو احفظ كملف PDF"
   },
   "search": {
     "title": "نتائج البحث",

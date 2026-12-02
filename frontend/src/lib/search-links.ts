@@ -9,7 +9,7 @@ import type { SearchContentType, SearchResult, VerificationStatus } from "@/type
  * Add a type here in the change that builds its page: guides (#30), concepts
  * (#32). Authorities have no page planned yet.
  */
-const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set(["article"]);
+const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set(["article", "guide", "step"]);
 
 /** Where a hit of each type lives, once its page exists. */
 function pathFor(hit: SearchResult): string | null {
