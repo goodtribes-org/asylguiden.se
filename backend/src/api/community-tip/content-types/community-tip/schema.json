@@ -94,7 +94,7 @@
       ],
       "default": "pending",
       "required": true,
-      "description": "Editorial metadata. The GATE is publication: only published tips are public, whatever this says.",
+      "description": "Editorial metadata. The GATE is publication: only published tips are public. Publishing sets this to approved (#36); saving it as pending or rejected unpublishes the tip.",
       "pluginOptions": {
         "i18n": {
           "localized": false
@@ -105,6 +105,16 @@
       "type": "text",
       "private": true,
       "description": "Internal. Never in API responses.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "lastReportedAt": {
+      "type": "datetime",
+      "private": true,
+      "description": "Set when a reader reports the tip (#36). A report unpublishes the tip and puts it back to pending.",
       "pluginOptions": {
         "i18n": {
           "localized": false

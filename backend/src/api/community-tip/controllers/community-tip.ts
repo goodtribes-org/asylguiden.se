@@ -63,6 +63,7 @@ function parseSubmission(data: unknown): SubmitInput | string {
  *  - `moderationStatus` is always `pending`, and `provenance.verificationStatus`
  *    is always `community` — never `verified`, not even after moderation:
  *    approved means "reviewed", not "official".
+ *  - `report` (#36) unpublishes a tip and sends it back to the queue.
  *  - `find`/`findOne` only ever return PUBLISHED tips. Strapi 5 otherwise lets
  *    any caller with `find` ask for `?status=draft`, which would expose the
  *    moderation queue to whoever holds a read token.
@@ -136,5 +137,36 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     ctx.status = 201;
     // Only the id: the caller has no business reading the stored row back.
     ctx.body = { data: { documentId: tip.documentId } };
+  },
+
+  /**
+   * A reader reported a published tip (#36). Unpublish FIRST, then mark it for
+   * review: a reported tip must not stay public while the queue is worked
+   * through. 404 when there is no published version — nothing to report.
+   */
+  async report(ctx) {
+    const documentId = String(ctx.params?.documentId ?? "");
+    if (!/^[A-Za-z0-9]{1,64}$/.test(documentId)) {
+      return ctx.notFound();
+    }
+
+    const published = await strapi.db
+      .query(UID)
+      .findMany({ where: { documentId, publishedAt: { $notNull: true } }, select: ["locale"] });
+    if (published.length === 0) {
+      return ctx.notFound();
+    }
+
+    for (const { locale } of published) {
+      await strapi.documents(UID).unpublish({ documentId, locale });
+      await strapi.documents(UID).update({
+        documentId,
+        locale,
+        data: { moderationStatus: "pending", lastReportedAt: new Date() } as any,
+      });
+    }
+    strapi.log.info(`[community-tip] ${documentId} reported, unpublished and back to pending`);
+
+    ctx.body = { data: { ok: true } };
   },
 }));

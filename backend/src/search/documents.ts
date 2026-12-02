@@ -17,8 +17,8 @@
  *    → its slug). Filtering on nested objects is clumsy, and the frontend
  *    filters on these.
  *
- * Adding a content type (community tips, #35/#36) is one entry in
- * `SEARCHABLE_CONTENT_TYPES` plus a label in the frontend messages.
+ * Adding a content type is one entry in `SEARCHABLE_CONTENT_TYPES` plus a
+ * label in the frontend messages (community tips, #36, are the example).
  */
 
 /** Every index-level setting lives here, as code — never clicked in admin. */
@@ -37,6 +37,8 @@ export const SEARCH_SETTINGS = {
     'category',
     'verificationStatus',
     'parentDocumentId',
+    // Community tips (#36) are removed by documentId when unpublished.
+    'documentId',
   ],
   // Order is weight: title > aliases > summary > body.
   searchableAttributes: ['title', 'aliases', 'summary', 'body'],
@@ -51,8 +53,8 @@ export type SearchContentType =
   | 'step'
   | 'concept'
   | 'authority'
-  | 'faq';
-// | 'community-tip' — add when #36 lands the content type.
+  | 'faq'
+  | 'community-tip';
 
 export interface SearchDocument {
   /** Strapi row id. The plugin derives `_meilisearch_id` (`<type>-<id>`) from it. */
@@ -202,6 +204,64 @@ export function faqDocument(entry: Entry): SearchDocument {
     body,
   };
 }
+
+/**
+ * A community tip (#36). Only APPROVED, PUBLISHED tips get here — see
+ * communityTipDocuments and sync.ts. The text is user-written: the frontend escapes every highlight
+ * (lib/highlight.ts), so it can never be rendered as markup.
+ *
+ * `verificationStatus` is `community` whatever the provenance says — a tip
+ * must never be filterable as anything more official. Private fields
+ * (contributor pseudonym, moderation note) are not read here, and the plugin
+ * strips them anyway. The slug is the guide's: a hit links to the guide's
+ * tips section.
+ */
+export function communityTipDocument(entry: Entry): SearchDocument {
+  const body = typeof entry.body === 'string' ? entry.body : '';
+  return {
+    ...baseDocument(entry, 'community-tip'),
+    title: excerpt(body, 80),
+    summary: excerpt(body),
+    body,
+    slug: entry.relatedGuide?.slug ?? null,
+    category: null,
+    verificationStatus: 'community',
+    guideTitle: entry.relatedGuide?.title ?? '',
+    stepKey: entry.relatedStepKey ?? null,
+  };
+}
+
+/** Only tips an editor has approved are searchable (#36). */
+export function isApprovedCommunityTip(entry: Entry): boolean {
+  return entry?.moderationStatus === 'approved';
+}
+
+/**
+ * Search documents for PUBLISHED community tip entries, dropping any that are
+ * not approved. One per tip and locale, with an id derived from the tip's
+ * documentId (not its row id, which changes on every publish), so a tip can be
+ * removed by documentId when it is unpublished.
+ *
+ * Tips are not plugin-indexed like the types in SEARCHABLE_CONTENT_TYPES: in
+ * Strapi 5 the plugin's delete hook fails on unpublish ("Transaction query
+ * already complete") and an unpublished entry stays in the index. For tips —
+ * reported for personal data, or rejected — that is not acceptable, so
+ * sync.ts maintains them itself, like guide steps.
+ */
+export function communityTipDocuments(
+  entries: Entry[],
+): Array<SearchDocument & { _meilisearch_id: string }> {
+  return entries.filter(isApprovedCommunityTip).map((entry) => ({
+    ...communityTipDocument(entry),
+    _meilisearch_id: `community-tip-${idPart(entry.documentId)}-${idPart(entry.locale)}`,
+  }));
+}
+
+/** Populate for the tip entries communityTipDocuments is built from. */
+export const COMMUNITY_TIP_POPULATE = {
+  country: { fields: ['code'] },
+  relatedGuide: { fields: ['slug', 'title'] },
+};
 
 /** Meilisearch ids allow only [A-Za-z0-9_-]. */
 function idPart(value: unknown): string {

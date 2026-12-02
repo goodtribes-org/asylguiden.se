@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { TIP_BODY_MAX, TIP_BODY_MIN } from "@/lib/community-tip-schema";
+import { detectPii, piiKinds } from "@/lib/pii";
 
 /**
  * Submission form for a community tip (#35), shown only to signed-in users.
@@ -17,8 +18,11 @@ import { TIP_BODY_MAX, TIP_BODY_MIN } from "@/lib/community-tip-schema";
  * API route checks the session itself and answers 401 without one.
  *
  * The form says up front that tips are moderated before anyone sees them, and
- * what not to write. #36 adds the live personal-data warning here — this is the
- * one point where the writer can still rephrase.
+ * what not to write. While the user types, the shared scrubber (#36) looks for
+ * personal data and the form says WHAT it found and WHY it matters ("other
+ * people can read this") — this is the one point where the writer can still
+ * rephrase. It never blocks: if they send anyway, the server masks what it
+ * found before the tip is stored.
  */
 
 const formSchema = z.object({
@@ -59,11 +63,15 @@ export function TipForm({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { body: "", stepKey: "", website: "" },
   });
+
+  const body = useWatch({ control, name: "body" });
+  const found = useMemo(() => piiKinds(detectPii(body ?? "")), [body]);
 
   async function onSubmit(values: FormValues) {
     setStatus("idle");
@@ -165,7 +173,11 @@ export function TipForm({
           rows={5}
           maxLength={TIP_BODY_MAX}
           aria-invalid={bodyError ? true : undefined}
-          aria-describedby={bodyError ? "tip-body-error" : undefined}
+          aria-describedby={
+            [bodyError && "tip-body-error", found.length > 0 && "tip-pii-warning"]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
           {...register("body")}
         />
@@ -174,6 +186,24 @@ export function TipForm({
             {bodyError}
           </p>
         )}
+        {/* Live region always mounted so the warning is announced when it appears. */}
+        <div aria-live="polite">
+          {found.length > 0 && (
+            <div
+              id="tip-pii-warning"
+              className="mt-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+            >
+              <p className="font-semibold">{t("pii.heading")}</p>
+              <ul className="mt-1 list-disc ps-5">
+                {found.map((kind) => (
+                  <li key={kind}>{t(`pii.kinds.${kind}`)}</li>
+                ))}
+              </ul>
+              <p className="mt-2">{t("pii.why")}</p>
+              <p className="mt-1">{t("pii.willMask")}</p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Honeypot: off-screen, out of the tab order and hidden from assistive tech. */}

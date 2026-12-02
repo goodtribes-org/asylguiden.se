@@ -1,5 +1,6 @@
 import { MeiliSearch } from "meilisearch";
 import { SEARCH_CONTENT_TYPES } from "@/types";
+import { HIGHLIGHT_POST, HIGHLIGHT_PRE } from "@/lib/highlight";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import type { SearchContentType, SearchResult, VerificationStatus } from "@/types";
 
@@ -133,8 +134,10 @@ export async function searchContent(query: string, options: SearchOptions) {
       "stepNumber",
     ],
     attributesToHighlight: ["title", "summary"],
-    highlightPreTag: '<mark class="bg-yellow-200">',
-    highlightPostTag: "</mark>",
+    // Markers, not HTML: lib/highlight.ts escapes the text and only then turns
+    // these into <mark>. Indexed text includes user-written community tips.
+    highlightPreTag: HIGHLIGHT_PRE,
+    highlightPostTag: HIGHLIGHT_POST,
   });
 
   // Passing `page`/`hitsPerPage` puts Meilisearch into finite pagination, where

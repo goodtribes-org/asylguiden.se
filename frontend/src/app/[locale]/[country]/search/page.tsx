@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { parseContentTypes, searchContent } from "@/lib/meilisearch";
+import { highlightHtml } from "@/lib/highlight";
 import { searchHitHref, STATUS_MESSAGE_KEY } from "@/lib/search-links";
 import { getLifeAreas } from "@/lib/strapi";
 import { SearchBar } from "@/components/search/SearchBar";
@@ -237,7 +238,7 @@ function SearchHit({
       <h2
         className="text-lg font-semibold text-gray-900 mb-1"
         dangerouslySetInnerHTML={{
-          __html: hit._formatted?.title || hit.title,
+          __html: highlightHtml(hit._formatted?.title, hit.title),
         }}
       />
       {hit.contentType === "step" && hit.guideTitle && (
@@ -249,7 +250,7 @@ function SearchHit({
         <p
           className="text-sm text-gray-600 line-clamp-2"
           dangerouslySetInnerHTML={{
-            __html: hit._formatted?.summary || hit.summary,
+            __html: highlightHtml(hit._formatted?.summary, hit.summary),
           }}
         />
       )}

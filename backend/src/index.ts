@@ -1,5 +1,13 @@
 import type { Core } from '@strapi/strapi';
-import { ensureSearchIndex, subscribeGuideStepSync } from './search/sync';
+import {
+  ensureSearchIndex,
+  subscribeCommunityTipSync,
+  subscribeGuideStepSync,
+} from './search/sync';
+import {
+  configureModerationQueue,
+  registerCommunityTipModeration,
+} from './api/community-tip/moderation';
 
 /**
  * Locales the site serves, mirroring frontend/src/i18n/routing.ts.
@@ -447,7 +455,10 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    // Publish = approve; pending/rejected = unpublished (#36).
+    registerCommunityTipModeration(strapi);
+  },
 
   /**
    * An asynchronous bootstrap function that runs before
@@ -475,11 +486,15 @@ export default {
       strapi.log.error("[bootstrap] country seed/backfill failed", err);
     }
 
+    // Community tip moderation queue: list view as code (#36).
+    await configureModerationQueue(strapi);
+
     // Search (#20). After seeding, so a fresh environment indexes its seeds.
     // Neither call can throw into boot: the step hooks catch per write, and
     // ensureSearchIndex runs in the background.
     try {
       subscribeGuideStepSync(strapi);
+      subscribeCommunityTipSync(strapi);
       // `npm run search:reindex` boots Strapi to do a full rebuild itself; a
       // concurrent boot-time pass would only race it.
       if (process.env.SEARCH_REINDEX_RUNNING !== '1') {

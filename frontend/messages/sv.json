@@ -95,7 +95,8 @@
       "step": "Steg i en guide",
       "concept": "Begrepp",
       "authority": "Myndighet",
-      "faq": "Vanlig fråga"
+      "faq": "Vanlig fråga",
+      "community-tip": "Tips från användare"
     },
     "status": {
       "verified": "Kontrollerad",
@@ -189,7 +190,26 @@
       "loginPrompt": "Vill du dela ett tips om den här guiden?",
       "loginLink": "Logga in",
       "tooShort": "Skriv minst {min} tecken.",
-      "tooLong": "Tipset får vara högst {max} tecken."
+      "tooLong": "Tipset får vara högst {max} tecken.",
+      "pii": {
+        "heading": "Det ser ut som att du har skrivit personuppgifter:",
+        "why": "Andra kommer att kunna läsa ditt tips. Uppgifter som de här kan användas för att hitta dig eller någon annan, och för någon i en asylprocess kan det vara farligt.",
+        "willMask": "Ändra gärna texten. Om du skickar ändå döljer vi de här uppgifterna innan tipset sparas.",
+        "kinds": {
+          "personalNumber": "Personnummer eller samordningsnummer",
+          "caseNumber": "Ärende- eller dossiernummer",
+          "phone": "Telefonnummer",
+          "email": "E-postadress",
+          "address": "Adress"
+        }
+      }
+    },
+    "report": {
+      "button": "Anmäl tipset",
+      "confirm": "Vill du anmäla det här tipset? Det döljs direkt tills en redaktör har granskat det.",
+      "done": "Tack. Tipset är dolt tills en redaktör har granskat det.",
+      "login": "Logga in för att anmäla ett tips.",
+      "error": "Anmälan kunde inte skickas. Försök igen senare."
     }
   }
 }

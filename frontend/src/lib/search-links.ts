@@ -9,7 +9,14 @@ import type { SearchContentType, SearchResult, VerificationStatus } from "@/type
  * Add a type here in the change that builds its page: guides (#30), concepts
  * (#32) — both done. Authorities have no page planned yet.
  */
-const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set(["article", "guide", "step", "concept", "faq"]);
+const TYPES_WITH_PAGES: ReadonlySet<SearchContentType> = new Set([
+  "article",
+  "guide",
+  "step",
+  "concept",
+  "faq",
+  "community-tip",
+]);
 
 /** Where a hit of each type lives, once its page exists. */
 function pathFor(hit: SearchResult): string | null {
@@ -28,6 +35,9 @@ function pathFor(hit: SearchResult): string | null {
       return `/guides/${hit.slug}${hit.stepKey ? `#step-${encodeURIComponent(hit.stepKey)}` : ""}`;
     case "concept":
       return `/concepts/${hit.slug}`;
+    case "community-tip":
+      // A tip's slug is its guide's; tips are shown in their own section there.
+      return `/guides/${hit.slug}#community-tips`;
     case "authority":
       return `/authorities/${hit.slug}`;
     default:
