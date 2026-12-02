@@ -49,7 +49,7 @@ jobs:
             # Redirecting straight to the target truncates it *before* helm runs, and
             # the last command in this block is `cat`, which succeeds on an empty file
             # — so a failed render could pass this step and push an empty manifest.
-            helm template chart/ --set frontend.image.tag=${{ github.sha }} --set backend.image.tag=${{ github.sha }} --set collector.image.tag=${{ github.sha }} > /tmp/asylguiden.yaml
+            helm template chart/ --set frontend.image.tag=${{ github.sha }} --set backend.image.tag=${{ github.sha }} --set collector.image.tag=${{ github.sha }} --set mcp.image.tag=${{ github.sha }} > /tmp/asylguiden.yaml
             mv /tmp/asylguiden.yaml manifest/asylguiden/asylguiden.yaml
             cat manifest/asylguiden/asylguiden.yaml
 

@@ -161,5 +161,45 @@ collector:
     - migrationsverket
     - migrationsverket-excel
 
+# Read-only MCP server (mcp/). Cluster-internal only: a ClusterIP Service at
+# http://asylguiden-mcp:3100/mcp, with no Ingress route and no hostname.
+mcp:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/goodtribes-org/asylguiden.se/mcp
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    # Also rendered as the container's PORT, so the two cannot drift apart.
+    port: 3100
+  # A Secret of its own, created by ops, NOT asylguiden-secret. That one already
+  # carries STRAPI_API_TOKEN for the frontend (same key name, and not read-only)
+  # plus MEILI_MASTER_KEY, so pointing envFrom at it would hand this service
+  # write-capable credentials. Like asylguiden-secret it is never templated here.
+  #
+  # Keys ops must create in it:
+  #   MCP_AUTH_TOKEN    bearer token(s), comma-separated, one per consumer,
+  #                     each >= 32 chars (openssl rand -hex 32)
+  #   STRAPI_API_TOKEN  a Strapi API token of type "Read-only"
+  #   MEILI_SEARCH_KEY  a Meilisearch search key — never the master key
+  # The pod will not start (config validation exits) until all three are set.
+  secretName: asylguiden-mcp-secret
+  # Non-secret configuration only — see the note on frontend.env above. Never
+  # list a key from the Secret here, not even empty: it would mask the real value.
+  # PORT is set from service.port and must not be repeated here.
+  env:
+    STRAPI_URL: http://asylguiden-backend:1337
+    MEILI_HOST: http://asylguiden-meilisearch:7700
+    LOG_LEVEL: info
+  # It takes search calls in bursts; limits keep it from starving the backend
+  # or Meilisearch on a shared node.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
 imagePullSecrets:
   - name: ghcr-pull-secret

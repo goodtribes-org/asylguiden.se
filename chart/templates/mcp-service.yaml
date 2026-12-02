@@ -1,0 +1,20 @@
+# Cluster-internal only: reachable as http://asylguiden-mcp:<port> from pods in
+# the namespace. There is deliberately no Ingress route or hostname for it —
+# external access would be a separate decision with ops.
+apiVersion: v1
+kind: Service
+metadata:
+  name: asylguiden-mcp
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "asylguiden.labels" . | nindent 4 }}
+    app.kubernetes.io/name: mcp
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.mcp.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "asylguiden.selectorLabels" "mcp" | nindent 4 }}
