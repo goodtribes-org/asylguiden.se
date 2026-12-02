@@ -72,8 +72,8 @@ and bookmark the page.
 - **Assume the scrubber missed something.** Personnummer, samordningsnummer,
   case numbers, phone numbers, e-mail and street addresses are masked at
   submission (`[personnummer]`, `[telefonnummer]` …), but names — of case
-  officers, of other people — cannot be detected. Read every tip in full.
-  Edit the text before publishing if needed.
+  officers, of other people — cannot be detected. Read every tip in full, and
+  reject rather than edit out personal data ([content/moderera.md](content/moderera.md)).
 - `submittedByUserId` is the contributor's pseudonym: the same value means the
   same person.
 

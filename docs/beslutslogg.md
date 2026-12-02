@@ -57,7 +57,7 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 
 ### 4. Community-tips är inloggade och modererade
 
-**Planerat** (#35, #36)
+**Gäller** (#35, #36) — detaljer i [community-tips.md](community-tips.md)
 
 - **Skäl:** Erfarenheter från andra är värdefulla, men ett välmenat felaktigt tips kan
   få någon att missa en tidsfrist, och folk skriver omedvetet in personuppgifter i
@@ -68,6 +68,22 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Ändrat under planeringen (#36):** Att *maskera* personuppgifter innan bidraget når
   modereringskön gör moderatorn blind för vad som faktiskt skrevs och går inte att
   ångra. I stället **varnas användaren** i formuläret innan inskick.
+- **Som byggt (#36):** Båda. Användaren **varnas medan hen skriver** — vad som
+  hittades och varför det är känsligt — och kan formulera om; inskicket blockeras
+  aldrig. Det som ändå finns kvar vid inskick **maskeras innan tipset sparas**
+  (`[personnummer]`, `[telefonnummer]` …). Skäl: ett personnummer i databasen är en
+  risk även som utkast, och det som maskeras är *formaterade* identifierare som
+  inte bär tipsets innebörd. Namn kan inte detekteras och maskeras alltså inte —
+  där är moderatorn kontrollen.
+- **Publicering är grinden.** Publicera = godkänn (`moderationStatus: approved`
+  sätts automatiskt); `pending`/`rejected` avpublicerar. Allt publikt — sidan,
+  API:t, sökindexet — läser bara publicerade tips.
+- **En anmälan avpublicerar direkt** och lägger tipset i kön igen. Ett felaktigt
+  dolt tips går att publicera igen; ett publicerat personnummer går inte att ta
+  tillbaka.
+- **Bidragsgivaren lagras som pseudonym** (HMAC av användar-id:t), inte som id —
+  Strapi-admin ska inte kunna koppla ett tips till en e-postadress. Raderas
+  kontot ligger tipsen kvar, anonyma.
 
 ### 5. `lastVerifiedAt` betyder mänsklig kontroll
 
