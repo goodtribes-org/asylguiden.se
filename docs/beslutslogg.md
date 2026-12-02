@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #78)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -156,7 +156,25 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
   tjänst som bara finns inne i klustret. Chattbackenden blir i stället MCP-*klient*.
 
-### 12. Frontendens databas migreras när containern startar
+### 12. Sökindexet hålls i synk av vår egen kod, inte av Meilisearch-pluginets hooks
+
+**Gäller** (#78)
+
+- **Skäl:** Pluginets (`strapi-plugin-meilisearch` 0.13) hooks körs inne i Strapi 5:s
+  transaktion, och borttagningen vid avpublicering misslyckas ("Transaction query
+  already complete"). Avpublicerat innehåll låg därför kvar i sökningen. Nu stängs
+  pluginets hooks av för de sökbara typerna (`backend/src/extensions/meilisearch`)
+  och `backend/src/search/sync.ts` synkar varje skrivning *efter* att transaktionen
+  är klar: ta bort postens dokument, lägg in det som fortfarande är publicerat. Vid
+  varje start tas dokument bort vars post inte längre är publicerad.
+  Pluginet används fortfarande för att indexera en hel typ (start, ombyggnad,
+  adminsidan), så dokumenten ser likadana ut oavsett väg.
+- **Bortvalt:** Byta eller uppgradera pluginet — en beroendeändring som måste
+  verifieras mot Strapi 5 och Meilisearch v1.6 för sig. Låta pluginets hooks vara kvar och städa efteråt — två skrivare
+  till samma dokument, och felloggar vid varje avpublicering. Skriva om även
+  helindexeringen själva — större ändring utan vinst för det här felet.
+
+### 13. Frontendens databas migreras när containern startar
 
 **Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
 
@@ -170,7 +188,7 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
   podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
 
-### 13. Stegprogress lagras på servern, minimalt
+### 14. Stegprogress lagras på servern, minimalt
 
 **Gäller** (#33, `frontend/prisma/schema.prisma`)
 
