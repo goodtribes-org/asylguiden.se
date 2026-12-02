@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79, #82)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -188,7 +188,21 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
   Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
 
-### 14. Chatten: Claude via `@anthropic-ai/sdk`, av utan nyckel, och bara metadata i loggen
+### 14. Frontendens databas migreras när containern startar
+
+**Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
+
+- **Skäl:** Schemaändringar (personlig checklista #33, erfarenhetsrapporter #37) ska
+  nå produktion genom den vanliga pipelinen, utan att någon kör kommandon i klustret.
+  Databasen skapades med `db push`, så första migreringen är en baslinje som bara
+  markeras som körd när tabellerna stämmer exakt med den. Allt annat lämnas orört
+  och loggas, och sajten startar ändå.
+- **Bortvalt:** Ett separat migreringsjobb eller en init-container i Helm-chartet
+  (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
+  bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
+  podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
+
+### 15. Chatten: Claude via `@anthropic-ai/sdk`, av utan nyckel, och bara metadata i loggen
 
 **Gäller** (#25)
 
@@ -207,3 +221,20 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   svaret, och verktygsanrop som blir text för #26). Logga konversationer redan nu
   (loggar går inte att ta tillbaka). Kräva inloggning för chatten — ett
   produktbeslut för #29, inte en bieffekt av den här routen.
+
+### 16. Chattens systemprompt är fryst och guardrails bor på två ställen
+
+**Gäller** (#27, `frontend/src/lib/chat/system-prompt.ts`)
+
+- **Skäl:** Prompt caching är en prefixmatchning, så systemprompten är en enda
+  konstant utan datum, id:n, locale eller land; ändringar kräver ny
+  `PROMPT_VERSION` och nytt hash i testet. Sidans språk och land skickas som ett
+  `role: "system"`-meddelande efter historiken, som användaren inte kan förfalska.
+  Modellen får själv bara skriva nödnumret 112; alla andra nummer måste komma
+  ordagrant ur ett verktygssvar. En klassificerar-avböjning kan inte promptas bort,
+  så den delen av "omdirigera, vägra inte tomt" ligger i UI:t (#28) via
+  `refusal`-eventet.
+- **Bortvalt:** Interpolera locale/land i systemprompten (ingen cacheträff); köra
+  ett live-eval i CI på varje PR (kostar tokens och är icke-deterministiskt —
+  fallen och de mekaniska kontrollerna finns i `lib/chat/guardrails.ts` för en
+  medvetet startad körning).
