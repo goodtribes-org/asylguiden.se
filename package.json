@@ -6,15 +6,18 @@
   "workspaces": [
     "frontend",
     "backend",
-    "collector"
+    "collector",
+    "mcp"
   ],
   "scripts": {
     "dev:frontend": "npm run dev --workspace=frontend",
     "dev:backend": "npm run develop --workspace=backend",
     "dev:collector": "npm run dev --workspace=collector",
+    "dev:mcp": "npm run dev --workspace=mcp",
     "build:frontend": "npm run build --workspace=frontend",
     "build:backend": "npm run build --workspace=backend",
     "build:collector": "npm run build --workspace=collector",
+    "build:mcp": "npm run build --workspace=mcp",
     "dev:services": "docker compose -f docker-compose.dev.yml up -d"
   }
 }
