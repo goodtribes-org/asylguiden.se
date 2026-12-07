@@ -259,5 +259,25 @@
       "deleteHistory": "Delete my history",
       "historyDeleted": "Your history has been deleted."
     }
+  },
+  "progress": {
+    "summary": "{done} of {total} steps done",
+    "progressLabel": "Your completed steps",
+    "privateNote": "Only you can see which steps you have marked.",
+    "myPaths": "My paths",
+    "saveFailed": "Could not save. Please try again.",
+    "markDone": "Done",
+    "pathsTitle": "My paths",
+    "pathsIntro": "Guides you have started and how far you have come.",
+    "pathsEmpty": "You have not marked any steps as done yet.",
+    "remaining": "{count, plural, one {# step left} other {# steps left}}",
+    "myDataTitle": "Your saved data",
+    "myDataIntro": "We only store which steps you have marked as done and what you have saved — never any text of your own. You can delete it all at any time. Your account is kept.",
+    "deleteAll": "Delete all my progress and saved pages",
+    "deleteConfirm": "Delete all marked steps and all saved pages? This cannot be undone.",
+    "deleteConfirmButton": "Yes, delete everything",
+    "cancel": "Cancel",
+    "deleted": "Everything has been deleted.",
+    "deleteFailed": "Could not delete. Please try again."
   }
 }

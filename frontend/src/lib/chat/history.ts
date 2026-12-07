@@ -1,5 +1,5 @@
 /**
- * The chat history, kept ONLY in the browser (#29, beslutslogg #19). For #28's UI.
+ * The chat history, kept ONLY in the browser (#29, beslutslogg #18). For #28's UI.
  *
  * The server stores no conversation: the browser sends the whole history with
  * each request and the server forgets it after answering. The history lives in

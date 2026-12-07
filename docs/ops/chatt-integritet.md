@@ -3,7 +3,7 @@
 > Senast kontrollerad mot koden: 2026-12-07 (#29)
 
 Vad chatten (`/api/chat`) sparar, loggar och begränsar, och hur man läser
-statistiken. Beslutet och skälen står i [beslutsloggen, #19](../beslutslogg.md).
+statistiken. Beslutet och skälen står i [beslutsloggen, #18](../beslutslogg.md).
 Den publika texten för läsarna är `/<språk>/privacy` (`privacy.*` i
 `frontend/messages/*.json`) — **ändras något här, ändra texten där i samma PR.**
 

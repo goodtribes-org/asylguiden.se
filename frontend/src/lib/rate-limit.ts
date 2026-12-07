@@ -9,7 +9,7 @@
  *
  * State lives in this process only. With N frontend replicas a caller gets up
  * to N times the limit, and a restart forgets every bucket. That is accepted
- * (beslutslogg #19): shared state would mean Redis, which is a new service.
+ * (beslutslogg #18): shared state would mean Redis, which is a new service.
  * No imports, so it runs unchanged under `node --test`.
  */
 

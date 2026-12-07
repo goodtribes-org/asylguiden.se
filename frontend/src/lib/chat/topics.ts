@@ -5,7 +5,7 @@
  * dropped; nothing here stores, returns or logs any part of it. The point is a
  * daily count — "12 messages touched violence in the home today" — that tells
  * editors which needs the content has to cover, without keeping a single
- * question (beslutslogg #19).
+ * question (beslutslogg #18).
  *
  * This is a keyword list, so it UNDERCOUNTS: indirect wording ("he locks the
  * door and takes my phone") has none of the words and is not counted. That is

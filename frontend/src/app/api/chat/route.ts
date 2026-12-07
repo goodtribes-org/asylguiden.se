@@ -12,7 +12,7 @@ import { recordChatStat } from "@/lib/chat/stats-db";
  * safe to deploy before the key exists.
  *
  * The middleware matcher skips /api, so the protection lives here (#29,
- * beslutslogg #19): per-session and per-IP rate limits and a per-conversation
+ * beslutslogg #18): per-session and per-IP rate limits and a per-conversation
  * token budget, all in this process's memory — with several replicas each pod
  * enforces its own copy.
  */
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   } catch (err) {
     // An exception escaping the handler would otherwise be printed by Next
     // with its message and stack — and a message can echo the input. Log the
-    // class name only (beslutslogg #19).
+    // class name only (beslutslogg #18).
     logChatCall({
       outcome: "internal_error",
       model: chatModel(),
