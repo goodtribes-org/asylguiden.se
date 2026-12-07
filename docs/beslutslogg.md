@@ -216,3 +216,23 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   att översätta gamla bokmärken i SQL-migreringen (kräver uppslagning i Strapi, och
   en migrering som väntar på Strapi kan fälla starten); att radera `Bookmark` i
   samma migrering som skapar `SavedItem`.
+
+### 20. Frågor i sökningen: stoppord och omförsök utan de första orden
+
+**Gäller** (#88) — *numret kan behöva justeras om andra beslut läggs till först.*
+
+- **Skäl:** Meilisearch v1.6 släpper bara ord från *slutet* av en fråga
+  (`matchingStrategy: last`), och i en svensk fråga står ämnet sist: "hur får jag
+  personnummer" gav ingenting. Två ändringar, mätta mot utvärderingsuppsättningen från
+  #21 (recall@5 0,289 → 0,737, MRR 0,281 → 0,684 på det seedade innehållet, ingen
+  fråga sämre): svenska och engelska funktionsord som `stopWords` i indexet
+  (`backend/src/search/documents.ts`), och ett omförsök utan de första orden när en
+  fråga inte gav en enda träff (`frontend/src/lib/search-fallback.ts`). En fråga
+  som ger träffar får exakt samma resultat som förut.
+- **Bortvalt:** `matchingStrategy: all` med `last` som reserv (förslaget i #88) —
+  uppmätt utan effekt: `last` rankar redan dokument som matchar alla ord först, och
+  ingen av strategierna släpper det första ordet. Fylla på med sökningar per ord när
+  träffarna är färre än en sida — något högre recall men fler orelaterade träffar för
+  frågor som redan fungerar. Stoppord för ar/fa/ti/so/uk — behöver granskas av någon
+  som talar språket. `frequency` och hybridsökning — kräver Meilisearch-uppgraderingen
+  (#18) respektive embeddings (#19).
