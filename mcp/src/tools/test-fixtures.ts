@@ -179,6 +179,9 @@ export function fakeBackends(options: { failStrapi?: boolean } = {}) {
     if (url.pathname.startsWith('/indexes/')) {
       const body = JSON.parse(String(init?.body));
       requests.push({ kind: 'meili', params: url.searchParams, body });
+      // A query starting with "zzz" matches nothing, like a question whose first
+      // word is in no document (#88).
+      if (String(body.q).startsWith('zzz')) return Response.json({ hits: [], estimatedTotalHits: 0 });
       const hits = INDEX_HITS.slice(0, body.limit);
       return Response.json({ hits, estimatedTotalHits: INDEX_HITS.length });
     }

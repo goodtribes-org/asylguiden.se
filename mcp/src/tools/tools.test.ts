@@ -8,6 +8,7 @@ import { createApp } from '../server';
 import { captureStream, testConfig, TOKEN_A } from '../test-helpers';
 import { encodeQuery } from '../clients';
 import { excerpt, LIMITS, normalizeTerm, provenanceOf } from './shared';
+import { fallbackQueries } from './search-knowledge';
 import { fakeBackends } from './test-fixtures';
 
 const TOOLS = ['search_knowledge', 'get_guide', 'get_step', 'explain_concept', 'find_authority', 'list_countries'];
@@ -144,6 +145,24 @@ describe('MCP tools', () => {
 
     const tooMany = await app.call('search_knowledge', { query: 'x', limit: LIMITS.searchHitsMax + 1 });
     assert.equal(tooMany.isError, true);
+  });
+
+  test('search_knowledge retries without the leading words only when nothing matched (#88)', async () => {
+    app.backends.requests.length = 0;
+    const { data } = await app.call('search_knowledge', { query: 'zzzskillnad zzzoch personnummer' });
+    const queries = app.backends.requests.filter((r) => r.kind === 'meili').map((r) => r.body.q);
+    assert.deepEqual(queries, ['zzzskillnad zzzoch personnummer', 'zzzoch personnummer', 'personnummer']);
+    assert.ok(data.official.length > 0);
+
+    app.backends.requests.length = 0;
+    await app.call('search_knowledge', { query: 'bank id' });
+    assert.equal(app.backends.requests.filter((r) => r.kind === 'meili').length, 1);
+  });
+
+  test('fallbackQueries drops leading words, longest first, capped', () => {
+    assert.deepEqual(fallbackQueries('hur blir man folkbokförd'), ['blir man folkbokförd', 'man folkbokförd', 'folkbokförd']);
+    assert.deepEqual(fallbackQueries('personnummer'), []);
+    assert.equal(fallbackQueries(Array.from({ length: 40 }, (_, i) => `w${i}`).join(' ')).length, 8);
   });
 
   test('get_guide: steps in order with authority and documents, prerequisites, community separate', async () => {
