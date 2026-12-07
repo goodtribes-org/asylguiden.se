@@ -3,7 +3,7 @@
 An [MCP](https://modelcontextprotocol.io) server over **Streamable HTTP** that exposes
 the asylguiden.se knowledge base to the chat, Claude and other consumers, so none of
 them talk to the database directly. This workspace is the scaffold (#22): HTTP
-transport, auth, rate limiting and logging. Tools come in #23; deployment in #24.
+transport, auth, rate limiting and logging, plus the six read tools (#23). Deployment is #24.
 
 ```bash
 npm run dev:mcp                      # from the repo root (tsx watch)
@@ -19,6 +19,36 @@ docker build -f mcp/Dockerfile .     # build context is the repo root
 
 `GET`/`DELETE /mcp` return 405: the server is stateless (a fresh MCP server per
 request), so there is no session and no standalone SSE stream.
+
+## Tools (#23)
+
+Six read-only tools (`src/tools/`), all annotated `readOnlyHint`:
+
+| Tool | Source | Returns |
+|---|---|---|
+| `search_knowledge(query, locale?, country?, contentType?, category?, limit?)` | Meilisearch index `content`, provenance from Strapi | excerpts, split into `official` and `community` lists |
+| `get_guide(slug, locale?)` | Strapi `guides` | every step in order: authority, documents, cost, time, `actionUrl`, `warningNote`; prerequisite guides; `community` tips |
+| `get_step(guideSlug, stepKey, locale?)` | Strapi `guides` | one step by its `key` (#7), with the authority's offices, interpreter and languages |
+| `explain_concept(term, locale?, country?)` | Strapi `concepts` | matched on slug, term or alias, ignoring case/spaces/hyphens ("bank id" → BankID) |
+| `find_authority(name, country?, locale?)` | Strapi `authorities` | contact details; `phone` is `null` when none is on record — never generated |
+| `list_countries(locale?)` | Strapi `countries` | `code`, `name`, `isActive`; always queried with an explicit locale (#6) |
+
+Rules every tool follows:
+
+- **Provenance on every answer**, read only through `provenanceOf()` (`src/tools/shared.ts`):
+  `provenanceType` (`official`/`community`), `verificationStatus`, `trustLabel` (#38's
+  wording), `sourceUrl`, `sourceAuthority`, `lastVerifiedAt`. Every key is always present;
+  a missing value is `null` — `lastVerifiedAt: null` means *never checked by a human*.
+  An unknown status reads as `needs-review`, never `verified`.
+- **Community content is structurally separate** — its own `community` list/field, never
+  mixed into official results, and never with a `sourceUrl`.
+- **Published only.** Every Strapi request sends `status=published` (the token should have
+  no draft access either). Search hits are confirmed against Strapi; a hit Strapi no longer
+  has published is dropped.
+- **Hard caps** (`LIMITS` in `shared.ts`): ≤ 8 search hits, 280-char excerpts, long texts cut
+  at 1500 chars. Parameters can lower them, never raise them.
+- **Locale fallback**: localized content missing in the requested locale is served in
+  Swedish with `translationMissing: true`. Links are site-relative (`/sv/se/guides/…`).
 
 ## Configuration
 
