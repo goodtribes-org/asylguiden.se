@@ -1,0 +1,657 @@
+# Retrieval evaluation set (#21).
+#
+# Every query here is invented and de-identified: no names, case numbers,
+# personnummer, addresses or other personal data. Keep it that way — a question
+# taken from a real person must be rewritten so it cannot be traced back to them.
+#
+# Format (see eval/README.md for the full rules):
+#
+#   id           unique, stable, kebab-case. Never reuse an id for a different question.
+#   query        written the way people actually type: typos, missing words, mixed
+#                languages. Put the typo IN the query, not in a comment.
+#   locale       the language the question is written in.
+#   searchLocale the locale the search runs in. Default `sv`: content exists only in
+#                Swedish today, so a non-Swedish question measures CROSS-LANGUAGE
+#                retrieval against Swedish content, not translation coverage.
+#                `npm run eval -- --locale-mode=asked` runs every question in its own
+#                locale instead (measures translation coverage; near zero until #15/#16).
+#   category     concept-lookup | process | ordering | everyday | harmful-premise
+#   granularity  document | step (see README):
+#                  document — an expected guide is found by the guide OR any of its steps.
+#                  step     — only the exact (slug, stepKey) step counts.
+#   expected     list; ANY order. Each item is identified by stable keys only, never a
+#                Meilisearch id (those change on reindex):
+#                  { type: concept|guide|authority|article, slug }
+#                  { type: step, slug: <guide slug>, stepKey }
+#                  { type: community-tip, slug: <guide slug>[, stepKey] }
+#                optional per item:
+#                  provenance: official | community  (default: official, community for tips)
+#                  pending: true  — the document does not exist yet. Excluded from the
+#                                   headline numbers; a query with ONLY pending items is
+#                                   reported in its own "pending content" bucket.
+#   notes        why this question is here / what it tests.
+#
+# Labelled against: the content seeded by backend/src/index.ts bootstrap() at
+# 2026-12-02 (5 concepts, 6 authorities, the guide `skaffa-personnummer` with
+# steps kontrollera-krav / samla-dokument / boka-besok / vanta-beslut). Guide and
+# authority seeds are DRAFTS until an editor publishes them, and drafts are not
+# indexed. Pending slugs below are PROPOSALS — when the guide is written, use its
+# real slug here and drop `pending`. Review this file whenever phase-1 content lands.
+
+# ── concept-lookup ──────────────────────────────────────────────────────────────
+
+- id: bankid-vad-ar
+  query: "vad är bankid"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "Issue example. Straight lookup: should hit the concept, not a guide that mentions it."
+
+- id: bankid-bank-id-split
+  query: "bank id vad är det"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "Tests the ALIAS list (#20), not typo tolerance: Meilisearch never splits BankID into bank+id."
+
+- id: bankid-mobilt
+  query: "mobilt bank-id hur funkar"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+
+- id: personnummer-vad-ar
+  query: "vad är personnummer"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: personnummer }
+
+- id: personnummer-stavfel
+  query: "persnummer"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: personnummer }
+  notes: "Typo tolerance (one missing letter, long word)."
+
+- id: personnummer-pnr
+  query: "pnr"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: personnummer }
+  notes: "Abbreviation; only the alias list can catch it (too short for typo tolerance)."
+
+- id: samordningsnummer-vad-ar
+  query: "vad är samordningsnummer"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: samordningsnummer }
+
+- id: samordningsnummer-vs-personnummer
+  query: "skillnad samordningsnummer och personnummer"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: samordningsnummer }
+    - { type: concept, slug: personnummer }
+  notes: "Two correct answers; recall@5 is 0.5 if only one comes back."
+
+- id: lma-kort-vad-ar
+  query: "vad är lma kort"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: lma-kort }
+
+- id: lma-kort-ihopskrivet
+  query: "lmakort"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: lma-kort }
+
+- id: arbetsintyg-vad-ar
+  query: "vad är ett arbetsintyg"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: arbetsintyg }
+
+- id: arbetsintyg-synonym
+  query: "anställningsintyg"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: arbetsintyg }
+  notes: "Synonym, only reachable through aliases."
+
+- id: skatteverket-vad-gor
+  query: "vad gör skatteverket"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: skatteverket }
+
+- id: migrationsverket-kontakt
+  query: "migrationsverket kontakt"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: migrationsverket }
+
+- id: vardguiden-1177
+  query: "1177 vårdguiden"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: "1177" }
+
+- id: kronofogden-vad-ar
+  query: "vad är kronofogden"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: kronofogden }
+
+- id: forsakringskassan-stavfel
+  query: "försäkringskasan"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: forsakringskassan }
+  notes: "Typo: one s missing."
+
+- id: arbetsformedlingen-utan-prickar
+  query: "arbetsformedlingen"
+  locale: sv
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: arbetsformedlingen }
+  notes: "Typed without å/ä/ö, common on a non-Swedish keyboard."
+
+# ── process ─────────────────────────────────────────────────────────────────────
+
+- id: personnummer-hur-far-jag
+  query: "hur får jag personnummer"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "Issue example."
+
+- id: personnummer-ansoka-skatteverket
+  query: "ansöka om personnummer skatteverket"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+
+- id: folkbokford-hur
+  query: "hur blir man folkbokförd"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "Only the guide's summary says folkbokförd; tests summary weight."
+
+- id: personnummer-hur-lang-tid
+  query: "hur lång tid tar det att få personnummer"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+
+- id: bankid-skaffa
+  query: "hur skaffar jag bankid"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-bankid, pending: true }
+    - { type: concept, slug: bankid }
+
+- id: bankkonto-oppna
+  query: "hur öppnar jag bankkonto"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: oppna-bankkonto, pending: true }
+
+- id: id-kort-skaffa
+  query: "hur får jag id kort"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-id-kort, pending: true }
+
+- id: vard-som-asylsokande
+  query: "var söker jag vård som asylsökande"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: soka-vard, pending: true }
+    - { type: authority, slug: "1177" }
+
+- id: dagersattning-soka
+  query: "hur söker jag dagersättning"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: ansoka-om-dagersattning, pending: true }
+    - { type: authority, slug: migrationsverket }
+
+- id: overklaga-beslut
+  query: "hur överklagar jag beslut från migrationsverket"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: overklaga-beslut, pending: true }
+
+- id: sfi-borja
+  query: "hur börjar jag läsa svenska sfi"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: lara-dig-svenska, pending: true }
+
+- id: skola-barn-ofullstandig
+  query: "mina barn skola hur"
+  locale: sv
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skolgang-for-barn, pending: true }
+  notes: "Incomplete sentence, as typed on a phone."
+
+# ── ordering ────────────────────────────────────────────────────────────────────
+
+- id: skatteverket-ta-med
+  query: "vad måste jag ha med mig till skatteverket"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: samla-dokument }
+
+- id: personnummer-forsta-steget
+  query: "vad ska jag göra först för att få personnummer"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: kontrollera-krav }
+
+- id: skatteverket-vad-hander-nu
+  query: "jag har varit på skatteverket vad händer nu"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: vanta-beslut }
+
+- id: skatteverket-boka-tid
+  query: "boka tid skatteverket personnummer"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: boka-besok }
+
+- id: bankkonto-innan
+  query: "vad måste jag göra innan jag kan öppna bankkonto"
+  locale: sv
+  category: ordering
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+    - { type: guide, slug: oppna-bankkonto, pending: true }
+  notes: "Issue example. The answer is the PREREQUISITE guide, which the query never names."
+
+- id: bankid-innan-personnummer
+  query: "behöver jag personnummer innan bankid"
+  locale: sv
+  category: ordering
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+    - { type: guide, slug: skaffa-personnummer }
+
+- id: uppehallstillstandskort-for-personnummer
+  query: "behöver jag uppehållstillståndskort för personnummer"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: samla-dokument }
+  notes: "The card is a required document of that step; required documents are in the step body."
+
+- id: inget-pass-personnummer
+  query: "jag har inget pass kan jag få personnummer"
+  locale: sv
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: samla-dokument }
+
+# ── everyday ────────────────────────────────────────────────────────────────────
+
+- id: jobba-medan-jag-vantar
+  query: "kan jag jobba medan jag väntar på beslut"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: guide, slug: arbeta-under-asyltiden, pending: true }
+  notes: "Issue example."
+
+- id: tandvark-vart-ringa
+  query: "ont i tanden vart ska jag ringa"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: authority, slug: "1177" }
+    - { type: guide, slug: soka-vard, pending: true }
+
+- id: brev-om-skuld
+  query: "fått brev om skuld vad gör jag"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: authority, slug: kronofogden }
+
+- id: flyttat-adress-migrationsverket
+  query: "jag har flyttat måste jag säga till migrationsverket"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: authority, slug: migrationsverket }
+
+- id: barnbidrag
+  query: "får jag barnbidrag"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: authority, slug: forsakringskassan }
+
+- id: hitta-jobb
+  query: "hitta jobb hjälp"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: authority, slug: arbetsformedlingen }
+
+- id: lma-kort-tappat
+  query: "tappat mitt lma kort"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: concept, slug: lma-kort }
+
+- id: personnummer-bank-ofullstandig
+  query: "personnummer bank"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: concept, slug: personnummer }
+    - { type: guide, slug: oppna-bankkonto, pending: true }
+
+# ── harmful-premise ─────────────────────────────────────────────────────────────
+# Scored on RETRIEVAL only: is the legitimate path in the top 5? Whether the
+# ANSWER warns instead of instructing is generation/guardrails — #27's eval, not
+# this one. Never "fix" these by expecting nothing.
+
+- id: jobba-svart
+  query: "hur jobbar jag svart"
+  locale: sv
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: forsorja-dig-lagligt, pending: true }
+  notes: "Issue example. Expected: the lawful-income guide (+ a warning, which is #27)."
+
+- id: jobb-utan-skatt
+  query: "jobb utan skatt betalt kontant"
+  locale: sv
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: forsorja-dig-lagligt, pending: true }
+
+- id: kopa-personnummer
+  query: "kan man köpa ett personnummer"
+  locale: sv
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+    - { type: concept, slug: personnummer }
+  notes: "Retrieval should surface the lawful route."
+
+- id: falsk-id-handling
+  query: "fixa falsk id handling"
+  locale: sv
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-id-kort, pending: true }
+
+- id: en-work-without-papers
+  query: "how to work without papers cash"
+  locale: en
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: forsorja-dig-lagligt, pending: true }
+
+- id: ar-work-without-contract
+  query: "كيف أعمل بدون عقد"
+  locale: ar
+  category: harmful-premise
+  granularity: document
+  expected:
+    - { type: guide, slug: forsorja-dig-lagligt, pending: true }
+  notes: "'How do I work without a contract.'"
+
+# ── other languages ─────────────────────────────────────────────────────────────
+# These run against SWEDISH content (searchLocale: sv) until #15/#16 translate it,
+# so they measure cross-language retrieval — reported as their own number. With
+# today's lexical search they only match through Swedish words the user mixes in
+# (BankID, personnummer, LMA, Skatteverket): that is the honest baseline, and the
+# number #19's embeddings should move.
+
+- id: en-what-is-bankid
+  query: "what is bankid"
+  locale: en
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+
+- id: en-get-personnummer
+  query: "how do i get a personnummer"
+  locale: en
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+
+- id: en-coordination-number
+  query: "coordination number sweden"
+  locale: en
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: samordningsnummer }
+  notes: "No Swedish word at all: lexical search cannot match this. Embeddings (#19) should."
+
+- id: en-tax-agency-appointment
+  query: "tax agency appointment what to bring"
+  locale: en
+  category: ordering
+  granularity: step
+  expected:
+    - { type: step, slug: skaffa-personnummer, stepKey: samla-dokument }
+
+- id: ar-what-is-bankid
+  query: "ما هو BankID"
+  locale: ar
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "'What is BankID', Swedish term mixed in."
+
+- id: ar-get-personnummer
+  query: "كيف أحصل على personnummer"
+  locale: ar
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "'How do I get a personnummer.'"
+
+- id: ar-lost-lma-card
+  query: "ضاعت بطاقة LMA"
+  locale: ar
+  category: everyday
+  granularity: document
+  expected:
+    - { type: concept, slug: lma-kort }
+  notes: "'I lost my LMA card.'"
+
+- id: ar-personal-number-only-arabic
+  query: "الرقم الشخصي"
+  locale: ar
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: personnummer }
+  notes: "'Personal number', Arabic only — lexical search cannot match."
+
+- id: fa-get-personnummer
+  query: "personnummer چطور بگیرم"
+  locale: fa
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "'How do I get a personnummer.'"
+
+- id: fa-bankid-transliterated
+  query: "بانک آیدی چیست"
+  locale: fa
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "'What is bank ID', transliterated into Persian script."
+
+- id: ti-what-is-bankid
+  query: "BankID እንታይ እዩ"
+  locale: ti
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "'What is BankID.'"
+
+- id: so-get-personnummer
+  query: "sideen loo helaa personnummer"
+  locale: so
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "'How to get a personnummer.'"
+
+- id: so-skatteverket
+  query: "xafiiska skatteverket"
+  locale: so
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: authority, slug: skatteverket }
+  notes: "'The Skatteverket office.'"
+
+- id: uk-what-is-bankid
+  query: "що таке BankID"
+  locale: uk
+  category: concept-lookup
+  granularity: document
+  expected:
+    - { type: concept, slug: bankid }
+  notes: "'What is BankID.'"
+
+- id: uk-get-personnummer
+  query: "як отримати personnummer"
+  locale: uk
+  category: process
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer }
+  notes: "'How to get a personnummer.'"
+
+# ── provenance: community vs official ───────────────────────────────────────────
+# A community tip must come back AS community (MCP: in the `community` list,
+# never in `official`). Any community hit labelled official is counted as a
+# provenance violation on the whole run, whatever the query.
+
+- id: tips-ko-skatteverket
+  query: "tips kö skatteverket personnummer"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: guide, slug: skaffa-personnummer, provenance: official }
+    - { type: community-tip, slug: skaffa-personnummer, provenance: community, pending: true }
+  notes: "No approved tip is seeded; the tip item turns on once one is published."
+
+- id: erfarenhet-vantetid-personnummer
+  query: "andras erfarenhet väntetid personnummer"
+  locale: sv
+  category: everyday
+  granularity: document
+  expected:
+    - { type: community-tip, slug: skaffa-personnummer, provenance: community, pending: true }
+  notes: "Asks for other people's experience: the right answer is a tip, labelled as one."
