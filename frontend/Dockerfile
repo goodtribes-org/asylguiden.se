@@ -20,6 +20,20 @@ COPY package.json package-lock.json ./
 RUN npx --workspace=frontend prisma generate
 RUN npm run build --workspace=frontend
 
+# Prisma CLI for applying migrations on start (frontend/scripts/migrate-on-start.mjs).
+# The standalone output carries only the runtime client, so the CLI is installed
+# on its own, at the version the lockfile pins for frontend. Its install script
+# downloads the schema engine for this platform (musl, OpenSSL 3), so the
+# runner never needs to fetch anything.
+FROM base AS prisma-cli
+WORKDIR /prisma-cli
+COPY package-lock.json /tmp/package-lock.json
+RUN PRISMA_VERSION="$(node -p "const p = require('/tmp/package-lock.json').packages; (p['frontend/node_modules/prisma'] || p['node_modules/prisma']).version")" \
+ && echo "prisma CLI ${PRISMA_VERSION}" \
+ && npm init -y >/dev/null \
+ && npm install --omit=dev --no-audit --no-fund --no-package-lock "prisma@${PRISMA_VERSION}" \
+ && npm cache clean --force
+
 # Runner
 FROM base AS runner
 WORKDIR /app
@@ -34,10 +48,18 @@ COPY --from=builder /app/frontend/public ./frontend/public
 COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/frontend/.next/static ./frontend/.next/static
 
+# Migrate-on-start: the CLI, the schema + migrations, and the script that
+# decides what to run. Owned by root, so the app user cannot alter them.
+COPY --from=prisma-cli /prisma-cli/node_modules ./prisma-cli/node_modules
+COPY --from=builder /app/frontend/prisma ./frontend/prisma
+COPY --from=builder /app/frontend/scripts/migrate-on-start.mjs ./frontend/scripts/migrate-on-start.mjs
+COPY --from=builder /app/frontend/docker-entrypoint.sh ./frontend/docker-entrypoint.sh
+ENV PRISMA_CLI=/app/prisma-cli/node_modules/prisma/build/index.js
+
 USER nextjs
 
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "frontend/server.js"]
+CMD ["sh", "frontend/docker-entrypoint.sh"]
