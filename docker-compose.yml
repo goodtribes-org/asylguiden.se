@@ -88,6 +88,9 @@ services:
       NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       DATABASE_URL: postgresql://${POSTGRES_USER:-asylguiden}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/asylguiden_users
+      # Chat (#25). Empty key = the chat route answers 503.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
     depends_on:
       - strapi
     networks:
