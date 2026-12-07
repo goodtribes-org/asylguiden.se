@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { CHAT_BETAS, EFFORT, MAX_TOKENS, type ChatClient } from "./config.ts";
 import type { ChatCallRecord, ChatLogger } from "./log.ts";
 import { MAX_REQUEST_BYTES, parseChatRequest, type ChatTurn } from "./request.ts";
-import { systemBlocks } from "./system-prompt.ts";
+import { contextMessage, systemBlocks, type ChatContext } from "./system-prompt.ts";
 
 /**
  * The /api/chat handler (#25), framework-free (Web Request → Response) so it
@@ -14,7 +14,12 @@ import { systemBlocks } from "./system-prompt.ts";
  *   done     { stopReason, truncated }— the answer is complete (truncated = hit max_tokens)
  *   refusal  {}                       — the model (and every fallback) declined;
  *                                       discard any partial text and show the UI's
- *                                       own message (#27/#28 own the wording)
+ *                                       own message (#28). Per #27 it must be a
+ *                                       helpful redirect (legal routes, where to
+ *                                       get advice, 112 in an emergency), never
+ *                                       silence — the prompt cannot prevent a
+ *                                       classifier refusal, so this is where that
+ *                                       guardrail lives.
  *   error    { code, retryable }      — failed after the stream opened
  * Failures BEFORE the first event are plain JSON with a real HTTP status
  * instead, since an SSE response has already committed to 200.
@@ -116,7 +121,16 @@ function isAbort(err: unknown, request: Request): boolean {
 }
 
 /** The request body sent to the API. Exported for tests and for #26 to extend. */
-export function buildParams(model: string, turns: ChatTurn[]): Anthropic.Beta.MessageCreateParamsStreaming {
+export function buildParams(
+  model: string,
+  turns: ChatTurn[],
+  context: ChatContext = {},
+): Anthropic.Beta.MessageCreateParamsStreaming {
+  const messages: Anthropic.Beta.BetaMessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
+  // Per-request context (#27) as a trailing system message, after the last
+  // user turn: the cached prefix (tools + system) stays byte-identical.
+  const ctx = contextMessage(context);
+  if (ctx) messages.push(ctx);
   return {
     model,
     max_tokens: MAX_TOKENS,
@@ -128,9 +142,8 @@ export function buildParams(model: string, turns: ChatTurn[]): Anthropic.Beta.Me
     // render before system, so any change to it invalidates the whole cache.
     system: systemBlocks(),
     // History goes after the cache breakpoint, so growing it never invalidates
-    // the cached prefix. #27's per-request context goes here as a trailing
-    // { role: "system" } message, not into the system prompt.
-    messages: turns.map((t) => ({ role: t.role, content: t.content })),
+    // the cached prefix; the per-request context message ends it.
+    messages,
     stream: true,
   };
 }
@@ -163,9 +176,10 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
   const base = { model, turns };
 
   // The stream is lazy; nothing has been sent until the first next().
-  const stream = client.beta.messages.stream(buildParams(model, parsed.value.messages), {
-    signal: request.signal,
-  });
+  const stream = client.beta.messages.stream(
+    buildParams(model, parsed.value.messages, { locale: parsed.value.locale, country: parsed.value.country }),
+    { signal: request.signal },
+  );
   const events = stream[Symbol.asyncIterator]();
 
   // Wait for the first event so a failure before any output can still get a

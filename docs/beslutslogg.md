@@ -236,3 +236,20 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   svaret, och verktygsanrop som blir text för #26). Logga konversationer redan nu
   (loggar går inte att ta tillbaka). Kräva inloggning för chatten — ett
   produktbeslut för #29, inte en bieffekt av den här routen.
+
+### 17. Chattens systemprompt är fryst och guardrails bor på två ställen
+
+**Gäller** (#27, `frontend/src/lib/chat/system-prompt.ts`)
+
+- **Skäl:** Prompt caching är en prefixmatchning, så systemprompten är en enda
+  konstant utan datum, id:n, locale eller land; ändringar kräver ny
+  `PROMPT_VERSION` och nytt hash i testet. Sidans språk och land skickas som ett
+  `role: "system"`-meddelande efter historiken, som användaren inte kan förfalska.
+  Modellen får själv bara skriva nödnumret 112; alla andra nummer måste komma
+  ordagrant ur ett verktygssvar. En klassificerar-avböjning kan inte promptas bort,
+  så den delen av "omdirigera, vägra inte tomt" ligger i UI:t (#28) via
+  `refusal`-eventet.
+- **Bortvalt:** Interpolera locale/land i systemprompten (ingen cacheträff); köra
+  ett live-eval i CI på varje PR (kostar tokens och är icke-deterministiskt —
+  fallen och de mekaniska kontrollerna finns i `lib/chat/guardrails.ts` för en
+  medvetet startad körning).
