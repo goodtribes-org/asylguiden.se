@@ -80,13 +80,17 @@ export async function resolveLegacySavedItems(userId: string): Promise<void> {
 }
 
 /**
- * Delete everything the user has saved or marked done (#33 criterion 4):
- * saved items, step progress, and the legacy Bookmark rows not yet dropped.
- * A real DELETE, not a flag. The account itself is left alone.
+ * Delete everything the user has saved, marked done or reported (#33
+ * criterion 4, #37 step 7): saved items, step progress, experience reports,
+ * and the legacy Bookmark rows not yet dropped. A real DELETE, not a flag. The
+ * account itself is left alone. A "what was missing" note already sent to the
+ * moderation queue is a community tip and follows the tip rules
+ * (docs/community-tips.md) — it is not in this database.
  */
 export async function deleteAllUserData(userId: string): Promise<void> {
   await prisma.$transaction([
     prisma.stepProgress.deleteMany({ where: { userId } }),
+    prisma.stepReport.deleteMany({ where: { userId } }),
     prisma.savedItem.deleteMany({ where: { userId } }),
     prisma.bookmark.deleteMany({ where: { userId } }),
   ]);
