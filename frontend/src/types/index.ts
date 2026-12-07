@@ -338,9 +338,9 @@ export interface SearchResponse {
 }
 
 // User/Auth types
-export interface Bookmark {
-  id: string;
-  userId: string;
-  strapiArticleId: number;
-  createdAt: Date;
+/** A saved article, guide or concept (#33), keyed on Strapi documentId. */
+export interface SavedItem {
+  itemType: "article" | "guide" | "concept";
+  documentId: string;
+  createdAt: string;
 }
