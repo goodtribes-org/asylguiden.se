@@ -28,9 +28,21 @@ const turnSchema = z
   })
   .strict();
 
+/**
+ * Site locales the chat accepts as context (#27). Mirrors `routing.locales` in
+ * i18n/routing.ts (a test keeps them equal); duplicated so this module stays
+ * free of next-intl imports.
+ */
+export const CHAT_LOCALES = ["sv", "en", "ar", "fa", "ti", "so", "uk"] as const;
+
 export const chatRequestSchema = z
   .object({
     messages: z.array(turnSchema).min(1).max(MAX_MESSAGES),
+    // Optional per-request context from the page (#27). Both are closed sets,
+    // never free text: they end up in a system-role message, so anything the
+    // client could write here would be an operator-level injection channel.
+    locale: z.enum(CHAT_LOCALES).optional(),
+    country: z.string().regex(/^[a-z]{2}$/).optional(),
   })
   .strict()
   .superRefine(({ messages }, ctx) => {
