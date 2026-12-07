@@ -61,6 +61,17 @@
         }
       }
     },
+    "emergencyBanner": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.emergency-banner",
+      "description": "Urgent notice for this country only (#79). Takes precedence over the unscoped banner on Homepage. Localized: each language version has its own text.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
     "isActive": {
       "type": "boolean",
       "default": false,

@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #78)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79, #82)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -174,7 +174,21 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   till samma dokument, och felloggar vid varje avpublicering. Skriva om även
   helindexeringen själva — större ändring utan vinst för det här felet.
 
-### 13. Frontendens databas migreras när containern startar
+### 13. Akutmeddelande per land ligger på landet, med Homepage som reserv
+
+**Gäller** (#79)
+
+- **Skäl:** Ett meddelande om ett lands myndigheter är fel information i ett annat
+  land. Landets eget meddelande (Country → *emergencyBanner*, per språk) går före det
+  på Homepage, även när landets bara finns på svenska: ett meddelande om rätt land
+  på fel språk är mer värt än ett på rätt språk som kanske handlar om ett annat land.
+  Homepage-meddelandet blir reserven för länder utan eget, så inget befintligt
+  innehåll behöver flyttas.
+- **Bortvalt:** Göra Homepage-fältet upprepningsbart med ett land per meddelande
+  (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
+  Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
+
+### 14. Frontendens databas migreras när containern startar
 
 **Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
 
@@ -188,7 +202,7 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
   podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
 
-### 14. Stegprogress lagras på servern, minimalt
+### 15. Stegprogress lagras på servern, minimalt
 
 **Gäller** (#33, `frontend/prisma/schema.prisma`)
 

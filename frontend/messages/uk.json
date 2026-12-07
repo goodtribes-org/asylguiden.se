@@ -164,6 +164,9 @@
     "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
     "dismiss": "[TODO] Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "Номери екстреної допомоги"
+  },
   "community": {
     "title": "Поради від інших користувачів",
     "notOfficial": "Це досвід інших користувачів, а не офіційна інформація. Завжди перевіряйте в установі, перш ніж діяти.",

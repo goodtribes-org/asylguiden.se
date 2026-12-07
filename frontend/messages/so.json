@@ -164,6 +164,9 @@
     "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
     "dismiss": "[TODO] Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "Lambarrada degdegga"
+  },
   "community": {
     "title": "Talooyin ka yimid isticmaalayaal kale",
     "notOfficial": "Kuwani waa waayo-aragnimada isticmaalayaal kale, ma aha macluumaad rasmi ah. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
