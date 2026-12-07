@@ -1,6 +1,6 @@
 # Verifiera innehåll
 
-> Senast kontrollerad mot koden: 2026-12-02 (#38)
+> Senast kontrollerad mot koden: 2026-12-07 (#38, #37)
 
 Att verifiera är en **redaktionell metod, inte en knapp**. Du jämför det vi skriver
 med vad källan säger i dag, och intygar med ditt namn och ett datum att de stämmer
@@ -99,3 +99,12 @@ och oftare inom områden där regler är under förändring.
 När bevakningen finns sätter den `needs-review` — den sätter aldrig `verified`
 och rör aldrig `lastVerifiedAt`. Att avgöra om en ändring på källsidan spelar
 roll är fortfarande ditt jobb.
+
+**Läsarnas signal (#37).** Inloggade som gjort ett steg kan svara på om guiden
+stämde. När minst fem av dem, sedan månaden efter senaste verifieringen, svarat
+*nej* på samma steg flyttas en `verified` guide till `needs-review`. Varför står i
+guidens fält **User report signals**: per steg hur många som svarat *nej* av hur
+många. Det är en uppmaning att kontrollera steget mot källan, inte ett bevis för
+att det är fel — läsare kan ha missförstått, eller ha haft ett ovanligt ärende.
+Stämmer guiden: sätt `verified` och `lastVerifiedAt` som vanligt. Rapporter från
+samma månad som din verifiering räknas inte igen.

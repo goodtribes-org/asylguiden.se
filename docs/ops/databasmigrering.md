@@ -1,9 +1,9 @@
 # Databasmigreringar för konton och bokmärken
 
-> Senast kontrollerad mot koden: 2026-12-02 (#82, #33)
+> Senast kontrollerad mot koden: 2026-12-07 (#82, #33, #37)
 
-Frontendens egen databas (användarkonton, inloggningar, sparade sidor och
-stegprogress) styrs av Prisma,
+Frontendens egen databas (användarkonton, inloggningar, sparade sidor,
+stegprogress och erfarenhetsrapporter) styrs av Prisma,
 `frontend/prisma/schema.prisma`. Strapis innehåll berörs inte av det här.
 
 ## Så når en schemaändring produktion
@@ -67,3 +67,16 @@ har varit inne sedan, eller artiklar som är borta; besluta om de ska raderas.
 Progressdata är känslig (den visar var i asylprocessen någon är). Den loggas
 aldrig, lagrar ingen fritext (bara steg-`key` som finns i guiden) och bara datum,
 inte klockslag. Användaren raderar allt under *Profil → Mina vägar*.
+
+## Erfarenhetsrapporter (#37)
+
+Migreringen `20261207120000_step_reports` skapar en ny, tom tabell, `StepReport`:
+en rad per användare och guidesteg med fasta svarsval (tid, kontorets ort, tolk,
+stämde informationen). Ingen fritext — "behövde du något som inte stod i guiden?"
+skickas som ett community-tips till modereringskön och sparas inte här. Bara
+månaden sparas (`reportedMonth`, alltid den 1:a), aldrig datum eller klockslag.
+
+Raderna loggas aldrig och visas bara sammanräknade över ett minimiantal
+([Community tips → Erfarenhetsrapporter](../community-tips.md#experience-reports-37)).
+Användaren raderar sina under *Profil → Mina vägar*, med samma knapp som
+progressen; raderas kontot försvinner de med det (`ON DELETE CASCADE`).
