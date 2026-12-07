@@ -298,3 +298,52 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   utan att röra statusen (granskningslistan i #17 finns inte än — en räknare ingen
   ser flaggar ingenting).
 
+### 20. Chatten loggar bara metadata, sparar inga samtal och begränsas i appen
+
+**Gäller** (#29, `frontend/src/lib/chat/`, [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md))
+
+Beslutet gäller allt som rör chatten — routen (#25), MCP-verktygsanropen (#22, #26)
+och felhanteringen — och fattades innan chatten tar emot publik trafik, eftersom en
+logg som redan skrivits inte går att ta tillbaka.
+
+- **Loggning:** en rad per anrop med enbart metadata — utfall, modell, latens,
+  tokenanvändning, `stop_reason`, avböjningskategori (API:ts enum), antal turer,
+  vilken gräns som slog till, felets klassnamn och request-id. **Aldrig** frågetext,
+  historik, svar, systemprompt, API:ts felmeddelanden (de kan citera indata),
+  IP-adress, sessions- eller konversations-id. Det gäller även verktygsanrop (#22,
+  #26): verktygets namn och utfall får loggas, inte argumenten om de innehåller
+  användarens formulering. Loggraden byggs av en sluten lista fält, och varje
+  sträng passerar PII-scrubbningen (`lib/pii.ts`) som ett andra skyddsnät — inte som
+  skyddet. Ett undantag som tar sig ur handlern fångas i routen och loggas med
+  klassnamn, så att Next inte skriver ut felmeddelandet. Loggarna lever så länge
+  klustrets loggning sparar dem och kan bara läsas av ops.
+- **Lagring:** inga samtal sparas serverside. Webbläsaren skickar hela historiken
+  med varje anrop och servern glömmer den när svaret är klart; historiken ligger i
+  `sessionStorage` (en flik, borta när fliken stängs). Retention hos oss är alltså
+  noll, och "radera min historik" är att tömma den nyckeln (`lib/chat/history.ts`).
+  Meddelandena skickas till Anthropic för att besvaras — det står i
+  integritetspolicyn (`/<språk>/privacy`) och ska stå vid inmatningsfältet (#28).
+- **Missbruksskydd i routen, i processens minne:** per session (en slumpad,
+  HttpOnly sessionskaka, snäv gräns), per IP (generös, eftersom boenden och
+  mobilnät delar adress) och per IP för anrop utan sessionskaka (ett skript, inte
+  ett hushåll). Blockering är alltid en tillfällig `429` med `Retry-After`. Ett
+  token-tak per konversation räknas på faktisk `usage`, inte på antal meddelanden.
+  Med N repliker gäller gränserna per pod, alltså N gånger så generöst, och en
+  omstart nollställer dem.
+- **Statistik:** antal avböjda svar och antal meddelanden som rör ett akutämne,
+  per dygn och kategori, i tabellen `ChatStat` i frontendens databas. Ingen text,
+  inget språk, land, sessions-id eller finare tid än dygn — ett finkornigt "anonymt"
+  tal kan peka ut en person i en liten språkgrupp.
+- **Skäl:** För den här målgruppen är "vi har inget att lämna ut" ett starkare skydd
+  än en retention-policy, och det är gratis att bygga. Fritext går inte att
+  scrubba pålitligt (namn, orter och ärendedetaljer har inget format), så det enda
+  säkra är att inte logga texten. Gränser i appen kräver ingen ny tjänst.
+- **Bortvalt:** Spara samtal serverside med retention (en tabell med känslig
+  fritext att skydda, radera och kunna lämna ut — och historik mellan enheter är
+  inte värt det här). Logga scrubbad frågetext för felsökning (scrubbningen missar
+  namn och adresser). Delat rate limit-tillstånd i Redis (ny tjänst, kräver
+  godkännande som infrastrukturändring — ta upp det om replikerna blir många eller
+  missbruk faktiskt syns). Rate limiting i Traefik (ingressen rörs inte från det här
+  repot, och den kan inte skilja sessioner åt). Strikt per-IP-gräns (stänger ute ett
+  helt boende). Kräva inloggning för chatten (en tröskel just för dem som är mest
+  osäkra på om det är säkert att fråga).

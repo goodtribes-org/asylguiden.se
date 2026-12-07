@@ -1,7 +1,8 @@
 import { chatClient, chatModel, isChatConfigured } from "@/lib/chat/config";
 import { handleChat } from "@/lib/chat/handler";
 import { logChatCall } from "@/lib/chat/log";
-import { createRateLimiter } from "@/lib/community-tip-server";
+import { createChatProtection } from "@/lib/chat/protection";
+import { recordChatStat } from "@/lib/chat/stats-db";
 
 /**
  * POST /api/chat (#25) — streams a Claude answer as Server-Sent Events.
@@ -10,30 +11,42 @@ import { createRateLimiter } from "@/lib/community-tip-server";
  * Without ANTHROPIC_API_KEY the route answers 503 and calls nothing, so it is
  * safe to deploy before the key exists.
  *
- * The middleware matcher skips /api, so nothing in front of this route limits
- * it. Until #29 lands proper per-session/per-IP limits and a token budget,
- * a generous per-IP cap stands in against obvious scripting. It is in-process,
- * so it applies per pod, and many people can share one IP (housing, CGNAT) —
- * hence generous.
+ * The middleware matcher skips /api, so the protection lives here (#29,
+ * beslutslogg #20): per-session and per-IP rate limits and a per-conversation
+ * token budget, all in this process's memory — with several replicas each pod
+ * enforces its own copy.
  */
 
 // The SDK and a long-lived stream need the Node runtime, not edge.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const allowPerIp = createRateLimiter(30, 60 * 1000);
-
-function clientIp(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
+const protection = createChatProtection();
 
 export async function POST(request: Request) {
-  return handleChat(request, {
-    getClient: chatClient,
-    model: chatModel,
-    log: logChatCall,
-    allow: (req) => allowPerIp(clientIp(req)),
-  });
+  try {
+    return await handleChat(request, {
+      getClient: chatClient,
+      model: chatModel,
+      log: logChatCall,
+      protection,
+      stats: recordChatStat,
+    });
+  } catch (err) {
+    // An exception escaping the handler would otherwise be printed by Next
+    // with its message and stack — and a message can echo the input. Log the
+    // class name only (beslutslogg #20).
+    logChatCall({
+      outcome: "internal_error",
+      model: chatModel(),
+      latencyMs: 0,
+      errorClass: err instanceof Error ? err.name : typeof err,
+    });
+    return new Response(JSON.stringify({ error: "error", retryable: false }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
 }
 
 /**

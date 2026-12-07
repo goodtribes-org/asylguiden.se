@@ -8,6 +8,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { chatClient, chatModel, DEFAULT_MODEL, EFFORT, MAX_TOKENS, type ChatClient } from "./config.ts";
 import { handleChat, type ChatDeps } from "./handler.ts";
 import { logChatCall, type ChatCallRecord } from "./log.ts";
+import { createChatProtection } from "./protection.ts";
 import { MAX_MESSAGE_CHARS, MAX_MESSAGES, MAX_REQUEST_BYTES, MAX_TOTAL_CHARS } from "./request.ts";
 
 type StreamEvent = Anthropic.Beta.BetaRawMessageStreamEvent;
@@ -366,12 +367,114 @@ test("the full allowed shape is accepted", async () => {
   assert.equal(calls.length, 1);
 });
 
-test("the #29 seam: allow() false → 429 with Retry-After, no API call", async () => {
+// ---------------------------------------------------------------------------
+// #29: protection, budget and statistics
+
+function postWith(body: unknown, headers: Record<string, string>): Request {
+  return new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+const SID = "11111111-2222-4333-8444-555555555555";
+
+test("a rate-limited caller gets 429 with Retry-After, a metadata log line and no API call", async () => {
   const { client, calls } = fakeClient();
-  const res = await handleChat(post(CONVO), deps(client, [], { allow: () => false }));
+  const logs: ChatCallRecord[] = [];
+  const protection = createChatProtection({ session: { capacity: 1, refillPerSecond: 1 / 30 } });
+  const cookie = { cookie: `chat_sid=${SID}`, "x-forwarded-for": "10.0.0.1" };
+  const ok = await handleChat(postWith(CONVO, cookie), deps(client, logs, { protection }));
+  assert.equal(ok.status, 200);
+  await ok.text();
+  const res = await handleChat(postWith(CONVO, cookie), deps(client, logs, { protection }));
   assert.equal(res.status, 429);
-  assert.ok(res.headers.get("retry-after"));
+  assert.deepEqual(await res.json(), { error: "rate_limited", retryable: true });
+  assert.equal(res.headers.get("retry-after"), "30");
+  assert.equal(calls.length, 1);
+  assert.equal(logs.at(-1)?.outcome, "limited");
+  assert.equal(logs.at(-1)?.limit, "session");
+});
+
+test("a new browser gets a session cookie: HttpOnly, SameSite, path-scoped, no Max-Age", async () => {
+  const { client } = fakeClient();
+  const protection = createChatProtection();
+  const res = await handleChat(postWith(CONVO, { "x-forwarded-proto": "https" }), deps(client, [], { protection }));
+  const setCookie = res.headers.get("set-cookie") ?? "";
+  assert.match(setCookie, /^chat_sid=[0-9a-f-]{36}; Path=\/api\/chat; HttpOnly; SameSite=Strict; Secure$/);
+  await res.text();
+  // A returning session gets no new cookie.
+  const again = await handleChat(postWith(CONVO, { cookie: `chat_sid=${SID}` }), deps(client, [], { protection }));
+  assert.equal(again.headers.get("set-cookie"), null);
+  await again.text();
+});
+
+test("a post from another site's page is refused with 403", async () => {
+  const { client, calls } = fakeClient();
+  const protection = createChatProtection();
+  const res = await handleChat(
+    postWith(CONVO, { origin: "https://evil.example", host: "asylguiden.se" }),
+    deps(client, [], { protection }),
+  );
+  assert.equal(res.status, 403);
   assert.equal(calls.length, 0);
+  const same = await handleChat(
+    postWith(CONVO, { origin: "https://asylguiden.se", host: "asylguiden.se" }),
+    deps(client, [], { protection }),
+  );
+  assert.equal(same.status, 200);
+  await same.text();
+});
+
+test("the token budget is charged on usage, ends the conversation visibly, and a new conversation starts fresh", async () => {
+  // The fake reports 1200 input + 42 output + 900 cache reads = 1242 + 90 = 1332 budget tokens per call.
+  const { client, calls } = fakeClient();
+  const logs: ChatCallRecord[] = [];
+  const protection = createChatProtection({ budget: () => 2000 });
+  const cookie = { cookie: `chat_sid=${SID}` };
+  const convoA = { ...CONVO, conversationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
+
+  const first = await readEvents(await handleChat(postWith(convoA, cookie), deps(client, logs, { protection })));
+  assert.deepEqual(first.at(-1), { type: "done", stopReason: "end_turn", truncated: false });
+
+  const second = await readEvents(await handleChat(postWith(convoA, cookie), deps(client, logs, { protection })));
+  assert.deepEqual(second.at(-1), { type: "done", stopReason: "end_turn", truncated: false, conversationEnded: true });
+  assert.equal(logs.at(-1)?.budgetExhausted, true);
+
+  const third = await handleChat(postWith(convoA, cookie), deps(client, logs, { protection }));
+  assert.equal(third.status, 429);
+  assert.deepEqual(await third.json(), { error: "conversation_limit", retryable: false });
+  assert.equal(third.headers.get("retry-after"), null);
+  assert.equal(logs.at(-1)?.limit, "conversation_budget");
+  assert.equal(calls.length, 2);
+
+  const convoB = { ...CONVO, conversationId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" };
+  const fresh = await handleChat(postWith(convoB, cookie), deps(client, logs, { protection }));
+  assert.equal(fresh.status, 200);
+  await fresh.text();
+});
+
+test("conversationId must be a UUID", async () => {
+  const { client, calls } = fakeClient();
+  const res = await handleChat(post({ ...CONVO, conversationId: "my name is Anna" }), deps(client));
+  assert.equal(res.status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("statistics: a refusal and an emergency topic are counted by category only", async () => {
+  const counted: [string, string][] = [];
+  const stats = (kind: string, category: string) => void counted.push([kind, category]);
+
+  const { client } = fakeClient({ stopReason: "refusal", refusalCategory: "general_harms" });
+  const emergency = { messages: [{ role: "user", content: "Min man slår mig och jag vågar inte gå hem." }] };
+  await (await handleChat(post(emergency), deps(client, [], { stats }))).text();
+  await (await handleChat(post(CONVO), deps(fakeClient().client, [], { stats }))).text();
+
+  assert.deepEqual(counted, [
+    ["emergency_topic", "violence"],
+    ["refusal", "general_harms"],
+  ]);
 });
 
 // ---------------------------------------------------------------------------
@@ -417,4 +520,30 @@ test("nothing the user wrote or the model answered reaches the log output", asyn
   // …but it does carry the metadata.
   assert.match(all, /"cacheReadInputTokens":900/);
   assert.match(all, /"stopReason":"refusal"/);
+});
+
+test("the log carries no address, session id or conversation id — allowed or limited", async () => {
+  const written: string[] = [];
+  const orig = { info: console.info, error: console.error };
+  console.info = console.error = (...args: unknown[]) => void written.push(args.map(String).join(" "));
+  try {
+    const protection = createChatProtection({ session: { capacity: 1, refillPerSecond: 1 / 60 } });
+    const convId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const headers = { cookie: `chat_sid=${SID}`, "x-forwarded-for": "198.51.100.77" };
+    for (let i = 0; i < 2; i++) {
+      const { client } = fakeClient();
+      const res = await handleChat(postWith({ ...CONVO, conversationId: convId }, headers), {
+        ...deps(client),
+        log: logChatCall,
+        protection,
+      });
+      await res.text();
+    }
+  } finally {
+    Object.assign(console, orig);
+  }
+  assert.equal(written.length, 2);
+  const all = written.join("\n");
+  assert.match(all, /"outcome":"limited"/);
+  for (const secret of ["198.51.100.77", SID, "cccccccc"]) assert.ok(!all.includes(secret), secret);
 });

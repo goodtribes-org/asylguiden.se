@@ -91,6 +91,7 @@ services:
       # Chat (#25). Empty key = the chat route answers 503.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      CHAT_CONVERSATION_TOKEN_BUDGET: ${CHAT_CONVERSATION_TOKEN_BUDGET:-}
     depends_on:
       - strapi
     networks:

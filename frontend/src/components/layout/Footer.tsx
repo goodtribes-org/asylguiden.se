@@ -1,10 +1,12 @@
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { CountryNotices } from "@/lib/strapi";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { EmergencyNumbers } from "./CountryNotices";
 
 export function Footer({ notices }: { notices: CountryNotices }) {
   const t = useTranslations("footer");
+  const locale = useLocale();
   const year = new Date().getFullYear();
 
   return (
@@ -83,9 +85,9 @@ export function Footer({ notices }: { notices: CountryNotices }) {
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <Link href={`/${locale}/privacy`} className="text-gray-600 hover:text-primary-600 transition-colors">
                   {t("privacyPolicy")}
-                </a>
+                </Link>
               </li>
             </ul>
             <LanguageSwitcher />
