@@ -541,10 +541,16 @@ async function removeUnpublishedDocuments(
 }
 
 function settingsDiffer(live: Record<string, unknown>): boolean {
-  // Meilisearch returns filterableAttributes as a sorted set; order matters
-  // only for searchableAttributes.
+  // Meilisearch returns filterableAttributes and stopWords as sets, in its own
+  // order, so compare those sorted. It also hands stop words back Unicode-
+  // decomposed ("är" as a + combining diaeresis), which never equals the
+  // composed literal in the code — without NFC every boot would re-apply the
+  // settings and re-index everything. Order matters only for searchableAttributes.
+  const UNORDERED = ['filterableAttributes', 'stopWords'];
   const normalise = (key: string, value: unknown) =>
-    key === 'filterableAttributes' && Array.isArray(value) ? [...value].sort() : value;
+    UNORDERED.includes(key) && Array.isArray(value)
+      ? value.map((v) => (typeof v === 'string' ? v.normalize('NFC') : v)).sort()
+      : value;
   return Object.entries(SEARCH_SETTINGS).some(
     ([key, wanted]) =>
       JSON.stringify(normalise(key, live?.[key])) !== JSON.stringify(normalise(key, wanted)),

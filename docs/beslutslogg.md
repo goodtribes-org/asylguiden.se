@@ -237,6 +237,43 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   (loggar går inte att ta tillbaka). Kräva inloggning för chatten — ett
   produktbeslut för #29, inte en bieffekt av den här routen.
 
+### 17. Chattens systemprompt är fryst och guardrails bor på två ställen
+
+**Gäller** (#27, `frontend/src/lib/chat/system-prompt.ts`)
+
+- **Skäl:** Prompt caching är en prefixmatchning, så systemprompten är en enda
+  konstant utan datum, id:n, locale eller land; ändringar kräver ny
+  `PROMPT_VERSION` och nytt hash i testet. Sidans språk och land skickas som ett
+  `role: "system"`-meddelande efter historiken, som användaren inte kan förfalska.
+  Modellen får själv bara skriva nödnumret 112; alla andra nummer måste komma
+  ordagrant ur ett verktygssvar. En klassificerar-avböjning kan inte promptas bort,
+  så den delen av "omdirigera, vägra inte tomt" ligger i UI:t (#28) via
+  `refusal`-eventet.
+- **Bortvalt:** Interpolera locale/land i systemprompten (ingen cacheträff); köra
+  ett live-eval i CI på varje PR (kostar tokens och är icke-deterministiskt —
+  fallen och de mekaniska kontrollerna finns i `lib/chat/guardrails.ts` för en
+  medvetet startad körning).
+
+### 18. Frågor i sökningen: stoppord och omförsök utan de första orden
+
+**Gäller** (#88) — *numret kan behöva justeras om andra beslut läggs till först.*
+
+- **Skäl:** Meilisearch v1.6 släpper bara ord från *slutet* av en fråga
+  (`matchingStrategy: last`), och i en svensk fråga står ämnet sist: "hur får jag
+  personnummer" gav ingenting. Två ändringar, mätta mot utvärderingsuppsättningen från
+  #21 (recall@5 0,289 → 0,737, MRR 0,281 → 0,684 på det seedade innehållet, ingen
+  fråga sämre): svenska och engelska funktionsord som `stopWords` i indexet
+  (`backend/src/search/documents.ts`), och ett omförsök utan de första orden när en
+  fråga inte gav en enda träff (`frontend/src/lib/search-fallback.ts`). En fråga
+  som ger träffar får exakt samma resultat som förut.
+- **Bortvalt:** `matchingStrategy: all` med `last` som reserv (förslaget i #88) —
+  uppmätt utan effekt: `last` rankar redan dokument som matchar alla ord först, och
+  ingen av strategierna släpper det första ordet. Fylla på med sökningar per ord när
+  träffarna är färre än en sida — något högre recall men fler orelaterade träffar för
+  frågor som redan fungerar. Stoppord för ar/fa/ti/so/uk — behöver granskas av någon
+  som talar språket. `frequency` och hybridsökning — kräver Meilisearch-uppgraderingen
+  (#18) respektive embeddings (#19).
+
 ### 19. Erfarenhetsrapporter: fasta svar, aggregat med minimiantal, fritext via modereringen
 
 **Gäller** (#37, [Community tips → Experience reports](community-tips.md#experience-reports-37))

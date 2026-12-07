@@ -2,6 +2,7 @@ import { MeiliSearch } from "meilisearch";
 import { SEARCH_CONTENT_TYPES } from "@/types";
 import { HIGHLIGHT_POST, HIGHLIGHT_PRE } from "@/lib/highlight";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
+import { fallbackQueries } from "@/lib/search-fallback";
 import type { SearchContentType, SearchResult, VerificationStatus } from "@/types";
 
 // Server-side only. Import this from server components and route handlers, never
@@ -111,7 +112,7 @@ export async function searchContent(query: string, options: SearchOptions) {
 
   const index = client.index(SEARCH_INDEX);
 
-  const results = await index.search<SearchResult>(query, {
+  const searchFor = (q: string) => index.search<SearchResult>(q, {
     filter,
     page,
     hitsPerPage,
@@ -140,27 +141,47 @@ export async function searchContent(query: string, options: SearchOptions) {
     highlightPostTag: HIGHLIGHT_POST,
   });
 
+  let results = await searchFor(query);
+
+  // Nothing at all matched: retry without the leading words, which Meilisearch
+  // itself never drops (see lib/search-fallback.ts). Only when the query found
+  // NOTHING — every query that finds something keeps exactly today's results —
+  // and judged on the total, not the page, so the same query paginates the
+  // same way on every page.
+  if (totalOf(results) === 0) {
+    for (const shorter of fallbackQueries(query)) {
+      const retry = await searchFor(shorter);
+      if (totalOf(retry) > 0) {
+        results = retry;
+        break;
+      }
+    }
+  }
+
   // Passing `page`/`hitsPerPage` puts Meilisearch into finite pagination, where
   // it returns exact `totalHits`/`totalPages` and omits `estimatedTotalHits`
   // entirely. Reading only the estimate therefore yielded 0 on every search:
   // results rendered while the page claimed to have found none, and totalPages
   // collapsed to 0 so pagination never appeared. Prefer the exact count and keep
   // the estimate as the fallback for non-paginated callers.
-  const paginated = results as typeof results & {
-    totalHits?: number;
-    totalPages?: number;
-  };
-  const totalHits = paginated.totalHits ?? results.estimatedTotalHits ?? 0;
-  const totalPages = paginated.totalPages ?? Math.ceil(totalHits / hitsPerPage);
+  const totalHits = totalOf(results);
+  const totalPages =
+    (results as { totalPages?: number }).totalPages ?? Math.ceil(totalHits / hitsPerPage);
 
   return {
     hits: results.hits,
-    query: results.query,
+    // What the user typed, also when a shorter fallback query found the hits.
+    query,
     processingTimeMs: results.processingTimeMs,
     estimatedTotalHits: totalHits,
     totalPages,
     page,
   };
+}
+
+/** Exact total in finite pagination, the estimate otherwise (see above). */
+function totalOf(results: { estimatedTotalHits?: number; totalHits?: number }): number {
+  return results.totalHits ?? results.estimatedTotalHits ?? 0;
 }
 
 export { client as meilisearchClient };
