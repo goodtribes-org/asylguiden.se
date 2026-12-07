@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79, #82)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -155,3 +155,64 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 - **Ursprungligt:** Använda en MCP-*connector* som når innehållet.
 - **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
   tjänst som bara finns inne i klustret. Chattbackenden blir i stället MCP-*klient*.
+
+### 12. Sökindexet hålls i synk av vår egen kod, inte av Meilisearch-pluginets hooks
+
+**Gäller** (#78)
+
+- **Skäl:** Pluginets (`strapi-plugin-meilisearch` 0.13) hooks körs inne i Strapi 5:s
+  transaktion, och borttagningen vid avpublicering misslyckas ("Transaction query
+  already complete"). Avpublicerat innehåll låg därför kvar i sökningen. Nu stängs
+  pluginets hooks av för de sökbara typerna (`backend/src/extensions/meilisearch`)
+  och `backend/src/search/sync.ts` synkar varje skrivning *efter* att transaktionen
+  är klar: ta bort postens dokument, lägg in det som fortfarande är publicerat. Vid
+  varje start tas dokument bort vars post inte längre är publicerad.
+  Pluginet används fortfarande för att indexera en hel typ (start, ombyggnad,
+  adminsidan), så dokumenten ser likadana ut oavsett väg.
+- **Bortvalt:** Byta eller uppgradera pluginet — en beroendeändring som måste
+  verifieras mot Strapi 5 och Meilisearch v1.6 för sig. Låta pluginets hooks vara kvar och städa efteråt — två skrivare
+  till samma dokument, och felloggar vid varje avpublicering. Skriva om även
+  helindexeringen själva — större ändring utan vinst för det här felet.
+
+### 13. Akutmeddelande per land ligger på landet, med Homepage som reserv
+
+**Gäller** (#79)
+
+- **Skäl:** Ett meddelande om ett lands myndigheter är fel information i ett annat
+  land. Landets eget meddelande (Country → *emergencyBanner*, per språk) går före det
+  på Homepage, även när landets bara finns på svenska: ett meddelande om rätt land
+  på fel språk är mer värt än ett på rätt språk som kanske handlar om ett annat land.
+  Homepage-meddelandet blir reserven för länder utan eget, så inget befintligt
+  innehåll behöver flyttas.
+- **Bortvalt:** Göra Homepage-fältet upprepningsbart med ett land per meddelande
+  (ändrar ett befintligt fält och kräver att data flyttas); ett land-fält på
+  Homepage-komponenten (ett enda meddelande räcker inte för två länder samtidigt).
+
+### 14. Frontendens databas migreras när containern startar
+
+**Gäller** (`frontend/scripts/migrate-on-start.mjs`, [Databasmigreringar](ops/databasmigrering.md))
+
+- **Skäl:** Schemaändringar (personlig checklista #33, erfarenhetsrapporter #37) ska
+  nå produktion genom den vanliga pipelinen, utan att någon kör kommandon i klustret.
+  Databasen skapades med `db push`, så första migreringen är en baslinje som bara
+  markeras som körd när tabellerna stämmer exakt med den. Allt annat lämnas orört
+  och loggas, och sajten startar ändå.
+- **Bortvalt:** Ett separat migreringsjobb eller en init-container i Helm-chartet
+  (infrastrukturändring); att fortsätta med `db push` (ingen historik, och den tar
+  bort tabeller den inte känner igen — även Strapis om databasen delas); att låta
+  podden krascha vid migreringsfel (tar ner hela sajten för ett fel som bara rör konton).
+
+### 15. Stegprogress lagras på servern, minimalt
+
+**Gäller** (#33, `frontend/prisma/schema.prisma`)
+
+- **Skäl:** Progress ska överleva byte av telefon och rensad webbläsardata, vilket
+  för en process över flera månader är den verkliga nyttan. Motprestationen: bara
+  guidens `documentId` och stegets `key` (aldrig fritext, och bara nycklar som finns i
+  guiden), datum utan klockslag, ingen loggning, ingen analytics, och en synlig
+  "radera allt" som tar bort progress och sparade sidor men behåller kontot.
+  Sparade sidor och progress pekar på Strapis `documentId`, aldrig på rad-id.
+- **Bortvalt:** Bara lokal lagring i webbläsaren (ingen synk mellan enheter);
+  att översätta gamla bokmärken i SQL-migreringen (kräver uppslagning i Strapi, och
+  en migrering som väntar på Strapi kan fälla starten); att radera `Bookmark` i
+  samma migrering som skapar `SavedItem`.

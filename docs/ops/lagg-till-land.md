@@ -1,14 +1,13 @@
 # Lägg till ett land
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #79)
 
 Sajten är byggd för flera länder — adresserna är `/<språk>/<land>/…`, till exempel
 `/so/se/guides/…` för somaliska i Sverige — men bara Sverige (`se`) har innehåll i
 dag. Den här sidan är ordningen för land nummer två. **Ordningen spelar roll**:
 varje steg förutsätter det föregående.
 
-Längst ner finns [kända luckor](#kända-luckor) som upptäcktes när sidan skrevs.
-Läs dem innan du lovar ett datum.
+Längst ner finns [kända luckor](#kända-luckor). Läs dem innan du lovar ett datum.
 
 ## 1. Bestäm språken
 
@@ -48,7 +47,12 @@ I adminpanelen: **Content Manager → Country → Create new entry**.
 - **code**: landskoden med två små bokstäver (ISO 3166-1), t.ex. `no`. Den blir en
   del av alla adresser och kan inte ändras utan att länkar går sönder.
 - **name**, **defaultLocale**, **contentLocales** (lista, t.ex. `["nb", "en", "ar"]`).
-- **emergencyNumbers**: landets nödnummer och stödlinjer.
+- **emergencyNumbers**: landets nödnummer och stödlinjer. De visas i sidfoten på
+  varje sida i landet, och i akutmeddelandet när ett sådant är på. *label* och
+  *description* skrivs på det språk landet skapades på (svenska); fältet är
+  gemensamt för alla språkversioner.
+- **emergencyBanner** (frivilligt): ett akutmeddelande som bara gäller det här
+  landet — se [Akutmeddelande](../content/ovrigt-innehall.md#akutmeddelande).
 - **isActive**: **av**. Landet slås på sist, i steg 5.
 
 Landet saknar utkastläge: det finns i API:et så fort det sparats. Det är
@@ -61,8 +65,9 @@ Landet saknar utkastläge: det finns i API:et så fort det sparats. Det är
 
 ## 3. Skapa innehållet
 
-Myndigheter, guider och begrepp skapas som vanligt ([Skapa en guide](../content/skapa-guide.md))
-med fältet **country** satt till det nya landet.
+Myndigheter, guider, begrepp och vanliga frågor (FAQ) skapas som vanligt
+([Skapa en guide](../content/skapa-guide.md)) med fältet **country** satt till det
+nya landet. För FAQ är fältet frivilligt: en fråga utan land hör till Sverige.
 
 - Ett land som inte är Sverige visar **bara** innehåll som uttryckligen hör till det.
   (Sverige visar dessutom äldre innehåll utan land, från tiden innan landsdimensionen fanns.)
@@ -75,11 +80,11 @@ Statistikkällorna i collectorn är av tre slag:
 
 | Slag | Exempel | För ett nytt land |
 |---|---|---|
-| Gemensamma | `unhcr`, `eurostat` | Lägg till landet i `COUNTRIES` i `collector/src/countries.ts` (ISO-2, ISO-3, Eurostat-kod). Kör sedan med `--country=<kod>` |
+| Gemensamma | `unhcr`, `eurostat` | Lägg till landet i `COUNTRIES` i `collector/src/countries.ts` (ISO-2, ISO-3, Eurostat-kod och `name`, landets namn på svenska — det står i artiklarnas rubriker och text). Kör sedan med `--country=<kod>` |
 | Nationella | `scb`, `migrationsverket` | Ny kod per land — se [Lägg till en källa](ny-kalla.md) |
 | Globala | `frontex` | Inget — körs en gång oavsett land |
 
-Se luckorna nedan innan du kör en gemensam källa för ett annat land.
+Collectorn skriver sina artiklar på svenska oavsett land.
 
 ## 5. Slå på landet
 
@@ -98,19 +103,11 @@ Sidorna förbyggs vid nästa driftsättning; fram till dess byggs de vid första
 
 ## Kända luckor
 
-Upptäckta när den här sidan skrevs (2026-12-02). Var och en bör bli ett eget ärende
-innan land två lanseras.
+Luckorna 1–4 från när sidan skrevs (FAQ utan land, akutmeddelande per språk i
+stället för per land, nödnummer som inte visades, "Sverige" i collectorns text) är
+åtgärdade i #79. Kvar:
 
-1. **Vanliga frågor (FAQ) är inte kopplade till land.** Samma frågor visas för alla
-   länder.
-2. **Akutmeddelandet är per språk, inte per land.** Ett meddelande om Sverige visas
-   även för läsare i det nya landet.
-3. **Nödnumren visas inte.** `emergencyNumbers` finns på landet men sajten visar dem
-   inte än.
-4. **De gemensamma collector-källorna skriver "Sverige" i texten.** `unhcr` och
-   `eurostat` hämtar rätt lands siffror, men rubriker och sammanfattningar säger
-   "Sverige" oavsett land. Måste rättas innan de körs för ett annat land.
-5. **De schemalagda jobben kör bara Sverige.** Jobben i `chart/values.yaml`
+1. **De schemalagda jobben kör bara Sverige.** Jobben i `chart/values.yaml`
    (`collector.schedules`) skickar ingen `--country`, och standardlandet är `se`.
    Att schemalägga ett annat land kräver nya jobb i Helm-chartet — en
    infrastrukturändring som ska godkännas ([När man kallar på ops](nar-kalla-ops.md)).

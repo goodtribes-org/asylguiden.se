@@ -1,6 +1,6 @@
 # Begrepp, FAQ och akutmeddelande
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #79)
 
 ## Begrepp
 
@@ -35,9 +35,9 @@ Fem svenska begrepp finns förberedda och publicerade, med status
 En **FAQ** är en fråga och ett svar, sorterade efter livsområde (*category*) och
 fältet *sortOrder* (lägre tal först). Sidan finns på `/<språk>/<land>/faq`.
 
-Observera: vanliga frågor är **inte kopplade till ett land**. Samma frågor visas
-för alla länder. Skriv därför inte landsspecifika svar som FAQ så länge sajten
-täcker fler än ett land — lägg sådant i en guide eller ett begrepp i stället.
+Fältet **country** är frivilligt. En fråga med ett land visas bara för det landet,
+på FAQ-sidan och i sökningen. En fråga **utan** land hör till Sverige — samma regel
+som för äldre innehåll — och visas alltså inte för andra länder.
 
 Ett svar som innehåller en tid, en avgift eller ett krav håller samma källkrav som
 en guide, även om FAQ saknar ett *provenance*-avsnitt. Skriv källan i svaret.
@@ -48,7 +48,17 @@ Ett **akutmeddelande** är en banderoll överst på varje sida, för det som all
 läsare behöver veta nu: en regel som ändrats över en natt, ett kontor som stängt,
 en störning hos en myndighet.
 
-Det redigeras på **Content Manager → Homepage → emergencyBanner**:
+Det finns på två ställen, med samma fält:
+
+- **Content Manager → Country → (landet) → emergencyBanner** — gäller bara det
+  landet. Använd det här för allt som handlar om ett lands myndigheter eller regler.
+- **Content Manager → Homepage → emergencyBanner** — gäller alla länder som
+  **inte** har ett eget aktivt meddelande.
+
+Har ett land ett aktivt meddelande visas det i stället för det på Homepage, även om
+landets meddelande bara finns på svenska och Homepage-meddelandet finns på läsarens
+språk. Landets nödnummer (fältet *emergencyNumbers* på Country) visas i
+meddelandet och i sidfoten.
 
 | Fält | Vad det gör |
 |---|---|
@@ -59,7 +69,7 @@ Det redigeras på **Content Manager → Homepage → emergencyBanner**:
 
 Så fungerar det:
 
-- **Det publiceras direkt.** Homepage har inget utkastläge — sparar du med
+- **Det publiceras direkt.** Varken Homepage eller Country har utkastläge — sparar du med
   *isActive* på, syns meddelandet inom ungefär en minut. Skriv klart texten
   först, slå på *isActive* sist.
 - **Varje språk har sitt eget meddelande.** Saknar ett språk ett aktivt
@@ -68,7 +78,7 @@ Så fungerar det:
   alltid det svenska meddelandet, och översätt när du kan.
 - **Läsaren kan stänga det**, men bara tills webbläsaren stängs. Nästa
   gång — eller så fort texten ändras — visas det igen.
-- **Det gäller alla länder.** Meddelandet ligger per språk, inte per land. Nämn
-  landet i texten om det bara gäller ett.
+- **Sidor utan land** (inloggning, profil, bokmärken) visar Sveriges meddelande
+  och nödnummer.
 - **Stäng av det** (*isActive* av) när det inte längre gäller, i alla språk du
   slagit på det i. Ett inaktuellt akutmeddelande lär läsarna att ignorera nästa.

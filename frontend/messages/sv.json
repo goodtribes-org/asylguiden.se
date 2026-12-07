@@ -164,6 +164,9 @@
     "otherLanguage": "Meddelandet finns bara på {language} just nu.",
     "dismiss": "Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "Nödnummer"
+  },
   "community": {
     "title": "Tips från andra användare",
     "notOfficial": "Det här är erfarenheter från andra användare, inte officiell information. Kontrollera alltid med myndigheten innan du agerar.",
@@ -227,5 +230,25 @@
     "notVerified": "Inte kontrollerad",
     "source": "Källa:",
     "helpful": "{count, plural, one {# person hade nytta av det här} other {# personer hade nytta av det här}}"
+  },
+  "progress": {
+    "summary": "{done} av {total} steg klara",
+    "progressLabel": "Dina klara steg",
+    "privateNote": "Bara du ser vilka steg du har markerat.",
+    "myPaths": "Mina vägar",
+    "saveFailed": "Det gick inte att spara. Försök igen.",
+    "markDone": "Klart",
+    "pathsTitle": "Mina vägar",
+    "pathsIntro": "Guider du har påbörjat och hur långt du har kommit.",
+    "pathsEmpty": "Du har inte markerat några steg som klara än.",
+    "remaining": "{count, plural, one {# steg kvar} other {# steg kvar}}",
+    "myDataTitle": "Dina sparade uppgifter",
+    "myDataIntro": "Vi sparar bara vilka steg du har markerat som klara och vad du har sparat — aldrig egen text. Du kan radera allt när du vill. Ditt konto finns kvar.",
+    "deleteAll": "Radera all min progress och alla sparade sidor",
+    "deleteConfirm": "Vill du radera alla markerade steg och alla sparade sidor? Det går inte att ångra.",
+    "deleteConfirmButton": "Ja, radera allt",
+    "cancel": "Avbryt",
+    "deleted": "Allt är raderat.",
+    "deleteFailed": "Det gick inte att radera. Försök igen."
   }
 }

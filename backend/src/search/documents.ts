@@ -191,9 +191,9 @@ export function authorityDocument(entry: Entry): SearchDocument {
 }
 
 /**
- * A FAQ (#34). It has no slug and no country: the frontend links a hit to the
- * question's anchor on the FAQ page, and country-less content shows under the
- * default country — the same rule as unassigned articles.
+ * A FAQ (#34). It has no slug: the frontend links a hit to the question's
+ * anchor on the FAQ page. Its country is optional (#79); a FAQ without one
+ * shows under the default country — the same rule as unassigned articles.
  */
 export function faqDocument(entry: Entry): SearchDocument {
   const body = blocksToText(entry.answer);
@@ -309,7 +309,9 @@ export function stepDocuments(guide: Entry): Array<SearchDocument & { _meilisear
 }
 
 /**
- * The content types the plugin keeps in sync, keyed by Strapi model name.
+ * The searchable content types, keyed by Strapi model name — which must equal
+ * the `contentType` their transformer writes (sync.ts deletes by it). The
+ * plugin indexes them; sync.ts keeps them in sync on writes (#78).
  * `populate` must load every relation/component a transformer reads — an
  * unpopulated relation reaches it as undefined and silently indexes null.
  */
@@ -339,7 +341,7 @@ export const SEARCHABLE_CONTENT_TYPES: Record<
   },
   faq: {
     uid: 'api::faq.faq',
-    populate: ['category'],
+    populate: ['category', 'country'],
     transform: faqDocument,
   },
 };

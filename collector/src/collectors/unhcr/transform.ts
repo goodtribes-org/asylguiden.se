@@ -28,8 +28,8 @@ export function transformUnhcrData(
 
   const originStats: Record<string, number> = {};
   for (const entry of topOrigins) {
-    const country = entry.coo_name ?? entry.coo ?? 'Okänt land';
-    originStats[country] = entry.applied ?? 0;
+    const origin = entry.coo_name ?? entry.coo ?? 'Okänt land';
+    originStats[origin] = entry.applied ?? 0;
   }
 
   const decisionStats: Record<string, number> = {
@@ -39,24 +39,24 @@ export function transformUnhcrData(
   };
 
   const content = [
-    heading(2, `Asylstatistik för Sverige – ${year} (UNHCR)`),
+    heading(2, `Asylstatistik för ${country.name} – ${year} (UNHCR)`),
     paragraph(
       `FN:s flyktingorgan UNHCR publicerar globala data om asylsökande och flyktingar. ` +
-        `Nedan presenteras statistik för asylansökningar och beslut i Sverige under ${year}.`,
+        `Nedan presenteras statistik för asylansökningar och beslut i ${country.name} under ${year}.`,
     ),
-    ...statsSection('Totalt antal asylansökningar', { 'Ansökningar till Sverige': totalApplications }),
+    ...statsSection('Totalt antal asylansökningar', { [`Ansökningar till ${country.name}`]: totalApplications }),
     ...statsSection('Topp 10 ursprungsländer (antal ansökningar)', originStats),
-    ...statsSection('Asylbeslut Sverige', decisionStats),
+    ...statsSection(`Asylbeslut ${country.name}`, decisionStats),
     sourceAttribution(SOURCE_ORG, sourceUrl),
   ];
 
   const summary =
-    `UNHCR-statistik för asylsökande i Sverige ${year}. ` +
+    `UNHCR-statistik för asylsökande i ${country.name} ${year}. ` +
     `Totalt ${totalApplications.toLocaleString('sv-SE')} ansökningar, ` +
     `${totalRecognized.toLocaleString('sv-SE')} bifallna beslut.`;
 
   return {
-    title: `Asylstatistik Sverige ${year} – UNHCR`,
+    title: `Asylstatistik ${country.name} ${year} – UNHCR`,
     summary,
     content,
     sourceUrl,
