@@ -24,7 +24,8 @@
     "faq": "[TODO] Vanliga frågor",
     "skipToContent": "U gudub nuxurka",
     "menu": "Liiska",
-    "changeLanguage": "Beddel luqadda"
+    "changeLanguage": "Beddel luqadda",
+    "chat": "Weydii"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -230,5 +231,43 @@
     "notVerified": "Lama hubin",
     "source": "Isha:",
     "helpful": "{count, plural, one {# qof ayay u faa'iidaysay} other {# qof ayay u faa'iidaysay}}"
+  },
+  "chat": {
+    "title": "Su'aal weydii",
+    "intro": "Su'aashaada ku qor erayadaada. Jawaabtu waxay ku saleysan tahay macluumaadka Asylguiden.",
+    "privacy": "Wada-hadalka waxaa lagu kaydiyaa oo keliya tab-kan biraawsarkaaga, ma aha server-kayaga. Waa la tirtirayaa marka aad xirto tab-ka.",
+    "deleteHistory": "Tirtir taariikhdayda",
+    "deleteConfirm": "Ma tirtirtaa wada-hadalka oo dhan? Dib looma soo celin karo.",
+    "historyDeleted": "Wada-hadalka waa la tirtiray.",
+    "conversation": "Wada-hadal",
+    "inputLabel": "Su'aashaada",
+    "placeholder": "Halkan ku qor su'aashaada…",
+    "send": "Dir",
+    "stop": "Jooji",
+    "thinking": "Jawaabta ayaa la diyaarinayaa – waxay qaadan kartaa wakhti yar.",
+    "answerComing": "Jawaabta ayaa la diyaarinayaa.",
+    "youWrote": "Waxaad qortay:",
+    "answer": "Jawaab:",
+    "suggestionsHeading": "Ma hubtid waxa aad weydiinayso? Halkan ka bilow:",
+    "suggestion": "{area} – maxaan u baahanahay inaan ogaado?",
+    "sources": "Ilaha",
+    "truncated": "Jawaabtu aad bay u dheerayd waana la gooyay. Isku day su'aal ka gaaban.",
+    "interrupted": "Xiriirka ayaa go'ay. Wixii yimid way harayaan.",
+    "retry": "Isku day mar kale",
+    "refusal": "Halkan kama jawaabi karo su'aashaas. Talo sharci ah, la xiriir qareen ama urur caawiya magangalyo-doonka. Haddii nolol ama caafimaad khatar ku jiraan, wac 112.",
+    "disclaimer": "Jawaabaha waxaa qora AI waxayna noqon karaan kuwo khaldan. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
+    "unavailableTitle": "Wada-hadalku weli lama heli karo",
+    "unavailableBody": "Waxaan ka shaqaynaynaa furitaanka wada-hadalka. Inta la sugayo, jawaabaha ka hel hagayaasha iyo raadinta.",
+    "browseGuides": "Eeg hagayaasha",
+    "searchInstead": "Ka raadi bogga",
+    "needsJavaScript": "Wada-hadalku wuxuu u baahan yahay JavaScript. Hagayaasha waad akhrin kartaa oo raadin kartaa JavaScript la'aan.",
+    "errors": {
+      "busy": "Dad badan ayaa hadda su'aalo weydiinaya. Sug daqiiqad kadibna isku day mar kale.",
+      "tooLong": "Wada-hadalka ama su'aashu aad bay u dheer yihiin. Tirtir taariikhda oo ku bilow su'aal ka gaaban.",
+      "network": "Lama gaari karin server-ka. Hubi xiriirkaaga oo isku day mar kale.",
+      "failed": "Wax baa khaldamay markii jawaabta la qorayay.",
+      "unavailable": "Wada-hadalka hadda lama heli karo.",
+      "stopped": "Waad joojisay jawaabta."
+    }
   }
 }

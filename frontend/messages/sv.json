@@ -24,7 +24,8 @@
     "faq": "Vanliga frågor",
     "skipToContent": "Hoppa till innehållet",
     "menu": "Meny",
-    "changeLanguage": "Byt språk"
+    "changeLanguage": "Byt språk",
+    "chat": "Fråga"
   },
   "home": {
     "heroTitle": "Välkommen till Asylguiden",
@@ -230,5 +231,43 @@
     "notVerified": "Inte kontrollerad",
     "source": "Källa:",
     "helpful": "{count, plural, one {# person hade nytta av det här} other {# personer hade nytta av det här}}"
+  },
+  "chat": {
+    "title": "Ställ en fråga",
+    "intro": "Skriv din fråga med egna ord. Svaret bygger på informationen på Asylguiden.",
+    "privacy": "Samtalet sparas bara i den här fliken i din webbläsare, inte på vår server. Det försvinner när du stänger fliken.",
+    "deleteHistory": "Radera min historik",
+    "deleteConfirm": "Radera hela samtalet? Det går inte att ångra.",
+    "historyDeleted": "Samtalet är raderat.",
+    "conversation": "Samtal",
+    "inputLabel": "Din fråga",
+    "placeholder": "Skriv din fråga här…",
+    "send": "Skicka",
+    "stop": "Stoppa",
+    "thinking": "Svaret förbereds – det kan ta en stund.",
+    "answerComing": "Svaret förbereds.",
+    "youWrote": "Du skrev:",
+    "answer": "Svar:",
+    "suggestionsHeading": "Inte säker på vad du ska fråga? Börja här:",
+    "suggestion": "{area} – vad behöver jag veta?",
+    "sources": "Källor",
+    "truncated": "Svaret blev för långt och kortades av. Ställ gärna en mer avgränsad fråga.",
+    "interrupted": "Anslutningen bröts. Det som kom fram står kvar.",
+    "retry": "Försök igen",
+    "refusal": "Jag kan inte svara på den frågan här. För juridisk rådgivning kan du vända dig till ett ombud eller en organisation som hjälper asylsökande. Vid fara för liv eller hälsa – ring 112.",
+    "disclaimer": "Svaren skrivs av en AI och kan vara fel. Kontrollera alltid med myndigheten innan du gör något.",
+    "unavailableTitle": "Chatten är inte tillgänglig än",
+    "unavailableBody": "Vi arbetar på att öppna chatten. Under tiden hittar du svar i guiderna och via sökningen.",
+    "browseGuides": "Se guiderna",
+    "searchInstead": "Sök på sidan",
+    "needsJavaScript": "Chatten behöver JavaScript. Du kan läsa guiderna och söka utan JavaScript.",
+    "errors": {
+      "busy": "Många ställer frågor just nu. Vänta en minut och försök igen.",
+      "tooLong": "Samtalet eller frågan är för lång. Radera historiken och börja om med en kortare fråga.",
+      "network": "Det gick inte att nå servern. Kontrollera din uppkoppling och försök igen.",
+      "failed": "Något gick fel när svaret skulle skrivas.",
+      "unavailable": "Chatten är inte tillgänglig just nu.",
+      "stopped": "Du stoppade svaret."
+    }
   }
 }

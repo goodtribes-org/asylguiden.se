@@ -15,7 +15,7 @@ import { normalizeStatus, TRUST_MESSAGE_KEY, TrustBadge } from "./TrustBadge";
  *    line and never as "Invalid Date" — a missing date must not look verified.
  */
 
-function formatVerifiedAt(value: string | undefined, locale: string): string | null {
+export function formatVerifiedAt(value: string | undefined, locale: string): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;

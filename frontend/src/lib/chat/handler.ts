@@ -21,6 +21,10 @@ import { contextMessage, systemBlocks, type ChatContext } from "./system-prompt.
  *                                       classifier refusal, so this is where that
  *                                       guardrail lives.
  *   error    { code, retryable }      — failed after the stream opened
+ * The browser (lib/chat/client.ts, #28) ignores unknown types, and already
+ * renders a `sources` event ({ sources: [{ title, url, authority,
+ * lastVerifiedAt, verificationStatus }] }) as source cards — the shape
+ * proposed for #26 to send; this route does not send it yet.
  * Failures BEFORE the first event are plain JSON with a real HTTP status
  * instead, since an SSE response has already committed to 200.
  */
