@@ -107,8 +107,8 @@ To make a new content type searchable, add it to `SEARCHABLE_CONTENT_TYPES` in
 dropping words from its end, so in "hur får jag personnummer" the subject went first.
 Two things handle that: Swedish and English function words (`hur`, `vad`, `jag`,
 `what`, `is`, …) are `stopWords` in the index settings, and when a query finds
-nothing at all, the frontend's `searchContent()` retries it without its leading words
-(`frontend/src/lib/search-fallback.ts`). A query that finds something is never
+nothing at all, the frontend's `searchContent()` and the MCP `search_knowledge` tool
+retry it without its leading words (`frontend/src/lib/search-fallback.ts`). A query that finds something is never
 retried. Changing the stop-word list re-indexes the whole index once, on the next
 backend start.
 

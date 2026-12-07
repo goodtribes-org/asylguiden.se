@@ -104,6 +104,25 @@ const RETRIEVE = [
   'stepNumber',
 ];
 
+/**
+ * Shorter queries to retry with when a search finds nothing (#88), longest
+ * first. Meilisearch v1.6 relaxes a query only by dropping words from its END
+ * (`matchingStrategy: last`), so a question whose FIRST word no document
+ * contains ("skillnad samordningsnummer och personnummer") finds nothing however
+ * well the rest matches. Capped: the query is user input and each suffix is one
+ * more search. Mirrors frontend/src/lib/search-fallback.ts.
+ */
+export const MAX_FALLBACK_SEARCHES = 8;
+
+export function fallbackQueries(query: string, max = MAX_FALLBACK_SEARCHES): string[] {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  const suffixes: string[] = [];
+  for (let start = 1; start < words.length && suffixes.length < max; start++) {
+    suffixes.push(words.slice(start).join(' '));
+  }
+  return suffixes;
+}
+
 export async function searchKnowledge(
   deps: ToolDeps,
   args: { query: string; locale?: Locale; country?: string; contentType?: SearchContentType; category?: string; limit?: number },
@@ -121,12 +140,21 @@ export async function searchKnowledge(
   if (args.category) filter.push(anyOf('category', [args.category, ...(await subcategories(deps, args.category))]));
 
   // A few spare hits: any that Strapi no longer has published are dropped below.
-  const result = await deps.meili.search<IndexHit>({
-    q: args.query,
-    filter,
-    limit: limit + 3,
-    attributesToRetrieve: RETRIEVE,
-  });
+  const searchFor = (q: string) =>
+    deps.meili.search<IndexHit>({ q, filter, limit: limit + 3, attributesToRetrieve: RETRIEVE });
+
+  let result = await searchFor(args.query);
+  // Found nothing: retry without the leading words (#88) — the same rule as the
+  // website's searchContent(). A query with hits is never retried.
+  if (result.hits.length === 0) {
+    for (const shorter of fallbackQueries(args.query)) {
+      const retry = await searchFor(shorter);
+      if (retry.hits.length > 0) {
+        result = retry;
+        break;
+      }
+    }
+  }
 
   const provenance = await publishedProvenance(deps, result.hits, locale);
   const views: SearchHitView[] = [];
