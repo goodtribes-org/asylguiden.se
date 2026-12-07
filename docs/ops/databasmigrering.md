@@ -1,8 +1,9 @@
 # Databasmigreringar för konton och bokmärken
 
-> Senast kontrollerad mot koden: 2026-12-02 (#82)
+> Senast kontrollerad mot koden: 2026-12-02 (#82, #33)
 
-Frontendens egen databas (användarkonton, inloggningar, bokmärken) styrs av Prisma,
+Frontendens egen databas (användarkonton, inloggningar, sparade sidor och
+stegprogress) styrs av Prisma,
 `frontend/prisma/schema.prisma`. Strapis innehåll berörs inte av det här.
 
 ## Så når en schemaändring produktion
@@ -44,3 +45,25 @@ exakt vilka kolumner eller index som skiljer sig. Det är ett ops-ärende
 rättar den eller markerar baslinjen för hand, och startar om podden.
 
 `SKIP_DB_MIGRATIONS=true` i frontendens miljö hoppar över steget helt.
+
+## Sparade sidor och stegprogress (#33)
+
+Migreringen `20261202195619_saved_items_step_progress` skapar `SavedItem` och
+`StepProgress` och kopierar varje rad i `Bookmark` till `SavedItem`. `Bookmark`
+**finns kvar** och raderas först i en senare migrering.
+
+Gamla bokmärken pekar på Strapis numeriska rad-id, inte på `documentId`. Det går
+inte att översätta i SQL, så raden kopieras med `documentId` tomt och det gamla
+id:t i `legacyArticleId`. Appen slår upp `documentId` i Strapi nästa gång
+användaren öppnar sina sparade sidor (`frontend/src/lib/saved-items.ts`). Är
+Strapi nere händer ingenting och det görs om nästa gång. Ett bokmärke vars
+artikel inte längre finns hoppas över och loggas som
+`[saved-items] skipped N legacy bookmark(s) …` — utan användar- eller artikel-id.
+
+Innan migreringen som raderar `Bookmark` skrivs: kontrollera hur många rader i
+`SavedItem` som fortfarande har `documentId` tomt. De tillhör användare som inte
+har varit inne sedan, eller artiklar som är borta; besluta om de ska raderas.
+
+Progressdata är känslig (den visar var i asylprocessen någon är). Den loggas
+aldrig, lagrar ingen fritext (bara steg-`key` som finns i guiden) och bara datum,
+inte klockslag. Användaren raderar allt under *Profil → Mina vägar*.

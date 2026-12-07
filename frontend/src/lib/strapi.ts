@@ -513,3 +513,134 @@ export async function getCommunityTips(locale: string, guideDocumentId: string):
     return [];
   }
 }
+
+// Saved items and step progress (#33)
+//
+// Everything here is keyed on Strapi's documentId, which is the same across
+// locales, draft/published and environments. Only the legacy lookup touches the
+// numeric row id, to translate pre-#33 bookmarks.
+
+/**
+ * Translate legacy numeric article ids (pre-#33 Bookmark rows) to documentIds.
+ *
+ * A numeric id names one row: one locale, and either the draft or the published
+ * version. So each locale is asked in both states until every id is found.
+ * Throws if Strapi cannot be reached, so the caller can tell "not found" from
+ * "could not look"; an id absent from the result does not exist in Strapi.
+ */
+export async function getArticleDocumentIdsByLegacyIds(ids: number[]): Promise<Map<number, string>> {
+  const found = new Map<number, string>();
+  for (const status of ["published", "draft"]) {
+    for (const locale of routing.locales) {
+      const remaining = ids.filter((id) => !found.has(id));
+      if (remaining.length === 0) return found;
+      const response = await fetchStrapi<Pick<Article, "id" | "documentId">[]>(
+        "/articles",
+        {
+          locale,
+          status,
+          filters: { id: { $in: remaining } },
+          fields: ["slug"],
+          pagination: { pageSize: 100 },
+        },
+        { revalidate: 0 }
+      );
+      for (const a of response.data ?? []) {
+        if (typeof a.id === "number" && a.documentId) found.set(a.id, a.documentId);
+      }
+    }
+  }
+  return found;
+}
+
+export type SavedContentType = "article" | "guide" | "concept";
+
+export interface SavedContent {
+  documentId: string;
+  title: string;
+  slug: string;
+}
+
+const SAVED_CONTENT_SOURCES: Record<SavedContentType, { path: string; titleField: string; tag: string }> = {
+  article: { path: "/articles", titleField: "title", tag: "articles" },
+  guide: { path: "/guides", titleField: "title", tag: "guides" },
+  concept: { path: "/concepts", titleField: "term", tag: "concepts" },
+};
+
+/**
+ * Title and slug of saved items, in the reader's locale where it exists and in
+ * the default locale otherwise. Items found in neither are left out.
+ */
+export async function getSavedContent(
+  locale: string,
+  type: SavedContentType,
+  documentIds: string[]
+): Promise<Map<string, SavedContent>> {
+  const source = SAVED_CONTENT_SOURCES[type];
+  const result = new Map<string, SavedContent>();
+  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  for (const loc of locales) {
+    const remaining = documentIds.filter((id) => !result.has(id));
+    if (remaining.length === 0) break;
+    const response = await fetchStrapi<Array<Record<string, unknown>>>(
+      source.path,
+      {
+        locale: loc,
+        filters: { documentId: { $in: remaining } },
+        fields: [source.titleField, "slug"],
+        pagination: { pageSize: 100 },
+      },
+      { tags: [source.tag] }
+    );
+    for (const item of response.data ?? []) {
+      const documentId = item.documentId as string;
+      result.set(documentId, {
+        documentId,
+        title: String(item[source.titleField] ?? ""),
+        slug: String(item.slug ?? ""),
+      });
+    }
+  }
+  return result;
+}
+
+export interface GuideStepKeys {
+  documentId: string;
+  title: string;
+  slug: string;
+  stepKeys: string[];
+}
+
+/**
+ * Guides with just their step keys, for "Mina vägar" (#33): enough to count
+ * how many of a guide's current steps are done. Reader's locale first, then
+ * the default locale; step keys are not localized, so either counts the same.
+ */
+export async function getGuideStepKeys(locale: string, documentIds: string[]): Promise<Map<string, GuideStepKeys>> {
+  const result = new Map<string, GuideStepKeys>();
+  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  for (const loc of locales) {
+    const remaining = documentIds.filter((id) => !result.has(id));
+    if (remaining.length === 0) break;
+    const response = await fetchStrapi<Guide[]>(
+      "/guides",
+      {
+        locale: loc,
+        filters: { documentId: { $in: remaining } },
+        fields: ["title", "slug"],
+        populate: { steps: { fields: ["key"] } },
+        pagination: { pageSize: 100 },
+      },
+      { tags: ["guides"] }
+    );
+    for (const g of response.data ?? []) {
+      result.set(g.documentId, {
+        documentId: g.documentId,
+        title: g.title,
+        slug: g.slug,
+        stepKeys: (g.steps ?? []).map((s) => s.key).filter((k): k is string => typeof k === "string" && k !== ""),
+      });
+    }
+  }
+  return result;
+}
