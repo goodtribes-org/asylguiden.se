@@ -5,7 +5,7 @@
  * No text, no locale, no country, no session, no IP, no time finer than a day.
  * "Anonymous" fails quietly when a counter is too fine-grained — an emergency hit
  * in a small language during one hour can point to one person — so the shape is
- * fixed here and the category is a closed vocabulary (beslutslogg #18).
+ * fixed here and the category is a closed vocabulary (beslutslogg #20).
  * Stored in the frontend's own database by `stats-db.ts`.
  */
 

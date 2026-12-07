@@ -20,6 +20,7 @@ model User {
   bookmarks     Bookmark[]
   savedItems    SavedItem[]
   stepProgress  StepProgress[]
+  stepReports   StepReport[]
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 }
@@ -118,7 +119,44 @@ model StepProgress {
   @@index([userId])
 }
 
-/// Anonymous chat statistics (#29, beslutslogg #18): a count per UTC day, kind
+/// A structured experience report about one guide step (#37): how long it
+/// took, which office, whether there was an interpreter, whether the guide was
+/// right. One per user and step — editing replaces it, it never adds a second.
+///
+/// No free text: the optional "what was missing" note is sent to the
+/// community-tip moderation queue (#36) instead, scrubbed, and is not stored
+/// here. Only the month is kept, never a date or time (#37 finding B). Never
+/// logged; only aggregates above a minimum count are ever shown
+/// (lib/step-report-aggregate.ts).
+model StepReport {
+  id              String   @id @default(cuid())
+  userId          String
+  /// Strapi documentId of the guide.
+  guideDocumentId String
+  /// guide.step.key (#7) — never a positional index.
+  stepKey         String
+  /// One of DURATION_BUCKETS in lib/step-report-aggregate.ts, or NULL if skipped.
+  durationBucket  String?
+  /// The office's city, chosen from the step authority's `offices` (#9) —
+  /// never typed by the user. NULL if skipped or the authority lists none.
+  officeCity      String?
+  /// "yes" | "no" | "unknown", or NULL if skipped.
+  interpreter     String?
+  /// "yes" | "partly" | "no", or NULL if skipped.
+  infoAccurate    String?
+  /// First day of the month the report was last saved. Month resolution on
+  /// purpose: the 12-month window needs no more, and a date says more about a
+  /// person.
+  reportedMonth   DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, guideDocumentId, stepKey])
+  @@index([userId])
+  @@index([guideDocumentId, reportedMonth])
+}
+
+/// Anonymous chat statistics (#29, beslutslogg #20): a count per UTC day, kind
 /// ("refusal" | "emergency_topic") and category. Never text, locale, country,
 /// session or address — see frontend/src/lib/chat/stats.ts.
 model ChatStat {

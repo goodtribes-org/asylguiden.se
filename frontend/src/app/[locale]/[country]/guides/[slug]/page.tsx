@@ -12,6 +12,8 @@ import { PrintButton } from "@/components/guides/PrintButton";
 import { CommunityTips } from "@/components/community/CommunityTips";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
+import { getStepReportSummaries } from "@/lib/step-reports";
+import type { StepSummary } from "@/lib/step-report-aggregate";
 import type { CommunityTip } from "@/types";
 
 type Props = {
@@ -52,11 +54,15 @@ export default async function GuidePage({ params }: Props) {
   // Published tips only (#35): unmoderated submissions are drafts in Strapi.
   const communityTips = await getCommunityTips(locale, guide.documentId);
 
+  // User-reported aggregates (#37): only steps past the minimums, never a single answer.
+  const reportSummaries = await getStepReportSummaries(guide.documentId);
+
   return (
     <GuideContent
       guide={{ ...guide, steps }}
       tips={tips}
       communityTips={communityTips}
+      reportSummaries={reportSummaries}
       locale={locale}
       base={base}
     />
@@ -67,12 +73,14 @@ function GuideContent({
   guide,
   tips,
   communityTips,
+  reportSummaries,
   locale,
   base,
 }: {
   guide: NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>;
   tips: Record<string, ConceptTip>;
   communityTips: CommunityTip[];
+  reportSummaries: Record<string, StepSummary>;
   locale: string;
   base: string;
 }) {
@@ -141,7 +149,13 @@ function GuideContent({
               guideDocumentId={guide.documentId}
               stepKeys={steps.map((s) => s.key).filter(Boolean)}
             >
-              <JourneyMap steps={steps} concepts={tips} />
+              <JourneyMap
+                steps={steps}
+                concepts={tips}
+                guideDocumentId={guide.documentId}
+                locale={locale}
+                reportSummaries={reportSummaries}
+              />
             </StepProgressProvider>
           </section>
         )}

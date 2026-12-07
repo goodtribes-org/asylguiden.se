@@ -2,7 +2,7 @@ import { maskPii } from "../pii.ts";
 
 /**
  * Per-call log line for /api/chat (#25), under the logging decision of #29
- * (beslutslogg #18).
+ * (beslutslogg #20).
  *
  * METADATA ONLY, and that is the policy, not a placeholder: no message text, no
  * history, no answer, no system prompt, no SDK error message (an upstream error

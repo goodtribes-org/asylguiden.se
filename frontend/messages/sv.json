@@ -24,7 +24,8 @@
     "faq": "Vanliga frågor",
     "skipToContent": "Hoppa till innehållet",
     "menu": "Meny",
-    "changeLanguage": "Byt språk"
+    "changeLanguage": "Byt språk",
+    "chat": "Fråga"
   },
   "home": {
     "heroTitle": "Välkommen till Asylguiden",
@@ -278,6 +279,94 @@
     "deleteConfirmButton": "Ja, radera allt",
     "cancel": "Avbryt",
     "deleted": "Allt är raderat.",
-    "deleteFailed": "Det gick inte att radera. Försök igen."
+    "deleteFailed": "Det gick inte att radera. Försök igen.",
+    "myDataReports": "Det gäller också dina svar om hur stegen gick. Det du har skickat till redaktionen som tips följer reglerna för tips."
+  },
+  "chat": {
+    "title": "Ställ en fråga",
+    "intro": "Skriv din fråga med egna ord. Svaret bygger på informationen på Asylguiden.",
+    "privacy": "Samtalet sparas bara i den här fliken i din webbläsare, inte på vår server. Det försvinner när du stänger fliken.",
+    "deleteHistory": "Radera min historik",
+    "deleteConfirm": "Radera hela samtalet? Det går inte att ångra.",
+    "historyDeleted": "Samtalet är raderat.",
+    "conversation": "Samtal",
+    "inputLabel": "Din fråga",
+    "placeholder": "Skriv din fråga här…",
+    "send": "Skicka",
+    "stop": "Stoppa",
+    "thinking": "Svaret förbereds – det kan ta en stund.",
+    "answerComing": "Svaret förbereds.",
+    "youWrote": "Du skrev:",
+    "answer": "Svar:",
+    "suggestionsHeading": "Inte säker på vad du ska fråga? Börja här:",
+    "suggestion": "{area} – vad behöver jag veta?",
+    "sources": "Källor",
+    "truncated": "Svaret blev för långt och kortades av. Ställ gärna en mer avgränsad fråga.",
+    "interrupted": "Anslutningen bröts. Det som kom fram står kvar.",
+    "retry": "Försök igen",
+    "refusal": "Jag kan inte svara på den frågan här. För juridisk rådgivning kan du vända dig till ett ombud eller en organisation som hjälper asylsökande. Vid fara för liv eller hälsa – ring 112.",
+    "disclaimer": "Svaren skrivs av en AI och kan vara fel. Kontrollera alltid med myndigheten innan du gör något.",
+    "unavailableTitle": "Chatten är inte tillgänglig än",
+    "unavailableBody": "Vi arbetar på att öppna chatten. Under tiden hittar du svar i guiderna och via sökningen.",
+    "browseGuides": "Se guiderna",
+    "searchInstead": "Sök på sidan",
+    "needsJavaScript": "Chatten behöver JavaScript. Du kan läsa guiderna och söka utan JavaScript.",
+    "errors": {
+      "busy": "Många ställer frågor just nu. Vänta en minut och försök igen.",
+      "tooLong": "Samtalet eller frågan är för lång. Radera historiken och börja om med en kortare fråga.",
+      "network": "Det gick inte att nå servern. Kontrollera din uppkoppling och försök igen.",
+      "failed": "Något gick fel när svaret skulle skrivas.",
+      "unavailable": "Chatten är inte tillgänglig just nu.",
+      "stopped": "Du stoppade svaret."
+    }
+  },
+  "stepReports": {
+    "heading": "Andra rapporterar",
+    "duration": "Tog oftast {range}",
+    "rangeBetween": "{from} till {to}",
+    "interpreter": "{percent} % hade tolk på sitt språk (antal svar: {count})",
+    "office": "{city}: oftast {range} (antal rapporter: {count})",
+    "basis": "Baserat på {count} rapporter från användare de senaste {months} månaderna.",
+    "notOfficial": "Det här är inte myndighetens uppgift.",
+    "buckets": {
+      "under1w": "under 1 vecka",
+      "1to2w": "1–2 veckor",
+      "2to4w": "2–4 veckor",
+      "1to3m": "1–3 månader",
+      "3to6m": "3–6 månader",
+      "6to12m": "6–12 månader",
+      "over12m": "mer än 1 år"
+    },
+    "form": {
+      "open": "Berätta hur det gick",
+      "intro": "Korta frågor, alla frivilliga. Svaren visas bara sammanräknade när tillräckligt många har svarat — aldrig ditt enskilda svar. Vi sparar bara månaden, inte datumet.",
+      "existing": "Du har redan svarat. Skickar du igen ersätts ditt tidigare svar.",
+      "durationLabel": "Hur lång tid tog det?",
+      "officeLabel": "Vilket kontor/ort?",
+      "skip": "Vill inte svara",
+      "interpreterLabel": "Fanns tolk på ditt språk?",
+      "interpreter": {
+        "yes": "Ja",
+        "no": "Nej",
+        "unknown": "Vet inte"
+      },
+      "accuracyLabel": "Stämde informationen i guiden?",
+      "accuracy": {
+        "yes": "Ja",
+        "partly": "Delvis",
+        "no": "Nej"
+      },
+      "noteLabel": "Behövde du något som inte stod i guiden? (frivilligt)",
+      "noteHelp": "Det du skriver här sparas inte med dina svar. Det skickas till redaktionen som ett tips, granskas innan något visas och kan publiceras som ett tips på det här steget. Skriv inga namn, personnummer eller ärendenummer.",
+      "noteTooShort": "Skriv minst {min} tecken, eller lämna fältet tomt.",
+      "submit": "Skicka",
+      "saved": "Tack! Ditt svar är sparat. Du kan ändra det när du vill.",
+      "noteSent": "Det du skrev har skickats till redaktionen för granskning.",
+      "noteFailed": "Ditt svar sparades, men det du skrev kunde inte skickas. Försök igen senare.",
+      "error": "Det gick inte att spara. Försök igen.",
+      "empty": "Svara på minst en fråga.",
+      "delete": "Ta bort mitt svar",
+      "deleted": "Ditt svar är borttaget."
+    }
   }
 }

@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ 74d341b, #78, #79, #82)
+> Senast kontrollerad mot koden: 2026-12-07 (`main` @ fb18d18, #78, #79, #82, #37)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -254,7 +254,51 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
   fallen och de mekaniska kontrollerna finns i `lib/chat/guardrails.ts` för en
   medvetet startad körning).
 
-### 18. Chatten loggar bara metadata, sparar inga samtal och begränsas i appen
+### 18. Frågor i sökningen: stoppord och omförsök utan de första orden
+
+**Gäller** (#88) — *numret kan behöva justeras om andra beslut läggs till först.*
+
+- **Skäl:** Meilisearch v1.6 släpper bara ord från *slutet* av en fråga
+  (`matchingStrategy: last`), och i en svensk fråga står ämnet sist: "hur får jag
+  personnummer" gav ingenting. Två ändringar, mätta mot utvärderingsuppsättningen från
+  #21 (recall@5 0,289 → 0,737, MRR 0,281 → 0,684 på det seedade innehållet, ingen
+  fråga sämre): svenska och engelska funktionsord som `stopWords` i indexet
+  (`backend/src/search/documents.ts`), och ett omförsök utan de första orden när en
+  fråga inte gav en enda träff (`frontend/src/lib/search-fallback.ts`). En fråga
+  som ger träffar får exakt samma resultat som förut.
+- **Bortvalt:** `matchingStrategy: all` med `last` som reserv (förslaget i #88) —
+  uppmätt utan effekt: `last` rankar redan dokument som matchar alla ord först, och
+  ingen av strategierna släpper det första ordet. Fylla på med sökningar per ord när
+  träffarna är färre än en sida — något högre recall men fler orelaterade träffar för
+  frågor som redan fungerar. Stoppord för ar/fa/ti/so/uk — behöver granskas av någon
+  som talar språket. `frequency` och hybridsökning — kräver Meilisearch-uppgraderingen
+  (#18) respektive embeddings (#19).
+
+### 19. Erfarenhetsrapporter: fasta svar, aggregat med minimiantal, fritext via modereringen
+
+**Gäller** (#37, [Community tips → Experience reports](community-tips.md#experience-reports-37))
+*Numret kan behöva ändras: öppna PR:er har 17–18 (16 är chatten, redan i `main`).*
+
+- **Skäl:** Strukturerade svar sänker tröskeln och personuppgiftsrisken och går att
+  räkna på. Svaren är användardata, inte redaktionellt innehåll, och ligger därför
+  i frontendens databas (som progress, beslut 15), ett svar per användare och steg,
+  bara månad. Publikt visas bara aggregat med minst 10 rapporter — **samma minimum
+  för varje uppdelning som visas**, och ingen uppdelning som går att räkna fram
+  genom subtraktion — inom 12 månader, märkta som community-data bredvid den
+  officiella uppgiften. Fritextfrågan skickas som ett community-tips (beslut 4),
+  så den maskeras och modereras på samma sätt och lagras inte med svaret.
+- **Signal till granskning:** minst 5 "nej" på ett steg, räknat från månaden efter
+  senaste verifieringen, flyttar en `verified` guide till `needs-review` (det enda
+  automatik får sätta, beslut 5) och sparar antalen i guidens privata
+  `userReportSignals`, så att redaktören ser varför. `lastVerifiedAt` rörs aldrig.
+- **Bortvalt:** Lagra fritexten med svaret (dubbel lagring av personuppgifter och
+  ingen redaktör som läser den); kontor som fritext (folk skriver sin egen adress);
+  kontorets komponent-id (inte stabilt i Strapi — orten används); att tolka
+  guidens `estimatedTime`-text (lokaliserad prosa); att bara visa en egen räknare
+  utan att röra statusen (granskningslistan i #17 finns inte än — en räknare ingen
+  ser flaggar ingenting).
+
+### 20. Chatten loggar bara metadata, sparar inga samtal och begränsas i appen
 
 **Gäller** (#29, `frontend/src/lib/chat/`, [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md))
 

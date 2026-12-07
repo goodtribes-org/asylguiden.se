@@ -126,6 +126,16 @@ export function StepProgressProvider({
   );
 }
 
+/**
+ * Whether the signed-in user has marked a step done; null when signed out or
+ * outside the provider. The experience report form (#37) only shows for done steps.
+ */
+export function useStepDone(stepKey: string): boolean | null {
+  const state = useContext(ProgressContext);
+  if (!state) return null;
+  return state.done.has(stepKey);
+}
+
 /** Checkbox for one step. Renders nothing outside a signed-in provider. */
 export function StepCheckbox({ stepKey, title }: { stepKey: string; title: string }) {
   const t = useTranslations("progress");

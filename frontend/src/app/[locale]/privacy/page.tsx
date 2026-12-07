@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
  * Privacy policy (#29) — what happens to what people write in the chat.
  *
  * The text lives in messages/*.json (`privacy.*`) so it exists in every
- * locale; decision and technical detail are in docs/beslutslogg.md #18 and
+ * locale; decision and technical detail are in docs/beslutslogg.md #20 and
  * docs/ops/chatt-integritet.md. Change the text there and here together: a
  * policy that drifts from what the code does is worse than none.
  *

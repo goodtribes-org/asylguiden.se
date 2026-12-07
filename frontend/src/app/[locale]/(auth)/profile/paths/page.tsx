@@ -126,7 +126,8 @@ function PathsContent({ locale, paths, unavailable }: { locale: string; paths: P
         <h2 id="my-data" className="text-lg font-semibold text-gray-900">
           {t("progress.myDataTitle")}
         </h2>
-        <p className="mt-1 mb-4 text-sm text-gray-600">{t("progress.myDataIntro")}</p>
+        <p className="mt-1 text-sm text-gray-600">{t("progress.myDataIntro")}</p>
+        <p className="mt-1 mb-4 text-sm text-gray-600">{t("progress.myDataReports")}</p>
         <DeleteMyDataButton />
       </section>
     </main>

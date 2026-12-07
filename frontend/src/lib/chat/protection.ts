@@ -2,7 +2,7 @@ import { createKeyedLimiter, type BucketOptions, type KeyedLimiter } from "../ra
 
 /**
  * Abuse protection for /api/chat (#29): who may call, how often, and how many
- * tokens one conversation may spend. Decision: beslutslogg #18.
+ * tokens one conversation may spend. Decision: beslutslogg #20.
  *
  * Three limits, because the people this site is for often share a network
  * address (asylum housing, libraries, mobile CGNAT) — a strict per-IP limit

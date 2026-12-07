@@ -77,8 +77,8 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * DELETE /api/progress → delete ALL of the user's data from #33: step progress
- * and saved items (criterion 4). The account is kept.
+ * DELETE /api/progress → delete ALL of the user's data from #33 and #37: step
+ * progress, saved items and experience reports (criterion 4). The account is kept.
  */
 export async function DELETE() {
   const session = await auth();

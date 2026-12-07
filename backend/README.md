@@ -83,7 +83,7 @@ dependency on seeded content).
 
 Everything searchable — articles, guides, guide steps, concepts, authorities, FAQs and
 community tips — lives in **one** Meilisearch index, `content`, told apart by a
-`contentType` field. The index settings (filterable and searchable attributes) are
+`contentType` field. The index settings (filterable and searchable attributes, stop words) are
 code, in `src/search/documents.ts`; nothing has to be clicked in the Meilisearch admin
 panel.
 
@@ -102,6 +102,15 @@ panel.
 
 To make a new content type searchable, add it to `SEARCHABLE_CONTENT_TYPES` in
 `src/search/documents.ts` and add its label to the frontend messages (`search.types`).
+
+**Questions, not only keywords (#88).** Meilisearch v1.6 relaxes a query only by
+dropping words from its end, so in "hur får jag personnummer" the subject went first.
+Two things handle that: Swedish and English function words (`hur`, `vad`, `jag`,
+`what`, `is`, …) are `stopWords` in the index settings, and when a query finds
+nothing at all, the frontend's `searchContent()` and the MCP `search_knowledge` tool
+retry it without its leading words (`frontend/src/lib/search-fallback.ts`). A query that finds something is never
+retried. Changing the stop-word list re-indexes the whole index once, on the next
+backend start.
 
 ---
 

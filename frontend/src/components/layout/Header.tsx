@@ -7,6 +7,7 @@ import { useState } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { CountrySwitcher, type CountryOption } from "./CountrySwitcher";
 import { useContentBase } from "@/hooks/useCountry";
+import { useChatAvailable } from "@/hooks/useChatAvailable";
 
 export function Header({ countries }: { countries: CountryOption[] }) {
   const t = useTranslations("common");
@@ -14,6 +15,8 @@ export function Header({ countries }: { countries: CountryOption[] }) {
   // Content links keep the URL's country; account links do not carry one.
   const base = useContentBase();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Hidden until the server says the chat is switched on (#28).
+  const chatAvailable = useChatAvailable();
 
   const navLinks = [
     { href: base, label: t("home") },
@@ -22,6 +25,7 @@ export function Header({ countries }: { countries: CountryOption[] }) {
     { href: `${base}/concepts`, label: t("concepts") },
     { href: `${base}/faq`, label: t("faq") },
     { href: `${base}/search`, label: t("search") },
+    ...(chatAvailable ? [{ href: `${base}/chat`, label: t("chat") }] : []),
   ];
 
   return (

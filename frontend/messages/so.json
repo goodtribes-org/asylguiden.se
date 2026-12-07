@@ -24,7 +24,8 @@
     "faq": "[TODO] Vanliga frågor",
     "skipToContent": "U gudub nuxurka",
     "menu": "Liiska",
-    "changeLanguage": "Beddel luqadda"
+    "changeLanguage": "Beddel luqadda",
+    "chat": "Weydii"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -278,6 +279,94 @@
     "deleteConfirmButton": "Haa, tirtir dhammaan",
     "cancel": "Jooji",
     "deleted": "Wax walba waa la tirtiray.",
-    "deleteFailed": "Lama tirtiri karin. Fadlan isku day mar kale."
+    "deleteFailed": "Lama tirtiri karin. Fadlan isku day mar kale.",
+    "myDataReports": "Tani waxay sidoo kale khusaysaa jawaabahaaga ku saabsan sida tallaabooyinku u dhaceen. Waxa aad u dirtay tifaftirayaasha sida talo waxay raacaan xeerarka talooyinka."
+  },
+  "chat": {
+    "title": "Su'aal weydii",
+    "intro": "Su'aashaada ku qor erayadaada. Jawaabtu waxay ku saleysan tahay macluumaadka Asylguiden.",
+    "privacy": "Wada-hadalka waxaa lagu kaydiyaa oo keliya tab-kan biraawsarkaaga, ma aha server-kayaga. Waa la tirtirayaa marka aad xirto tab-ka.",
+    "deleteHistory": "Tirtir taariikhdayda",
+    "deleteConfirm": "Ma tirtirtaa wada-hadalka oo dhan? Dib looma soo celin karo.",
+    "historyDeleted": "Wada-hadalka waa la tirtiray.",
+    "conversation": "Wada-hadal",
+    "inputLabel": "Su'aashaada",
+    "placeholder": "Halkan ku qor su'aashaada…",
+    "send": "Dir",
+    "stop": "Jooji",
+    "thinking": "Jawaabta ayaa la diyaarinayaa – waxay qaadan kartaa wakhti yar.",
+    "answerComing": "Jawaabta ayaa la diyaarinayaa.",
+    "youWrote": "Waxaad qortay:",
+    "answer": "Jawaab:",
+    "suggestionsHeading": "Ma hubtid waxa aad weydiinayso? Halkan ka bilow:",
+    "suggestion": "{area} – maxaan u baahanahay inaan ogaado?",
+    "sources": "Ilaha",
+    "truncated": "Jawaabtu aad bay u dheerayd waana la gooyay. Isku day su'aal ka gaaban.",
+    "interrupted": "Xiriirka ayaa go'ay. Wixii yimid way harayaan.",
+    "retry": "Isku day mar kale",
+    "refusal": "Halkan kama jawaabi karo su'aashaas. Talo sharci ah, la xiriir qareen ama urur caawiya magangalyo-doonka. Haddii nolol ama caafimaad khatar ku jiraan, wac 112.",
+    "disclaimer": "Jawaabaha waxaa qora AI waxayna noqon karaan kuwo khaldan. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
+    "unavailableTitle": "Wada-hadalku weli lama heli karo",
+    "unavailableBody": "Waxaan ka shaqaynaynaa furitaanka wada-hadalka. Inta la sugayo, jawaabaha ka hel hagayaasha iyo raadinta.",
+    "browseGuides": "Eeg hagayaasha",
+    "searchInstead": "Ka raadi bogga",
+    "needsJavaScript": "Wada-hadalku wuxuu u baahan yahay JavaScript. Hagayaasha waad akhrin kartaa oo raadin kartaa JavaScript la'aan.",
+    "errors": {
+      "busy": "Dad badan ayaa hadda su'aalo weydiinaya. Sug daqiiqad kadibna isku day mar kale.",
+      "tooLong": "Wada-hadalka ama su'aashu aad bay u dheer yihiin. Tirtir taariikhda oo ku bilow su'aal ka gaaban.",
+      "network": "Lama gaari karin server-ka. Hubi xiriirkaaga oo isku day mar kale.",
+      "failed": "Wax baa khaldamay markii jawaabta la qorayay.",
+      "unavailable": "Wada-hadalka hadda lama heli karo.",
+      "stopped": "Waad joojisay jawaabta."
+    }
+  },
+  "stepReports": {
+    "heading": "Kuwo kale ayaa sheegaya",
+    "duration": "Badanaa waxay qaadatay {range}",
+    "rangeBetween": "{from} ilaa {to}",
+    "interpreter": "{percent}% waxay heleen turjumaan luqaddooda ah (tirada jawaabaha: {count})",
+    "office": "{city}: badanaa {range} (tirada warbixinnada: {count})",
+    "basis": "Waxay ku salaysan tahay {count} warbixinood oo isticmaalayaal ka yimid {months}-kii bilood ee la soo dhaafay.",
+    "notOfficial": "Tani ma aha macluumaadka hay'adda.",
+    "buckets": {
+      "under1w": "ka yar 1 toddobaad",
+      "1to2w": "1–2 toddobaad",
+      "2to4w": "2–4 toddobaad",
+      "1to3m": "1–3 bilood",
+      "3to6m": "3–6 bilood",
+      "6to12m": "6–12 bilood",
+      "over12m": "ka badan 1 sano"
+    },
+    "form": {
+      "open": "Noo sheeg sida ay u dhacday",
+      "intro": "Su'aalo gaaban, dhammaantood ikhtiyaari. Jawaabaha waxaa la muujiyaa oo keliya iyagoo la isku daray marka dad ku filan ay jawaabaan — weligeed jawaabtaada gaarka ah. Waxaan kaydinnaa bisha oo keliya, ma aha taariikhda.",
+      "existing": "Hore ayaad uga jawaabtay. Haddaad mar kale dirto, jawaabtaadii hore ayaa la beddelayaa.",
+      "durationLabel": "Intee in le'eg ayay qaadatay?",
+      "officeLabel": "Xafiiskee/magaaladee?",
+      "skip": "Ma doonayo inaan jawaabo",
+      "interpreterLabel": "Ma jiray turjumaan luqaddaada ah?",
+      "interpreter": {
+        "yes": "Haa",
+        "no": "Maya",
+        "unknown": "Ma garanayo"
+      },
+      "accuracyLabel": "Macluumaadka hagaha ma saxnaa?",
+      "accuracy": {
+        "yes": "Haa",
+        "partly": "Qayb ahaan",
+        "no": "Maya"
+      },
+      "noteLabel": "Ma u baahatay wax aan hagaha ku qornayn? (ikhtiyaari)",
+      "noteHelp": "Waxa aad halkan ku qorto lama kaydiyo jawaabahaaga. Waxaa loo diraa tifaftirayaasha sida talo, waa la hubiyaa ka hor inta aan wax la muujin, waxaana laga yaabaa in loo daabaco talo ahaan tallaabadan. Ha qorin magacyo, lambarro shakhsiyeed ama lambarro kiis.",
+      "noteTooShort": "Qor ugu yaraan {min} xaraf, ama goobta faaruq ka dhig.",
+      "submit": "Dir",
+      "saved": "Mahadsanid! Jawaabtaada waa la kaydiyay. Wakhti kasta waad beddeli kartaa.",
+      "noteSent": "Waxa aad qortay waxaa loo diray tifaftirayaasha si loo hubiyo.",
+      "noteFailed": "Jawaabtaada waa la kaydiyay, laakiin waxa aad qortay lama diri karin. Mar dambe isku day.",
+      "error": "Lama kaydin karin. Isku day mar kale.",
+      "empty": "Ugu yaraan hal su'aal ka jawaab.",
+      "delete": "Tirtir jawaabtayda",
+      "deleted": "Jawaabtaada waa la tirtiray."
+    }
   }
 }
