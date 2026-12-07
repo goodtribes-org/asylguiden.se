@@ -104,6 +104,16 @@
           "localized": false
         }
       }
+    },
+    "userReportSignals": {
+      "type": "json",
+      "private": true,
+      "description": "Written only by the review-signal route (#37): per step key, how many readers in the last 12 months reported the step as not matching reality ({ notAccurate, reports, flaggedOn }). Counts only, never who. When it moves a verified guide to needs-review, this is why. Read-only for editors; lastVerifiedAt is never touched.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
     }
   }
 }

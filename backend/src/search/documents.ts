@@ -24,6 +24,43 @@
 /** Every index-level setting lives here, as code — never clicked in admin. */
 export const SEARCH_INDEX = 'content';
 
+/**
+ * Words Meilisearch ignores in a query (#88).
+ *
+ * People type questions — "vad är bankid", "hur får jag personnummer" — and
+ * Meilisearch's default `matchingStrategy: last` only ever drops words from the
+ * END of a query. The question words at the start therefore had to match
+ * something, so the subject at the end was the first thing given up, and
+ * "hur får jag personnummer" found nothing at all. Ignoring these words leaves
+ * the subject.
+ *
+ * Only function words: question words, pronouns, auxiliaries, prepositions,
+ * conjunctions. Never a word that can carry the meaning of a query on its own.
+ * Stop words are index-wide, and the index holds every locale, so the list is
+ * the union of the languages here. Swedish (the content language) and English
+ * only: a list for ar/fa/ti/so/uk needs a native speaker's review first.
+ * A query made ONLY of stop words is still searched as typed.
+ *
+ * Changing this list makes Meilisearch re-index the whole index once, on the
+ * next backend start (the settings check in sync.ts).
+ */
+const STOP_WORDS = {
+  sv: [
+    'att', 'av', 'de', 'dem', 'den', 'denna', 'dessa', 'det', 'detta', 'din', 'dina',
+    'ditt', 'du', 'efter', 'ej', 'eller', 'en', 'er', 'era', 'ert', 'ett', 'från', 'för',
+    'får', 'ha', 'hade', 'han', 'har', 'hon', 'hos', 'hur', 'i', 'inte', 'jag', 'kan',
+    'man', 'med', 'mig', 'min', 'mina', 'mitt', 'måste', 'ni', 'nu', 'när', 'och', 'om',
+    'oss', 'på', 'ska', 'skall', 'som', 'till', 'under', 'upp', 'ut', 'var', 'vad',
+    'varför', 'vart', 'vem', 'vi', 'vid', 'vilka', 'vilken', 'vilket', 'åt', 'är', 'över',
+  ],
+  en: [
+    'a', 'about', 'am', 'an', 'and', 'are', 'as', 'at', 'be', 'can', 'could', 'do',
+    'does', 'for', 'from', 'how', 'i', 'if', 'in', 'is', 'it', 'me', 'my', 'of', 'on',
+    'or', 'should', 'that', 'the', 'there', 'this', 'to', 'was', 'we', 'what', 'when',
+    'where', 'which', 'who', 'why', 'with', 'you', 'your',
+  ],
+};
+
 export const SEARCH_SETTINGS = {
   // Meilisearch REJECTS a filter on an attribute that is not declared here, and
   // both frontend call paths turn that error into an error message, not a
@@ -42,6 +79,8 @@ export const SEARCH_SETTINGS = {
   ],
   // Order is weight: title > aliases > summary > body.
   searchableAttributes: ['title', 'aliases', 'summary', 'body'],
+  // Deduplicated: "i" is a stop word in both languages.
+  stopWords: [...new Set([...STOP_WORDS.sv, ...STOP_WORDS.en])],
   // rankingRules are deliberately left at Meilisearch's defaults — the baseline
   // configuration from #62 set none. #19 adds `embedders` here once #18 has
   // upgraded Meilisearch; v1.6 does not support them.

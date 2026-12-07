@@ -3,22 +3,36 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Logger } from 'pino';
 import { TokenAuth } from './auth';
+import { MeiliClient, StrapiClient, type FetchLike } from './clients';
 import type { Config } from './config';
 import { RateLimiter } from './rate-limit';
+import { registerTools, type ToolDeps } from './tools';
 
 export const SERVER_NAME = 'asylguiden-mcp';
 export const SERVER_VERSION = '1.0.0';
 export const MCP_PATH = '/mcp';
 export const HEALTH_PATH = '/healthz';
 const MAX_BODY_BYTES = 1024 * 1024;
+/** The unified search index (#20) — backend SEARCH_INDEX. */
+export const SEARCH_INDEX = 'content';
 
 /**
  * The MCP server itself. Read-only by design: no tool may mutate content, now or
- * later — a write path needs its own issue and discussion. No tools are
- * registered yet (#23 adds them); the initialize handshake works without any.
+ * later — a write path needs its own issue and discussion. The six read tools
+ * (#23) are registered when `tools` is given.
  */
-export function createMcpServer(): McpServer {
-  return new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+export function createMcpServer(tools?: { deps: ToolDeps; logger: Logger }): McpServer {
+  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  if (tools) registerTools(server, tools.deps, tools.logger);
+  return server;
+}
+
+/** Read clients built from config. `fetchImpl` is for tests. */
+export function createToolDeps(config: Config, fetchImpl: FetchLike = fetch): ToolDeps {
+  return {
+    strapi: new StrapiClient(config.STRAPI_URL, config.STRAPI_API_TOKEN, fetchImpl),
+    meili: new MeiliClient(config.MEILI_HOST, config.MEILI_SEARCH_KEY, SEARCH_INDEX, fetchImpl),
+  };
 }
 
 export interface App {
@@ -31,7 +45,8 @@ export interface App {
  * in stateless mode: a fresh McpServer + transport per POST, no session state,
  * so any replica can serve any request.
  */
-export function createApp(config: Config, logger: Logger): App {
+export function createApp(config: Config, logger: Logger, options: { fetch?: FetchLike } = {}): App {
+  const deps = createToolDeps(config, options.fetch);
   const auth = new TokenAuth(config.MCP_AUTH_TOKEN);
   const rateLimiter = new RateLimiter(config.RATE_LIMIT_MAX, config.RATE_LIMIT_WINDOW_MS);
   const sweep = setInterval(() => rateLimiter.sweep(), config.RATE_LIMIT_WINDOW_MS);
@@ -106,7 +121,7 @@ export function createApp(config: Config, logger: Logger): App {
         return;
       }
 
-      const mcp = createMcpServer();
+      const mcp = createMcpServer({ deps, logger });
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,

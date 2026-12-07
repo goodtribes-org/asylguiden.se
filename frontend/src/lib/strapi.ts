@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, EmergencyNumber, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
+import { officeCities } from "@/lib/step-report-aggregate";
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337";
 const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
@@ -643,4 +644,78 @@ export async function getGuideStepKeys(locale: string, documentIds: string[]): P
     }
   }
   return result;
+}
+
+// Experience reports (#37)
+
+export interface StepReportContext {
+  documentId: string;
+  /** Office cities by step key; a step whose authority lists no offices has []. */
+  officesByStep: Map<string, string[]>;
+  /** provenance.lastVerifiedAt — read only; nothing in #37 ever writes it. */
+  lastVerifiedAt: string | null;
+}
+
+/**
+ * What the experience report route needs to validate a report: the guide's
+ * step keys and the office cities each step's authority lists (#9), plus when
+ * a human last verified the guide. Reader's locale first, then the default
+ * locale; keys, offices and provenance are not localized.
+ */
+export async function getStepReportContext(locale: string, documentId: string): Promise<StepReportContext | null> {
+  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  for (const loc of locales) {
+    const response = await fetchStrapi<Guide[]>(
+      "/guides",
+      {
+        locale: loc,
+        filters: { documentId: { $eq: documentId } },
+        fields: ["title"],
+        populate: {
+          steps: { fields: ["key"], populate: { authority: { fields: ["name"], populate: { offices: { fields: ["city"] } } } } },
+          provenance: { fields: ["lastVerifiedAt"] },
+        },
+      },
+      { revalidate: 0 }
+    );
+    const guide = response.data?.[0];
+    if (!guide) continue;
+    const officesByStep = new Map<string, string[]>();
+    for (const step of guide.steps ?? []) {
+      if (typeof step.key === "string" && step.key !== "") {
+        officesByStep.set(step.key, officeCities(step.authority?.offices));
+      }
+    }
+    return { documentId, officesByStep, lastVerifiedAt: guide.provenance?.lastVerifiedAt ?? null };
+  }
+  return null;
+}
+
+/**
+ * Tell Strapi that readers report a step as not matching reality (#37 → #17).
+ * Strapi's guide controller records the counts and moves a `verified` guide to
+ * `needs-review`; it never touches `lastVerifiedAt`. Server-side token only.
+ *
+ * Never throws: a failed signal must not fail the user's report. Only the
+ * status is logged — no user, and the guide/step ids are content ids.
+ */
+export async function sendReviewSignal(
+  documentId: string,
+  stepKey: string,
+  counts: { notAccurate: number; reports: number }
+): Promise<void> {
+  try {
+    const res = await fetch(`${STRAPI_URL}/api/guides/${encodeURIComponent(documentId)}/review-signal`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(STRAPI_API_TOKEN ? { Authorization: `Bearer ${STRAPI_API_TOKEN}` } : {}),
+      },
+      body: JSON.stringify({ data: { stepKey, ...counts } }),
+      cache: "no-store",
+    });
+    if (!res.ok) console.error(`[step-reports] review signal rejected by Strapi: ${res.status}`);
+  } catch {
+    console.error("[step-reports] review signal: Strapi unreachable");
+  }
 }
