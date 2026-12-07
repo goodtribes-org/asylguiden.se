@@ -68,3 +68,15 @@ model Bookmark {
   @@unique([userId, strapiArticleId])
   @@index([userId])
 }
+
+/// Anonymous chat statistics (#29, beslutslogg #19): a count per UTC day, kind
+/// ("refusal" | "emergency_topic") and category. Never text, locale, country,
+/// session or address — see frontend/src/lib/chat/stats.ts.
+model ChatStat {
+  day      DateTime @db.Date
+  kind     String
+  category String
+  count    Int      @default(0)
+
+  @@id([day, kind, category])
+}

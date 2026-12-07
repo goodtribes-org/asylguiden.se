@@ -230,5 +230,34 @@
     "notVerified": "Not checked",
     "source": "Source:",
     "helpful": "{count, plural, one {# person found this helpful} other {# people found this helpful}}"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This page explains what happens to what you write in the Asylguiden chat, what we keep and why. We have written it as simply as we can.",
+    "chatHeading": "The chat",
+    "sentHeading": "What happens to what you write",
+    "sent": "When you ask a question, it is sent – together with the earlier questions and answers in the same conversation – to our server and on to Anthropic, a US company that makes the AI service Claude. Anthropic's AI writes the answer. Anthropic handles the text under its terms for business customers. We do not control that, so only write what you are comfortable with an outside service reading.",
+    "storedHeading": "What we keep",
+    "stored": "We do not keep your questions or the answers. Our server uses the text only to pass it on, and forgets it when the answer is finished. We have no database of conversations, so we cannot hand a conversation over to anyone.",
+    "historyHeading": "Your history",
+    "history": "The conversation is kept only in your browser, in the tab where you are chatting. It disappears when you close the tab. You can delete it at any time with the “Delete my history” button. There is no copy on our side to delete.",
+    "logsHeading": "Technical logs",
+    "logs": "To keep the service running we record technical details about each question: when it came, how long the answer took, how large it was and whether something went wrong. The logs never contain what you wrote, the answer or your IP address. Only the people who run the site can read them.",
+    "limitsHeading": "Protection against misuse",
+    "limits": "So that no one can overload the service, we count how many questions come from the same browser and the same network address. This happens only in the server's memory, for a few hours at most, and is never saved. We use a small cookie that is needed only for this. It holds a random number, nothing about you, and disappears when you close your browser. If you ask many questions in a short time you will have to wait a little – you are never shut out for good.",
+    "statsHeading": "Statistics",
+    "stats": "Each day we count how many questions the AI could not answer, and how many were about urgent topics such as violence or illness. We keep only the number and the topic, never what anyone wrote. The numbers show us which information is missing from the site.",
+    "adviceHeading": "Do not write personal details",
+    "advice": "You do not need to write your name, personal identity number, case number or address to get an answer. Write “I” instead of your name. If you write such things anyway, we do not keep them, but they are sent to the AI service.",
+    "emergency": "Are you in danger? Call 112.",
+    "chat": {
+      "notice": "Do not write your name, personal identity number, case number or address. What you write is sent to an AI service (Anthropic) to be answered. We do not keep it.",
+      "readMore": "How we handle what you write",
+      "rateLimited": "You have asked many questions in a short time. Please wait a moment and try again.",
+      "conversationLimit": "This conversation has reached its maximum length. Start a new conversation to continue.",
+      "startOver": "Start a new conversation",
+      "deleteHistory": "Delete my history",
+      "historyDeleted": "Your history has been deleted."
+    }
   }
 }

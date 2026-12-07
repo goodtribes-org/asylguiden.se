@@ -1,8 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { CHAT_BETAS, EFFORT, MAX_TOKENS, type ChatClient } from "./config.ts";
 import type { ChatCallRecord, ChatLogger } from "./log.ts";
+import { budgetTokens, type ChatProtection } from "./protection.ts";
 import { MAX_REQUEST_BYTES, parseChatRequest, type ChatTurn } from "./request.ts";
+import type { ChatStatRecorder } from "./stats.ts";
 import { contextMessage, systemBlocks, type ChatContext } from "./system-prompt.ts";
+import { emergencyTopic } from "./topics.ts";
 
 /**
  * The /api/chat handler (#25), framework-free (Web Request → Response) so it
@@ -11,8 +14,14 @@ import { contextMessage, systemBlocks, type ChatContext } from "./system-prompt.
  * Wire format to the browser: Server-Sent Events, one JSON object per `data:`
  * line. The `type` field is one of
  *   text     { text }                 — a piece of the answer, in order
- *   done     { stopReason, truncated }— the answer is complete (truncated = hit max_tokens)
- *   refusal  {}                       — the model (and every fallback) declined;
+ *   done     { stopReason, truncated, conversationEnded? }
+ *                                     — the answer is complete (truncated = hit
+ *                                       max_tokens). conversationEnded: true when
+ *                                       this answer used up the conversation's
+ *                                       token budget (#29): show it, then say the
+ *                                       conversation is over and offer to start a
+ *                                       new one.
+ *   refusal  { conversationEnded? }   — the model (and every fallback) declined;
  *                                       discard any partial text and show the UI's
  *                                       own message (#28). Per #27 it must be a
  *                                       helpful redirect (legal routes, where to
@@ -22,7 +31,13 @@ import { contextMessage, systemBlocks, type ChatContext } from "./system-prompt.
  *                                       guardrail lives.
  *   error    { code, retryable }      — failed after the stream opened
  * Failures BEFORE the first event are plain JSON with a real HTTP status
- * instead, since an SSE response has already committed to 200.
+ * instead, since an SSE response has already committed to 200. The #29 ones:
+ *   429 { error: "rate_limited", retryable: true } + Retry-After (seconds) —
+ *       "too many questions right now, try again in a moment"; never permanent.
+ *   429 { error: "conversation_limit", retryable: false } — the conversation's
+ *       token budget is spent; the UI offers a new conversation (new
+ *       conversationId), not a retry.
+ *   403 { error: "forbidden_origin" } — posted from another site's page.
  */
 
 export interface ChatDeps {
@@ -30,8 +45,10 @@ export interface ChatDeps {
   getClient: () => ChatClient | null;
   model: () => string;
   log: ChatLogger;
-  /** SEAM for #29 (rate limits, per-conversation token budget). false → 429. */
-  allow?: (request: Request) => boolean;
+  /** #29: origin check, rate limits and the per-conversation token budget. */
+  protection?: ChatProtection;
+  /** #29: anonymous counts of refusals and emergency-topic messages. */
+  stats?: ChatStatRecorder;
   now?: () => number;
 }
 
@@ -157,23 +174,53 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
     return json(503, { error: "unavailable", retryable: false });
   }
 
-  if (deps.allow && !deps.allow(request)) {
-    return json(429, { error: "rate_limited", retryable: true }, { "Retry-After": "60" });
+  const model = deps.model();
+  const protection = deps.protection;
+  const admission = protection?.admit(request, now());
+  // A new browser gets its session cookie even when refused, so its retry is
+  // counted as a session rather than as yet another cookieless request.
+  const cookie: Record<string, string> =
+    admission?.newSession && admission.sessionId && protection
+      ? { "Set-Cookie": protection.sessionCookie(admission.sessionId, request) }
+      : {};
+  if (admission && !admission.ok) {
+    deps.log({ model, outcome: "limited", limit: admission.limit, latencyMs: 0 });
+    if (admission.status === 403) return json(403, { error: admission.code, retryable: false });
+    return json(
+      429,
+      { error: admission.code, retryable: true },
+      { "Retry-After": String(admission.retryAfterSec ?? 60), ...cookie },
+    );
   }
 
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_REQUEST_BYTES) {
-    return json(413, { error: "too_large", retryable: false });
+    return json(413, { error: "too_large", retryable: false }, cookie);
   }
   const parsed = parseChatRequest(await request.text());
   if (!parsed.ok) {
-    return json(parsed.status, { error: parsed.code, retryable: false });
+    return json(parsed.status, { error: parsed.code, retryable: false }, cookie);
   }
 
-  const model = deps.model();
   const turns = parsed.value.messages.length;
-  const started = now();
   const base = { model, turns };
+
+  // In-memory budget key. Session + conversation, so "start a new conversation"
+  // gets a fresh budget while the session rate limit still bounds the total.
+  const budgetKey = admission?.ok ? `${admission.sessionId}:${parsed.value.conversationId ?? "-"}` : null;
+  if (protection && budgetKey && protection.remaining(budgetKey, now()) <= 0) {
+    deps.log({ ...base, outcome: "limited", limit: "conversation_budget", latencyMs: 0 });
+    return json(429, { error: "conversation_limit", retryable: false }, cookie);
+  }
+
+  // Anonymous statistics (#29): the latest user turn is matched in memory and
+  // only a topic name leaves this line.
+  if (deps.stats) {
+    const topic = emergencyTopic(parsed.value.messages[turns - 1].content);
+    if (topic) deps.stats("emergency_topic", topic);
+  }
+
+  const started = now();
 
   // The stream is lazy; nothing has been sent until the first next().
   const stream = client.beta.messages.stream(
@@ -190,11 +237,11 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
   } catch (err) {
     if (isAbort(err, request)) {
       deps.log({ ...base, outcome: "client_aborted", latencyMs: now() - started });
-      return json(499, { error: "aborted", retryable: false });
+      return json(499, { error: "aborted", retryable: false }, cookie);
     }
     const c = classifyError(err);
     deps.log({ ...base, outcome: "upstream_error", latencyMs: now() - started, ...errorFields(err) });
-    return json(c.status, { error: c.code, retryable: c.retryable });
+    return json(c.status, { error: c.code, retryable: c.retryable }, cookie);
   }
 
   const encoder = new TextEncoder();
@@ -254,13 +301,21 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
           requestId: stream.request_id,
         };
 
+        // Charged on actual usage: a refusal before any output costs
+        // (almost) nothing, one mid-answer costs what was streamed.
+        const budgetExhausted =
+          protection && budgetKey ? protection.charge(budgetKey, budgetTokens(usage), now()) <= 0 : false;
+        const ended = budgetExhausted ? { conversationEnded: true } : {};
+
         if (stopReason === "refusal") {
-          send({ type: "refusal" });
-          deps.log({ ...record, outcome: "refusal", refusalCategory: message.stop_details?.category ?? null });
+          const refusalCategory = message.stop_details?.category ?? null;
+          send({ type: "refusal", ...ended });
+          deps.log({ ...record, outcome: "refusal", refusalCategory, budgetExhausted });
+          deps.stats?.("refusal", refusalCategory ?? "unknown");
         } else {
           const truncated = stopReason === "max_tokens";
-          send({ type: "done", stopReason, truncated });
-          deps.log({ ...record, outcome: truncated ? "max_tokens" : "completed" });
+          send({ type: "done", stopReason, truncated, ...ended });
+          deps.log({ ...record, outcome: truncated ? "max_tokens" : "completed", budgetExhausted });
         }
       } catch (err) {
         if (isAbort(err, request) || closed) {
@@ -282,5 +337,5 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
     },
   });
 
-  return new Response(body, { status: 200, headers: SSE_HEADERS });
+  return new Response(body, { status: 200, headers: { ...SSE_HEADERS, ...cookie } });
 }

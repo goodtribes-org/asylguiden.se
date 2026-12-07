@@ -230,5 +230,34 @@
     "notVerified": "Inte kontrollerad",
     "source": "Källa:",
     "helpful": "{count, plural, one {# person hade nytta av det här} other {# personer hade nytta av det här}}"
+  },
+  "privacy": {
+    "title": "Integritetspolicy",
+    "intro": "Här står vad som händer med det du skriver i chatten på Asylguiden, vad vi sparar och varför. Vi har skrivit det så enkelt vi kan.",
+    "chatHeading": "Chatten",
+    "sentHeading": "Vad som händer med det du skriver",
+    "sent": "När du ställer en fråga skickas den, tillsammans med de tidigare frågorna och svaren i samma samtal, till vår server och vidare till Anthropic, ett amerikanskt företag som gör AI-tjänsten Claude. Det är Anthropics AI som skriver svaret. Anthropic behandlar texten enligt sina villkor för företagskunder. Det kan vi inte styra över, så skriv bara sådant du är bekväm med att en extern tjänst läser.",
+    "storedHeading": "Vad vi sparar",
+    "stored": "Vi sparar inte dina frågor eller svaren. Vår server använder texten bara för att skicka den vidare och glömmer den när svaret är klart. Vi har ingen databas med samtal, och kan därför inte lämna ut något samtal till någon.",
+    "historyHeading": "Din historik",
+    "history": "Samtalet sparas bara i din webbläsare, i den flik där du chattar. Det försvinner när du stänger fliken. Du kan radera det när du vill med knappen ”Radera min historik”. Det finns ingen kopia hos oss att radera.",
+    "logsHeading": "Tekniska loggar",
+    "logs": "För att tjänsten ska fungera sparar vi tekniska uppgifter om varje fråga: när den kom, hur lång tid svaret tog, hur stort det var och om något gick fel. I loggarna står aldrig vad du skrev, aldrig svaret och aldrig din IP-adress. Bara de som driftar sajten kan läsa dem.",
+    "limitsHeading": "Skydd mot missbruk",
+    "limits": "För att ingen ska kunna överbelasta tjänsten räknar vi hur många frågor som kommer från samma webbläsare och samma nätverksadress. Det sker bara i serverns minne, i högst några timmar, och sparas aldrig. Vi använder en liten kaka (cookie) som bara behövs för detta. Den innehåller ett slumpat nummer, inget om dig, och försvinner när du stänger webbläsaren. Ställer du många frågor på kort tid får du vänta en stund – du blir aldrig avstängd för gott.",
+    "statsHeading": "Statistik",
+    "stats": "Varje dag räknar vi hur många frågor AI:n inte kunde svara på, och hur många som handlade om akuta ämnen som våld eller sjukdom. Vi sparar bara antalet och ämnet, aldrig vad någon skrev. Siffrorna visar oss vilken information som saknas på sajten.",
+    "adviceHeading": "Skriv inte personuppgifter",
+    "advice": "Du behöver inte skriva ditt namn, personnummer, ärendenummer eller din adress för att få svar. Skriv hellre ”jag” än ditt namn. Skriver du ändå något sådant sparar vi det inte, men det skickas till AI-tjänsten.",
+    "emergency": "Är du i fara? Ring 112.",
+    "chat": {
+      "notice": "Skriv inte ditt namn, personnummer, ärendenummer eller din adress. Det du skriver skickas till en AI-tjänst (Anthropic) för att besvaras. Vi sparar det inte.",
+      "readMore": "Så hanterar vi det du skriver",
+      "rateLimited": "Du har ställt många frågor på kort tid. Vänta en stund och försök igen.",
+      "conversationLimit": "Det här samtalet har nått sin maxlängd. Börja ett nytt samtal för att fortsätta.",
+      "startOver": "Börja ett nytt samtal",
+      "deleteHistory": "Radera min historik",
+      "historyDeleted": "Din historik är raderad."
+    }
   }
 }

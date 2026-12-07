@@ -8,8 +8,8 @@ import { z } from "zod";
  * is untrusted: only plain-text user/assistant turns are accepted (no content
  * blocks, tool results or system turns), roles must alternate starting and
  * ending with the user, and every dimension is capped so one request cannot
- * buy an unbounded amount of tokens. Abuse protection proper — per-session and
- * per-IP limits, a per-conversation token budget — is #29.
+ * buy an unbounded amount of tokens. Rate limits and the per-conversation token
+ * budget are in `protection.ts` (#29).
  */
 
 /** Raw body cap, checked before JSON parsing. */
@@ -43,6 +43,10 @@ export const chatRequestSchema = z
     // client could write here would be an operator-level injection channel.
     locale: z.enum(CHAT_LOCALES).optional(),
     country: z.string().regex(/^[a-z]{2}$/).optional(),
+    // A random id the browser makes per conversation (#29, `lib/chat/history.ts`),
+    // used only as an in-memory key for the per-conversation token budget.
+    // Never logged, never stored.
+    conversationId: z.string().uuid().optional(),
   })
   .strict()
   .superRefine(({ messages }, ctx) => {
