@@ -60,7 +60,7 @@ describe('MCP HTTP server', () => {
     assert.equal(await missing.text(), await wrong.text());
   });
 
-  test('MCP handshake succeeds with a valid token and no tools registered', async () => {
+  test('MCP handshake succeeds with a valid token', async () => {
     const client = new Client({ name: 'test-client', version: '0.0.0' });
     const transport = new StreamableHTTPClientTransport(new URL(`${app.base}/mcp`), {
       requestInit: { headers: { Authorization: `Bearer ${TOKEN_A}` } },
