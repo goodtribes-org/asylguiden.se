@@ -7,6 +7,13 @@ import bcrypt from "bcryptjs";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
+  // Behind the ingress proxy every request arrives with a forwarded Host, and
+  // next-auth v5 only trusts it when AUTH_URL or AUTH_TRUST_HOST is set — the
+  // chart sets NEXTAUTH_URL, which v5 still uses to rewrite the request URL but
+  // NOT to decide trust. Without this every /api/auth/* call failed with
+  // `UntrustedHost` (500), so nobody could sign in. Safe: the URL Auth.js acts
+  // on is pinned to NEXTAUTH_URL, not taken from the client's Host header.
+  trustHost: true,
   pages: {
     signIn: "/login",
   },
