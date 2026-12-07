@@ -24,7 +24,8 @@
     "faq": "[TODO] Vanliga frågor",
     "skipToContent": "ናብ ትሕዝቶ ኺድ",
     "menu": "ዝርዝር",
-    "changeLanguage": "ቋንቋ ቐይር"
+    "changeLanguage": "ቋንቋ ቐይር",
+    "chat": "ሕተት"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -230,6 +231,44 @@
     "notVerified": "ኣይተረጋገጸን",
     "source": "ምንጪ:",
     "helpful": "{count, plural, one {# ሰብ ጠቒምዎ} other {# ሰባት ጠቒምዎም}}"
+  },
+  "chat": {
+    "title": "ሕቶ ሕተት",
+    "intro": "ሕቶኻ ብናትካ ቃላት ጽሓፍ። እቲ መልሲ ኣብ ሓበሬታ Asylguiden ዝተመርኮሰ እዩ።",
+    "privacy": "እቲ ዝርርብ ኣብዚ ታብ ናይ መርበብካ ጥራይ እዩ ዝዕቀብ፡ ኣብ ሰርቨርና ኣይኮነን። ነቲ ታብ ምስ ዓጸኻዮ ይጠፍእ።",
+    "deleteHistory": "ታሪኸይ ደምስስ",
+    "deleteConfirm": "ምሉእ ዝርርብ ይደምሰስ? ክምለስ ኣይክእልን እዩ።",
+    "historyDeleted": "እቲ ዝርርብ ተደምሲሱ።",
+    "conversation": "ዝርርብ",
+    "inputLabel": "ሕቶኻ",
+    "placeholder": "ሕቶኻ ኣብዚ ጽሓፍ…",
+    "send": "ስደድ",
+    "stop": "ደው ኣብል",
+    "thinking": "መልሲ ይዳሎ ኣሎ – ቁሩብ ግዜ ክወስድ ይኽእል።",
+    "answerComing": "መልሲ ይዳሎ ኣሎ።",
+    "youWrote": "ዝጸሓፍካዮ:",
+    "answer": "መልሲ:",
+    "suggestionsHeading": "እንታይ ከም እትሓትት ርግጸኛ ኣይኮንካን? ካብዚ ጀምር:",
+    "suggestion": "{area} – እንታይ ክፈልጥ የድልየኒ?",
+    "sources": "ምንጭታት",
+    "truncated": "እቲ መልሲ ኣዝዩ ነዊሕ ስለ ዝነበረ ተቘሪጹ። ዝያዳ ዝተወሰነ ሕቶ ሕተት።",
+    "interrupted": "ርክብ ተቋሪጹ። ዝበጽሐ ክፋል ኣሎ።",
+    "retry": "እንደገና ፈትን",
+    "refusal": "ኣብዚ ነዚ ሕቶ ክምልሶ ኣይክእልን እየ። ንሕጋዊ ምኽሪ ጠበቓ ወይ ንዑቕባ ሓተትቲ ዝሕግዝ ውድብ ርኸብ። ህይወት ወይ ጥዕና ኣብ ሓደጋ እንተሎ፡ ናብ 112 ደውል።",
+    "disclaimer": "መልስታት ብ AI እዮም ዝጸሓፉ፡ ጌጋ ክኾኑ ይኽእሉ። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስቲ ትካል ኣረጋግጽ።",
+    "unavailableTitle": "ዝርርብ ገና ኣይተኸፍተን",
+    "unavailableBody": "ነቲ ዝርርብ ንምኽፋት ንሰርሕ ኣለና። ክሳብ ሽዑ መልስታት ኣብ መምርሒታትን ብምድላይን ክትረክብ ትኽእል።",
+    "browseGuides": "መምርሒታት ርአ",
+    "searchInstead": "ኣብ መርበብ ድለ",
+    "needsJavaScript": "ዝርርብ JavaScript የድልዮ። መምርሒታት ብዘይ JavaScript ከተንብብን ክትደሊን ትኽእል።",
+    "errors": {
+      "busy": "ሕጂ ብዙሓት ሰባት ይሓቱ ኣለዉ። ሓንቲ ደቒቕ ተጸበ እሞ እንደገና ፈትን።",
+      "tooLong": "እቲ ዝርርብ ወይ ሕቶ ኣዝዩ ነዊሕ እዩ። ታሪኽ ደምስስ እሞ ብሓጺር ሕቶ እንደገና ጀምር።",
+      "network": "ናብ ሰርቨር ክበጽሕ ኣይተኻእለን። ርክብካ ኣረጋግጽ እሞ እንደገና ፈትን።",
+      "failed": "መልሲ ክጽሓፍ ከሎ ጸገም ኣጋጢሙ።",
+      "unavailable": "ዝርርብ ሕጂ ኣይርከብን።",
+      "stopped": "ነቲ መልሲ ደው ኣቢልካዮ።"
+    }
   },
   "progress": {
     "summary": "ካብ {total} ስጉምትታት {done} ተዛዚሞም",

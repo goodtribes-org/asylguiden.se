@@ -24,7 +24,8 @@
     "faq": "FAQ",
     "skipToContent": "Skip to content",
     "menu": "Menu",
-    "changeLanguage": "Change language"
+    "changeLanguage": "Change language",
+    "chat": "Ask"
   },
   "home": {
     "heroTitle": "Welcome to Asylguiden",
@@ -230,6 +231,44 @@
     "notVerified": "Not checked",
     "source": "Source:",
     "helpful": "{count, plural, one {# person found this helpful} other {# people found this helpful}}"
+  },
+  "chat": {
+    "title": "Ask a question",
+    "intro": "Write your question in your own words. The answer is based on the information on Asylguiden.",
+    "privacy": "The conversation is saved only in this tab of your browser, not on our server. It disappears when you close the tab.",
+    "deleteHistory": "Delete my history",
+    "deleteConfirm": "Delete the whole conversation? This cannot be undone.",
+    "historyDeleted": "The conversation has been deleted.",
+    "conversation": "Conversation",
+    "inputLabel": "Your question",
+    "placeholder": "Write your question here…",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Preparing the answer – this can take a moment.",
+    "answerComing": "Preparing the answer.",
+    "youWrote": "You wrote:",
+    "answer": "Answer:",
+    "suggestionsHeading": "Not sure what to ask? Start here:",
+    "suggestion": "{area} – what do I need to know?",
+    "sources": "Sources",
+    "truncated": "The answer was too long and was cut off. Try asking a narrower question.",
+    "interrupted": "The connection was lost. What arrived is kept.",
+    "retry": "Try again",
+    "refusal": "I can't answer that question here. For legal advice, contact a lawyer or an organisation that helps asylum seekers. If life or health is in danger, call 112.",
+    "disclaimer": "Answers are written by an AI and can be wrong. Always check with the authority before you act.",
+    "unavailableTitle": "The chat is not available yet",
+    "unavailableBody": "We are working on opening the chat. Meanwhile you can find answers in the guides and through search.",
+    "browseGuides": "See the guides",
+    "searchInstead": "Search the site",
+    "needsJavaScript": "The chat needs JavaScript. You can read the guides and search without JavaScript.",
+    "errors": {
+      "busy": "Many people are asking right now. Wait a minute and try again.",
+      "tooLong": "The conversation or question is too long. Delete the history and start again with a shorter question.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "failed": "Something went wrong while writing the answer.",
+      "unavailable": "The chat is not available right now.",
+      "stopped": "You stopped the answer."
+    }
   },
   "progress": {
     "summary": "{done} of {total} steps done",

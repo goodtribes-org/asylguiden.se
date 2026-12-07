@@ -41,6 +41,16 @@ export const CHAT_BETAS: Anthropic.Beta.AnthropicBeta[] = ["server-side-fallback
 /** A minimal structural type of the client, so tests can pass a mock. */
 export type ChatClient = Pick<Anthropic, "beta">;
 
+/**
+ * Whether the chat is switched on, i.e. a key is configured. Read per call, at
+ * request time: the image is built without the key, so this must never be
+ * evaluated during a static build. Used by the chat page and by GET /api/chat
+ * to show or hide the chat (#28) — it says nothing about the key itself.
+ */
+export function isChatConfigured(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+}
+
 let cached: { key: string; client: Anthropic } | undefined;
 
 /**

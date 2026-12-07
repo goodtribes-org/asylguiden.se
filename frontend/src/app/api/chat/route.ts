@@ -1,4 +1,4 @@
-import { chatClient, chatModel } from "@/lib/chat/config";
+import { chatClient, chatModel, isChatConfigured } from "@/lib/chat/config";
 import { handleChat } from "@/lib/chat/handler";
 import { logChatCall } from "@/lib/chat/log";
 import { createRateLimiter } from "@/lib/community-tip-server";
@@ -34,4 +34,16 @@ export async function POST(request: Request) {
     log: logChatCall,
     allow: (req) => allowPerIp(clientIp(req)),
   });
+}
+
+/**
+ * GET /api/chat — `{ available }`, so the header can hide its chat link while
+ * no key is configured (#28). Nothing else: no model, no limits, no key state
+ * beyond on/off. Cached briefly, as it changes only when ops sets the key.
+ */
+export async function GET() {
+  return Response.json(
+    { available: isChatConfigured() },
+    { headers: { "Cache-Control": "public, max-age=300" } },
+  );
 }

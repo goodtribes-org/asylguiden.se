@@ -23,7 +23,7 @@ cannot. The requirement is per surface instead.
 | Concept tooltips (#32) | Enhancement | The term reads as normal text. The short definition and its link need JS. The concept page and glossary have the same content. |
 | Language / country switcher | Enhancement | Needs JS. The locale and country are in the URL, so a URL can be changed by hand. See the open items. |
 | Login, register, bookmarks | Exempt | NextAuth's credentials flow runs on the client. |
-| Chat (#28) | Exempt | Streaming answers need JS. |
+| Chat (#28) | Exempt | Streaming answers need JS. Without JS the page says so and points to guides and search. |
 
 ## Targets
 
@@ -114,4 +114,4 @@ None of these is fixed here. Each needs an owner before it counts as
 | 6 | Zod validation messages on login and register are English defaults, not localized | Separate i18n change. | _unassigned_ |
 | 7 | JS payload: `Header`, `ContentBlocks` (Strapi `BlocksRenderer`) and the switchers are client components on every page. Making the header shell a server component, with only the menus as client islands, is the next large saving. | A bigger refactor than this issue. | _unassigned_ |
 | 8 | Language and country switchers could be lists of links (`<a href>`), so they work without JS | Would change the switchers' behaviour, including the country cookie. | _unassigned_ |
-| 9 | Chat (#28) and the PII warning (#36) still need their audit when they land: polite live region for streamed answers, an announced PII warning. Trust labels (#38) are done: icon + colour + border style + text, text contrast ≥ 8:1 and borders ≥ 4.7:1 in all four states (light only — the site has no dark theme). A greyscale check by a person is still worth doing. | Chat not built yet. | those issues |
+| 9 | The PII warning (#36) still needs its audit when it lands: an announced PII warning. The chat (#28) is built: the streaming text is deliberately *not* a live region (one that changes per token makes a screen reader restart), a separate polite status says "answer coming" on send and reads the finished answer once; focus returns to the input after sending; source cards use TrustBadge. It still needs the real screen-reader and 3G runs of items 1 and 2. Trust labels (#38) are done: icon + colour + border style + text, text contrast ≥ 8:1 and borders ≥ 4.7:1 in all four states (light only — the site has no dark theme). A greyscale check by a person is still worth doing. | Needs a person and a device. | #36, items 1–2 |
