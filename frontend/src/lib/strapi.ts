@@ -1,6 +1,6 @@
 import qs from "qs";
 import { cache } from "react";
-import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
+import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, EmergencyNumber, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 
@@ -200,13 +200,17 @@ export async function getCategoryBySlug(locale: string, slug: string, country: s
 // FAQs
 
 /**
- * Every published FAQ in a locale, ordered by `sortOrder` — globally, so a
- * page that groups them by category keeps that order within each group.
- * Carries the category's own `sortOrder`, which orders the groups.
+ * Every published FAQ of one country in a locale, ordered by `sortOrder` —
+ * globally, so a page that groups them by category keeps that order within
+ * each group. Carries the category's own `sortOrder`, which orders the groups.
+ *
+ * `country` is optional on a FAQ (#79); one without it belongs to the default
+ * country, as everywhere else (countryFilter).
  */
-export async function getFAQs(locale: string) {
+export async function getFAQs(locale: string, country: string) {
   return fetchStrapi<FAQ[]>("/faqs", {
     locale,
+    filters: countryFilter(country),
     sort: ["sortOrder:asc", "id:asc"],
     populate: { category: { fields: ["name", "slug", "sortOrder"] } },
     pagination: { pageSize: 100 },
@@ -236,15 +240,15 @@ export async function getHomepage(locale: string): Promise<Homepage | null> {
   }
 }
 
-function activeBanner(homepage: Homepage | null): EmergencyBanner | null {
-  const banner = homepage?.emergencyBanner;
+function activeBanner(banner: EmergencyBanner | null | undefined): EmergencyBanner | null {
   // `isActive` is the switch, not the presence of text: an editor can write
   // the message in full before turning it on (homepage has no draft step).
   return banner?.isActive && banner.message?.trim() ? banner : null;
 }
 
 /**
- * The emergency banner to show to a reader of `locale`, if any.
+ * The unscoped emergency banner (Homepage) for a reader of `locale`, if any.
+ * Countries can override it with their own — see getCountryNotices.
  *
  * The banner lives on the localized homepage, so each locale has its own. An
  * urgent notice written only in the source language must still reach readers
@@ -252,14 +256,88 @@ function activeBanner(homepage: Homepage | null): EmergencyBanner | null {
  * when the reader's locale has no active banner, the default locale's is used,
  * with `locale` saying which language its text is in.
  */
-export async function getEmergencyBanner(
-  locale: string
-): Promise<(EmergencyBanner & { locale: string }) | null> {
-  const own = activeBanner(await getHomepage(locale));
+export async function getEmergencyBanner(locale: string): Promise<LocalizedBanner | null> {
+  const own = activeBanner((await getHomepage(locale))?.emergencyBanner);
   if (own) return { ...own, locale };
   if (locale === routing.defaultLocale) return null;
-  const source = activeBanner(await getHomepage(routing.defaultLocale));
+  const source = activeBanner((await getHomepage(routing.defaultLocale))?.emergencyBanner);
   return source ? { ...source, locale: routing.defaultLocale } : null;
+}
+
+/** A banner together with the language its text is written in. */
+export type LocalizedBanner = EmergencyBanner & { locale: string };
+
+/**
+ * What the site shows every reader of a country about emergencies (#79): the
+ * urgent notice and the country's emergency numbers. Rendered in the locale
+ * layout, which does not know the country — the client picks the entry for
+ * the URL's country, and `fallbackBanner` for any country without an entry.
+ */
+export type CountryNotices = {
+  fallbackBanner: LocalizedBanner | null;
+  byCountry: Record<string, { banner: LocalizedBanner | null; emergencyNumbers: EmergencyNumber[] }>;
+};
+
+/** Active countries in one locale with their banner and numbers; [] on failure. */
+async function getCountryEntries(locale: string): Promise<Country[]> {
+  try {
+    const response = await fetchStrapi<Country[]>(
+      "/countries",
+      {
+        locale,
+        filters: { isActive: { $eq: true } },
+        fields: ["code"],
+        populate: { emergencyNumbers: true, emergencyBanner: true },
+        pagination: { pageSize: 100 },
+      },
+      { tags: ["countries"] }
+    );
+    return response.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The emergency banner and numbers for each active country, for a reader of
+ * `locale`.
+ *
+ * A country's own banner (on the Country entry) comes first: in the reader's
+ * language, else in the default locale. Only a country with no active banner
+ * of its own falls back to the unscoped one on Homepage (getEmergencyBanner).
+ * A country-specific notice in Swedish is more use to its readers than a
+ * general one in their own language that may be about another country.
+ *
+ * Countries are created in the default locale and need not exist in others
+ * (#6), so the default-locale entries are the base and the reader's locale only
+ * overrides what it has.
+ */
+export async function getCountryNotices(locale: string): Promise<CountryNotices> {
+  const isDefault = locale === routing.defaultLocale;
+  const [fallbackBanner, base, own] = await Promise.all([
+    getEmergencyBanner(locale),
+    getCountryEntries(routing.defaultLocale),
+    isDefault ? Promise.resolve([]) : getCountryEntries(locale),
+  ]);
+  const ownByCode = new Map(own.map((c) => [c.code.toLowerCase(), c]));
+
+  const byCountry: CountryNotices["byCountry"] = {};
+  for (const entry of base) {
+    const code = entry.code.toLowerCase();
+    const translated = ownByCode.get(code);
+    const ownBanner = activeBanner(translated?.emergencyBanner);
+    const baseBanner = activeBanner(entry.emergencyBanner);
+    const banner = ownBanner
+      ? { ...ownBanner, locale }
+      : baseBanner
+        ? { ...baseBanner, locale: routing.defaultLocale }
+        : fallbackBanner;
+    const emergencyNumbers = (
+      translated?.emergencyNumbers?.length ? translated.emergencyNumbers : entry.emergencyNumbers ?? []
+    ).filter((n) => n.number?.trim());
+    byCountry[code] = { banner, emergencyNumbers };
+  }
+  return { fallbackBanner, byCountry };
 }
 
 // Helper to get the full image URL
@@ -434,4 +512,135 @@ export async function getCommunityTips(locale: string, guideDocumentId: string):
   } catch {
     return [];
   }
+}
+
+// Saved items and step progress (#33)
+//
+// Everything here is keyed on Strapi's documentId, which is the same across
+// locales, draft/published and environments. Only the legacy lookup touches the
+// numeric row id, to translate pre-#33 bookmarks.
+
+/**
+ * Translate legacy numeric article ids (pre-#33 Bookmark rows) to documentIds.
+ *
+ * A numeric id names one row: one locale, and either the draft or the published
+ * version. So each locale is asked in both states until every id is found.
+ * Throws if Strapi cannot be reached, so the caller can tell "not found" from
+ * "could not look"; an id absent from the result does not exist in Strapi.
+ */
+export async function getArticleDocumentIdsByLegacyIds(ids: number[]): Promise<Map<number, string>> {
+  const found = new Map<number, string>();
+  for (const status of ["published", "draft"]) {
+    for (const locale of routing.locales) {
+      const remaining = ids.filter((id) => !found.has(id));
+      if (remaining.length === 0) return found;
+      const response = await fetchStrapi<Pick<Article, "id" | "documentId">[]>(
+        "/articles",
+        {
+          locale,
+          status,
+          filters: { id: { $in: remaining } },
+          fields: ["slug"],
+          pagination: { pageSize: 100 },
+        },
+        { revalidate: 0 }
+      );
+      for (const a of response.data ?? []) {
+        if (typeof a.id === "number" && a.documentId) found.set(a.id, a.documentId);
+      }
+    }
+  }
+  return found;
+}
+
+export type SavedContentType = "article" | "guide" | "concept";
+
+export interface SavedContent {
+  documentId: string;
+  title: string;
+  slug: string;
+}
+
+const SAVED_CONTENT_SOURCES: Record<SavedContentType, { path: string; titleField: string; tag: string }> = {
+  article: { path: "/articles", titleField: "title", tag: "articles" },
+  guide: { path: "/guides", titleField: "title", tag: "guides" },
+  concept: { path: "/concepts", titleField: "term", tag: "concepts" },
+};
+
+/**
+ * Title and slug of saved items, in the reader's locale where it exists and in
+ * the default locale otherwise. Items found in neither are left out.
+ */
+export async function getSavedContent(
+  locale: string,
+  type: SavedContentType,
+  documentIds: string[]
+): Promise<Map<string, SavedContent>> {
+  const source = SAVED_CONTENT_SOURCES[type];
+  const result = new Map<string, SavedContent>();
+  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  for (const loc of locales) {
+    const remaining = documentIds.filter((id) => !result.has(id));
+    if (remaining.length === 0) break;
+    const response = await fetchStrapi<Array<Record<string, unknown>>>(
+      source.path,
+      {
+        locale: loc,
+        filters: { documentId: { $in: remaining } },
+        fields: [source.titleField, "slug"],
+        pagination: { pageSize: 100 },
+      },
+      { tags: [source.tag] }
+    );
+    for (const item of response.data ?? []) {
+      const documentId = item.documentId as string;
+      result.set(documentId, {
+        documentId,
+        title: String(item[source.titleField] ?? ""),
+        slug: String(item.slug ?? ""),
+      });
+    }
+  }
+  return result;
+}
+
+export interface GuideStepKeys {
+  documentId: string;
+  title: string;
+  slug: string;
+  stepKeys: string[];
+}
+
+/**
+ * Guides with just their step keys, for "Mina vägar" (#33): enough to count
+ * how many of a guide's current steps are done. Reader's locale first, then
+ * the default locale; step keys are not localized, so either counts the same.
+ */
+export async function getGuideStepKeys(locale: string, documentIds: string[]): Promise<Map<string, GuideStepKeys>> {
+  const result = new Map<string, GuideStepKeys>();
+  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  for (const loc of locales) {
+    const remaining = documentIds.filter((id) => !result.has(id));
+    if (remaining.length === 0) break;
+    const response = await fetchStrapi<Guide[]>(
+      "/guides",
+      {
+        locale: loc,
+        filters: { documentId: { $in: remaining } },
+        fields: ["title", "slug"],
+        populate: { steps: { fields: ["key"] } },
+        pagination: { pageSize: 100 },
+      },
+      { tags: ["guides"] }
+    );
+    for (const g of response.data ?? []) {
+      result.set(g.documentId, {
+        documentId: g.documentId,
+        title: g.title,
+        slug: g.slug,
+        stepKeys: (g.steps ?? []).map((s) => s.key).filter((k): k is string => typeof k === "string" && k !== ""),
+      });
+    }
+  }
+  return result;
 }

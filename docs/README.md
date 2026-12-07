@@ -36,6 +36,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [Lägg till en källa i collectorn](ops/ny-kalla.md) | En ny statistikkälla eller myndighetssida ska hämtas automatiskt |
 | [Bygg om sökindexet](ops/reindex.md) | Sökningen saknar innehåll eller visar borttaget innehåll |
 | [När en collector fallerar](ops/collector-fel.md) | Ett schemalagt hämtjobb har misslyckats |
+| [Databasmigreringar](ops/databasmigrering.md) | Konto-/bokmärkesdatabasen ska ändras, eller frontend loggar `[db-migrate] ERROR:` |
 
 ## Bakgrund
 

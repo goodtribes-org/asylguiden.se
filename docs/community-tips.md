@@ -104,7 +104,7 @@ Only published **and** approved tips are indexed, always as
 `verificationStatus: community`, linking to the guide's tips section. They are
 maintained by `backend/src/search/sync.ts` rather than the Meilisearch plugin,
 whose delete hook fails on unpublish in Strapi 5 — a reported tip must leave the
-index at once. Search highlights are escaped before they are rendered
+index at once. (Since #78 the same applies to every searchable type.) Search highlights are escaped before they are rendered
 (`frontend/src/lib/highlight.ts`), so tip text can never become markup.
 
 ## Translation

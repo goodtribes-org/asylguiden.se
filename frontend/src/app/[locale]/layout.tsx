@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { EmergencyBanner } from "@/components/layout/EmergencyBanner";
-import { getActiveCountryCodes, getEmergencyBanner } from "@/lib/strapi";
+import { CountryEmergencyBanner } from "@/components/layout/CountryNotices";
+import { getActiveCountryCodes, getCountryNotices } from "@/lib/strapi";
 import { countryDisplayName } from "@/lib/countries";
 import "../globals.css";
 
@@ -63,7 +63,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   }));
   // On every page, not only the homepage: readers arrive on articles and
   // guides from search, and an urgent notice has to reach them there too.
-  const banner = await getEmergencyBanner(locale);
+  // Per country (#79): this layout has no country segment, so every active
+  // country's banner and numbers come along and the client picks the URL's.
+  const notices = await getCountryNotices(locale);
   // Persian is right-to-left too, not only Arabic.
   const isRTL = ["ar", "fa"].includes(locale);
   const dir = isRTL ? "rtl" : "ltr";
@@ -89,12 +91,12 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t("skipToContent")}
           </a>
-          {banner && <EmergencyBanner banner={banner} />}
+          <CountryEmergencyBanner notices={notices} />
           <Header countries={countries} />
           <div id="main-content" tabIndex={-1} className="min-h-screen focus:outline-none">
             {children}
           </div>
-          <Footer />
+          <Footer notices={notices} />
         </NextIntlClientProvider>
       </body>
     </html>
