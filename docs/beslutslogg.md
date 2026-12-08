@@ -150,7 +150,7 @@ v1.6 saknar vektorstöd, så uppgraderingen (#18) kommer först.
 
 ### 11. Chattens koppling till innehållet
 
-**Ändrat under planeringen, gäller sedan #26** — se beslut 21 för hur det byggdes
+**Ändrat under planeringen, gäller sedan #26** — se beslut 23 för hur det byggdes
 
 - **Ursprungligt:** Använda en MCP-*connector* som når innehållet.
 - **Ändrat:** En connector öppnas från leverantörens egen infrastruktur och når inte en
@@ -348,7 +348,7 @@ logg som redan skrivits inte går att ta tillbaka.
   helt boende). Kräva inloggning för chatten (en tröskel just för dem som är mest
   osäkra på om det är säkert att fråga).
 
-### 21. Chatten är MCP-klient och kör verktygsloopen själv — och kunskapsbasen är valfri
+### 23. Chatten är MCP-klient och kör verktygsloopen själv — och kunskapsbasen är valfri
 
 **Gäller** (#26, `frontend/src/lib/chat/mcp.ts`, `knowledge.ts`, `handler.ts`)
 *Numret kan behöva ändras om andra beslut läggs till först.*

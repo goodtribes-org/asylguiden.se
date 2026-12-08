@@ -35,7 +35,7 @@ export const EFFORT = "low" as const;
  * `fallbacks: "default"`: a request the model's safety classifiers decline is
  * re-run on a fallback model chosen by refusal category, inside the same call
  * and on the same stream. #26 adds no beta: the chat is the MCP *client* and
- * declares the tools as ordinary tools (beslutslogg #21), so the connector beta
+ * declares the tools as ordinary tools (beslutslogg #23), so the connector beta
  * `mcp-client-2025-11-20` is not used.
  */
 export const CHAT_BETAS: Anthropic.Beta.AnthropicBeta[] = ["server-side-fallback-2026-07-01"];
