@@ -112,6 +112,17 @@ retry it without its leading words (`frontend/src/lib/search-fallback.ts`). A qu
 retried. Changing the stop-word list re-indexes the whole index once, on the next
 backend start.
 
+## Content job queue (#12)
+
+Publishing a guide, concept, authority or article writes a row to `content_jobs`
+(created by `database/migrations/2026.12.08T00.00.00.content-jobs.js`): `index` for
+every published locale, `translate` for `sv` only, `deindex` on unpublish and delete.
+The hooks are Document Service middleware in `src/jobs/hooks.ts`, registered in
+`register()`; a draft save queues nothing. Rows are written after commit, never block
+the save, and are unique per `(document_id, locale, job_type)`. Nothing consumes them
+yet — see [`docs/ops/innehallsjobb.md`](../docs/ops/innehallsjobb.md) for the
+consumer contract.
+
 ---
 
 <sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>

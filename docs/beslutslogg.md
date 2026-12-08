@@ -458,3 +458,34 @@ uppdelning).
   källkorten och taket själva). Bygga verktygslistan per locale (nollar
   cacheträffen). Falla tillbaka till att svara utan verktyg när MCP inte nås
   (ett osynligt fel som ser ut som ett faktabaserat svar).
+
+### 24. Publiceringar lägger jobb i en tabell i Strapis Postgres, via Document Service middleware
+
+**Gäller** (#12, `backend/src/jobs/`, [Innehållsjobb](ops/innehallsjobb.md))
+*Numret kan behöva ändras: 21 finns i `main`, öppna PR:er kan ha 22–23.*
+
+- **Lager:** Document Service middleware på `publish`, `unpublish` och `delete` —
+  plus `create`/`update` med `status: 'published'`, som i Strapi 5.36 publicerar
+  internt utan att passera `publish`-middlewaren. Ett vanligt utkastsparande
+  lägger ingenting i kön; det är verifierat mot en riktig databas.
+- **Kö:** tabellen `content_jobs` i den befintliga Postgres, skapad av en migration
+  i `backend/database/migrations/`. Unikt index på `(document_id, locale,
+  job_type)` och upsert — databasen bär idempotensen, också vid samtidiga
+  publiceringar. Raden skrivs efter commit och utan att redaktörens sparning
+  väntar; ett fel loggas med id:n och sväljs.
+- **Jobb:** `index` för varje publicerad locale, `translate` bara för `sv`
+  (beslut 1), `deindex` vid avpublicering och radering. Den vanliga sökningen
+  sköts fortfarande direkt av `search/sync.ts` (#78); kön är för det som kostar —
+  översättning och embeddings.
+- **Ingen konsument:** hur jobben körs är en infrastrukturfråga och väntar på eget
+  godkännande. Tabellen har redan fälten en konsument behöver (`claimed_at`/`claimed_by`,
+  `attempts`, `last_error`, `run_after`, `source_hash`), så den ska inte behöva
+  migreras om.
+- **Bortvalt:** `lifecycles.ts` per typ (Query Engine-händelser per rad: ett
+  utkastsparande är också `afterUpdate`, en publicering är en radering plus en
+  skapning — kön hade fyllts av utkast); en intern content type (driftdata i
+  redaktörernas adminmeny); läs-först-skriv-sen (racar vid samtidiga
+  publiceringar); en kötjänst (ny infrastruktur); `translate` för varje locale
+  (N × M översättningar, och maskinöversättningar som beställer nya
+  översättningar av sig själva); jobb för community-tips (användartext till en
+  översättningsmodell är ett eget integritetsbeslut).
