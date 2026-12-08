@@ -66,7 +66,7 @@ export function createApp(config: Config, logger: Logger, options: { fetch?: Fet
           path,
           status: res.statusCode,
           caller,
-          durationMs: Math.round(performance.now() - started),
+          latencyMs: Math.round(performance.now() - started),
         },
         'request',
       );

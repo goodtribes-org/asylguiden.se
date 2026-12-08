@@ -1,6 +1,6 @@
 # Chatten: integritet och missbruksskydd
 
-> Senast kontrollerad mot koden: 2026-12-08 (#29, #26)
+> Senast kontrollerad mot koden: 2026-12-08 (#29, #39, #26)
 
 Vad chatten (`/api/chat`) sparar, loggar och begränsar, och hur man läser
 statistiken. Beslutet och skälen står i [beslutsloggen, #20](../beslutslogg.md).
@@ -76,6 +76,9 @@ ORDER BY "day" DESC, "kind", "count" DESC;
 
 Tabellen innehåller aldrig text, språk, land eller tid finare än dygn. Lägg inte
 till sådana kolumner utan ett nytt beslut i beslutsloggen.
+
+Anrop, latens, tokens, cache-träffkvot och kostnad per dygn räknas ur loggraderna —
+se [Mätvärden](matvarden.md#chatten).
 
 ## Kontrollera att ingen text loggas
 

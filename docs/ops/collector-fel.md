@@ -1,6 +1,6 @@
 # När en collector fallerar
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-08 (#39)
 
 ## Först: det är inte bråttom
 
@@ -28,6 +28,10 @@ Leta efter raden med `"msg":"Fatal error"`. Fältet `kind` säger vilket slags f
 | `scrape` | En webbsida svarade, men inget gick att tolka — sidan har byggts om. `context` har URL och vad som hittades | **Nej** | Kodändring i källans skrapare |
 | `error` | Allt annat: nätverk, timeout, HTTP-fel, eller att Strapi inte gick att skriva till | Ja, 3 försök (hämtning) | Se nedan |
 
+Varje körning, lyckad eller inte, avslutas med en rad `"event":"collector_run"`
+med `outcome`, `failureKind` (samma värden som `kind`), antal skapade och
+uppdaterade artiklar och `latencyMs` ([Mätvärden](matvarden.md#collectorn)).
+
 Före `Fatal error` står för valideringsfel också en rad
 `Upstream response failed validation, not retrying` med samma detaljer.
 
@@ -40,10 +44,19 @@ Andra rader du kan se:
 | `Invalid configuration` | En miljövariabel saknas, oftast Strapi-token. **Ops** |
 | `Unknown collector for this country` / `Unknown country` | Fel argument till jobbet. Raden listar alla giltiga kombinationer |
 | `Collector failed` | Samma fel som ovan, men i läget där alla källor körs i följd (lokalt eller i `docker-compose`). Där fortsätter övriga källor, och processen avslutas med kod 0 |
+| `Could not record collector run in Strapi` (varning) | Körningen gick inte att skriva till **Collector run** i Strapi. `status` 403: collectorns token saknar rätt till typen — **ops**. Själva körningen påverkas inte |
 
 För `kind: error`: står det `401` eller `403` från Strapi är token fel eller har
 bytts — **ops**. Står det `ECONNREFUSED` eller timeout mot Strapi är backend nere —
 **ops**. Är det källans adress som svarar `404` har källan flyttat — kodändring.
+
+## Har källan kört?
+
+Du behöver inte loggarna för att se *om* en källa kört: Strapi-admin → Content
+Manager → **Collector run** har en rad per källa och land med `lastSuccessAt`,
+`lastFailureAt`, `lastFailureKind` och `consecutiveFailures`. Ett gammalt
+`lastSuccessAt` utan fel betyder att jobbet inte startar alls — det är ett
+**ops**-ärende, inte ett kodfel ([Mätvärden](matvarden.md#collectorn)).
 
 ## Varför valideringsfel inte görs om
 
@@ -71,7 +84,7 @@ felaktig siffra på sajten.
    ```
 
    Utan lokal Strapi går hämtning och validering ändå att se: valideringsfel kommer
-   före skrivningen. `NODE_ENV=production` behövs — se [Lägg till en källa](ny-kalla.md#5-testa-lokalt).
+   före skrivningen. `NODE_ENV=production` ger JSON-loggar som i drift — se [Lägg till en källa](ny-kalla.md#5-testa-lokalt).
 4. **Rätta i kod**, i en pull request. Verifiera fältnamnen mot ett riktigt svar
    från källan.
 5. **Går det inte att rätta snart** (källan har slutat publicera, eller kräver ett

@@ -1,6 +1,6 @@
 # Databasmigreringar för konton och bokmärken
 
-> Senast kontrollerad mot koden: 2026-12-07 (#82, #33, #37)
+> Senast kontrollerad mot koden: 2026-12-08 (#82, #33, #37, #41)
 
 Frontendens egen databas (användarkonton, inloggningar, sparade sidor,
 stegprogress och erfarenhetsrapporter) styrs av Prisma,
@@ -80,3 +80,10 @@ Raderna loggas aldrig och visas bara sammanräknade över ett minimiantal
 ([Community tips → Erfarenhetsrapporter](../community-tips.md#experience-reports-37)).
 Användaren raderar sina under *Profil → Mina vägar*, med samma knapp som
 progressen; raderas kontot försvinner de med det (`ON DELETE CASCADE`).
+
+## Användningsstatistik (#41)
+
+Migreringen `20261208120000_usage_stat` skapar en ny, tom tabell, `UsageStat`:
+räknare per vecka, typ, språk och guide/steg/ämne. Inga rader per besök, ingen
+koppling till `User`, ingen text. Se
+[Användningsstatistik och nollträffsrapport](anvandningsstatistik.md).

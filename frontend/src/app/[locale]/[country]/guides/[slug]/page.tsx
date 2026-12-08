@@ -9,6 +9,7 @@ import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { StepProgressProvider } from "@/components/guides/StepProgress";
 import { PrintButton } from "@/components/guides/PrintButton";
+import { GuideUsageBeacon } from "@/components/guides/GuideUsageBeacon";
 import { CommunityTips } from "@/components/community/CommunityTips";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
@@ -159,6 +160,13 @@ function GuideContent({
             </StepProgressProvider>
           </section>
         )}
+
+        {/* Anonymous counters (#41): guide viewed, steps seen. No id, no cookie, honours DNT/GPC. */}
+        <GuideUsageBeacon
+          guideDocumentId={guide.documentId}
+          locale={locale}
+          stepKeys={steps.map((s) => s.key).filter(Boolean)}
+        />
 
         <div className="mt-10">
           <ProvenanceNotice provenance={guide.provenance} locale={locale} />
