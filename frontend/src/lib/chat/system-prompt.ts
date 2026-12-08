@@ -39,9 +39,10 @@ import type Anthropic from "@anthropic-ai/sdk";
  * search_knowledge, get_guide, get_step, explain_concept, find_authority,
  * list_countries. Every result carries provenance: provenanceType,
  * verificationStatus, trustLabel (#38's wording), sourceUrl, sourceAuthority,
- * lastVerifiedAt (null = never checked by a human). Until #26 wires the MCP
- * connector the model has no tools, and the prompt tells it to say the
- * knowledge base is unavailable rather than answer from memory.
+ * lastVerifiedAt (null = never checked by a human). The route gives the model
+ * these tools when MCP_URL/MCP_TOKEN are set (#26, lib/chat/mcp.ts); without
+ * them, or when a call fails, the prompt tells it to say the knowledge base is
+ * unavailable rather than answer from memory.
  *
  * The prompt is written in English so it is reviewable in one language; the
  * model answers in the user's language regardless. Below the model's minimum

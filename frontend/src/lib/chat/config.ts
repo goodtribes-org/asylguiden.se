@@ -34,9 +34,19 @@ export const EFFORT = "low" as const;
  * Betas the chat call sends. `server-side-fallback-2026-07-01` enables
  * `fallbacks: "default"`: a request the model's safety classifiers decline is
  * re-run on a fallback model chosen by refusal category, inside the same call
- * and on the same stream. #26 appends `mcp-client-2025-11-20` here — betas stack.
+ * and on the same stream. #26 adds no beta: the chat is the MCP *client* and
+ * declares the tools as ordinary tools (beslutslogg #23), so the connector beta
+ * `mcp-client-2025-11-20` is not used.
  */
 export const CHAT_BETAS: Anthropic.Beta.AnthropicBeta[] = ["server-side-fallback-2026-07-01"];
+
+/**
+ * The most API calls one answer may take while using knowledge-base tools
+ * (#26). Each tool round is one call; the last allowed call is sent with
+ * `tool_choice: none`, so the model must answer from what it has instead of
+ * stopping mid-chain. A typical answer needs two or three.
+ */
+export const MAX_API_CALLS = 6;
 
 /** A minimal structural type of the client, so tests can pass a mock. */
 export type ChatClient = Pick<Anthropic, "beta">;
