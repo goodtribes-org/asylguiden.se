@@ -1,0 +1,69 @@
+{
+  "kind": "collectionType",
+  "collectionName": "collector_runs",
+  "info": {
+    "singularName": "collector-run",
+    "pluralName": "collector-runs",
+    "displayName": "Collector run",
+    "description": "Last run of each collector per country (#39). Written by the collector after every run, so 'has SCB run in the last two weeks?' can be answered without the logs. Machine state, not content: not localized, not published, not indexed."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "<collector>:<country>, or <collector>:global for EU-level sources. One row per pair."
+    },
+    "collector": {
+      "type": "string",
+      "required": true
+    },
+    "country": {
+      "type": "string",
+      "description": "ISO-2 code, empty for a global source."
+    },
+    "lastRunAt": {
+      "type": "datetime"
+    },
+    "lastOutcome": {
+      "type": "enumeration",
+      "enum": ["success", "failure"]
+    },
+    "lastSuccessAt": {
+      "type": "datetime",
+      "description": "The number to alert on: a collector that never runs produces no errors, only an old date here."
+    },
+    "lastFailureAt": {
+      "type": "datetime"
+    },
+    "lastFailureKind": {
+      "type": "enumeration",
+      "enum": ["validation", "scrape", "error"],
+      "description": "Same vocabulary as the `kind` field in the collector log (docs/ops/collector-fel.md)."
+    },
+    "consecutiveFailures": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    },
+    "lastCreated": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Articles created by the last successful run."
+    },
+    "lastUpdated": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Articles updated by the last successful run."
+    },
+    "lastLatencyMs": {
+      "type": "integer",
+      "min": 0
+    }
+  }
+}

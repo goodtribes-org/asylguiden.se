@@ -21,9 +21,9 @@ export const MAX_SOURCES = 6;
  * A source card (#28 criterion 2). Built from structured data only, never by
  * digging links out of the answer text.
  *
- * The route does not send sources yet: #26 (knowledge-base tools) is expected
- * to add a `{ type: "sources", sources: ChatSource[] }` event with this shape.
- * Until then the UI simply never renders a card.
+ * The route sends `{ type: "sources", sources: ChatSource[] }` once, before
+ * `done`, when knowledge-base tools (#26) returned official content; without
+ * tools the UI simply never renders a card.
  */
 export interface ChatSource {
   title: string;

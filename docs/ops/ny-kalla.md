@@ -1,6 +1,6 @@
 # Lägg till en källa i collectorn
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-08 (#39)
 
 Collectorn (`collector/`) hämtar statistik från myndigheter och organisationer och
 skriver den som artiklar i Strapi. Den här sidan är för utvecklaren som ska lägga
@@ -83,10 +83,14 @@ NODE_ENV=production STRAPI_URL=http://localhost:1337 STRAPI_API_TOKEN=<lokal tok
 
 - Collectorn läser bara miljövariabler, ingen `.env`-fil. `STRAPI_API_TOKEN` krävs;
   utan den avslutas processen direkt med `Invalid configuration`.
-- `NODE_ENV=production` ger JSON-loggar. Utan det försöker loggern använda
-  `pino-pretty`, som inte är installerat, och processen kraschar innan den gjort något.
+- `NODE_ENV=production` ger JSON-loggar, som i drift. Utan det blir loggarna
+  färgad text via `pino-pretty` (en devDependency sedan #39).
 - Token skapas i din **lokala** Strapi-admin (*Settings → API Tokens*). Använd
-  aldrig en token från produktion.
+  aldrig en token från produktion. En token av typen *Custom* behöver, utöver
+  artiklar och länder, `find`, `create` och `update` på **Collector run**.
+- Varje körning skriver en rad i **Collector run** i admin (`lastSuccessAt`,
+  antal skapade/uppdaterade). Källor som läggs i registret i `src/index.ts` följs
+  upp automatiskt — se [Mätvärden](matvarden.md#collectorn).
 - Ett okänt namn skriver ut alla giltiga `--country`/`--collector`-kombinationer.
 - Kör två gånger och kontrollera i adminpanelen att den andra körningen
   **uppdaterade** artikeln i stället för att skapa en till.

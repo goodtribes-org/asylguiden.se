@@ -1,6 +1,7 @@
 import { chatClient, chatModel, isChatConfigured } from "@/lib/chat/config";
 import { handleChat } from "@/lib/chat/handler";
-import { logChatCall } from "@/lib/chat/log";
+import { logChatCall, logChatToolCall } from "@/lib/chat/log";
+import { knowledgeBase } from "@/lib/chat/mcp";
 import { createChatProtection } from "@/lib/chat/protection";
 import { recordChatStat } from "@/lib/chat/stats-db";
 
@@ -15,6 +16,10 @@ import { recordChatStat } from "@/lib/chat/stats-db";
  * beslutslogg #20): per-session and per-IP rate limits and a per-conversation
  * token budget, all in this process's memory — with several replicas each pod
  * enforces its own copy.
+ *
+ * The knowledge base (#26) is optional: with MCP_URL and MCP_TOKEN set, the
+ * route is an MCP client of the internal MCP service and gives Claude its tools;
+ * without them the chat has no tools, exactly as before.
  */
 
 // The SDK and a long-lived stream need the Node runtime, not edge.
@@ -31,6 +36,8 @@ export async function POST(request: Request) {
       log: logChatCall,
       protection,
       stats: recordChatStat,
+      knowledge: knowledgeBase,
+      logTool: logChatToolCall,
     });
   } catch (err) {
     // An exception escaping the handler would otherwise be printed by Next
