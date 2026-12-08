@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseContentTypes, searchContent } from "@/lib/meilisearch";
+import { logSearchCall } from "@/lib/search-log";
 
 // Server-side search proxy.
 //
@@ -38,22 +39,34 @@ export async function GET(request: Request) {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
   };
 
+  const page = parsePositiveInt(params.get("page"), 1);
+  const started = Date.now();
   try {
     const results = await searchContent(query, {
       locale,
       category: params.get("category") ?? undefined,
       contentTypes: parseContentTypes(params.get("type")),
       country: params.get("country") ?? undefined,
-      page: parsePositiveInt(params.get("page"), 1),
+      page,
       // Capped so a hand-crafted request cannot ask Meilisearch for the world.
       hitsPerPage: Math.min(parsePositiveInt(params.get("hitsPerPage"), 5), 50),
     });
 
+    // #39: metadata only — never the query (see lib/search-log.ts).
+    logSearchCall({ outcome: "ok", locale, hits: results.estimatedTotalHits, page, latencyMs: Date.now() - started });
     return NextResponse.json(results);
   } catch (error) {
     // Meilisearch being down or an index missing must not take the page with
     // it — the search box degrades to "no results" rather than throwing.
-    console.error("search failed", error);
+    // Logged by class name: a search error can quote the query.
+    logSearchCall({
+      outcome: "error",
+      locale,
+      hits: null,
+      page,
+      latencyMs: Date.now() - started,
+      errorClass: error instanceof Error ? error.name : typeof error,
+    });
     return NextResponse.json({ error: "search unavailable" }, { status: 502 });
   }
 }

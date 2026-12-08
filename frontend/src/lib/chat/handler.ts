@@ -137,6 +137,25 @@ function errorFields(err: unknown): Pick<ChatCallRecord, "errorClass" | "errorSt
   return { errorClass };
 }
 
+/**
+ * The whole prompt (#39): `input_tokens` is only what came after the last cache
+ * breakpoint, so a well-cached call looks almost free if it is read alone.
+ */
+export function promptTokens(usage: {
+  inputTokens: number;
+  cacheReadInputTokens?: number | null;
+  cacheCreationInputTokens?: number | null;
+}): number {
+  return usage.inputTokens + (usage.cacheReadInputTokens ?? 0) + (usage.cacheCreationInputTokens ?? 0);
+}
+
+const TOOL_CALL_BLOCKS = new Set(["tool_use", "server_tool_use", "mcp_tool_use"]);
+
+/** Tool calls in the answer, counted by block type only — the input is never read. */
+export function countToolCalls(content: readonly { type: string }[]): number {
+  return content.filter((block) => TOOL_CALL_BLOCKS.has(block.type)).length;
+}
+
 function isAbort(err: unknown, request: Request): boolean {
   return err instanceof Anthropic.APIUserAbortError || request.signal.aborted;
 }
@@ -302,6 +321,8 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
           ttftMs,
           stopReason,
           ...usage,
+          promptTokens: promptTokens(usage),
+          toolCalls: countToolCalls(message.content),
           requestId: stream.request_id,
         };
 

@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { ZodError } from 'zod';
 import { ScrapeError } from './utils/errors';
 import { logger } from './logger';
+import { trackRun } from './runs';
 import { runUnhcr } from './collectors/unhcr';
 import { runEurostat } from './collectors/eurostat';
 import { runScb } from './collectors/scb';
@@ -91,7 +92,7 @@ async function runOne(countryCode: string, name: string): Promise<void> {
   const global = GLOBAL_COLLECTORS[name];
   if (global) {
     logger.info({ collector: name }, 'Starting collector (global)');
-    await global();
+    await trackRun(name, null, global);
     logger.info({ collector: name }, 'Collector finished');
     return;
   }
@@ -108,7 +109,7 @@ async function runOne(countryCode: string, name: string): Promise<void> {
   const countrySpecific = COUNTRY_COLLECTORS[country.code]?.[name];
   if (countrySpecific) {
     logger.info({ collector: name, country: country.code }, 'Starting collector');
-    await countrySpecific();
+    await trackRun(name, country.code, countrySpecific);
     logger.info({ collector: name, country: country.code }, 'Collector finished');
     return;
   }
@@ -116,7 +117,7 @@ async function runOne(countryCode: string, name: string): Promise<void> {
   const shared = SHARED_COLLECTORS[name];
   if (shared) {
     logger.info({ collector: name, country: country.code }, 'Starting collector');
-    await shared(country);
+    await trackRun(name, country.code, () => shared(country));
     logger.info({ collector: name, country: country.code }, 'Collector finished');
     return;
   }
@@ -149,7 +150,7 @@ async function runAll(countryCode: string): Promise<void> {
   for (const [name, fn] of tasks) {
     try {
       logger.info({ collector: name, country: country.code }, 'Starting collector');
-      await fn();
+      await trackRun(name, GLOBAL_COLLECTORS[name] ? null : country.code, fn);
       logger.info({ collector: name, country: country.code }, 'Collector finished');
     } catch (err) {
       logger.error(
@@ -198,8 +199,9 @@ if (ONCE_MODE) {
       continue;
     }
 
+    const runCountry = GLOBAL_COLLECTORS[name] ? null : country.code;
     cron.schedule(schedule, () => {
-      fn().catch((err) =>
+      trackRun(name, runCountry, fn).catch((err) =>
         logger.error({ collector: name, ...failureDetail(err) }, 'Collector failed'),
       );
     });

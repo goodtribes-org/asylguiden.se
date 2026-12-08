@@ -296,9 +296,10 @@ describe('MCP tools', () => {
     for (const line of toolLines) {
       const entry = JSON.parse(line);
       assert.deepEqual(Object.keys(entry).filter((k) => !['level', 'time', 'pid', 'hostname', 'service', 'msg'].includes(k)).sort(), [
-        'durationMs',
         'event',
         'hits',
+        'latencyMs',
+        'locale',
         'status',
         'tool',
       ]);

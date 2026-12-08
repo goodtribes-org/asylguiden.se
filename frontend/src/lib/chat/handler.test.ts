@@ -6,7 +6,7 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import Anthropic from "@anthropic-ai/sdk";
 import { chatClient, chatModel, DEFAULT_MODEL, EFFORT, MAX_TOKENS, type ChatClient } from "./config.ts";
-import { handleChat, type ChatDeps } from "./handler.ts";
+import { countToolCalls, handleChat, promptTokens, type ChatDeps } from "./handler.ts";
 import { logChatCall, type ChatCallRecord } from "./log.ts";
 import { createChatProtection } from "./protection.ts";
 import { MAX_MESSAGE_CHARS, MAX_MESSAGES, MAX_REQUEST_BYTES, MAX_TOTAL_CHARS } from "./request.ts";
@@ -182,6 +182,9 @@ test("streams text deltas as SSE and ends with done", async () => {
   assert.equal(logs[0].inputTokens, 1200);
   assert.equal(logs[0].outputTokens, 42);
   assert.equal(logs[0].cacheReadInputTokens, 900);
+  // #39: the whole prompt is the sum of the three input fields, not input_tokens alone.
+  assert.equal(logs[0].promptTokens, 2100);
+  assert.equal(logs[0].toolCalls, 0);
   assert.equal(logs[0].stopReason, "end_turn");
   assert.equal(logs[0].model, "claude-test-model");
   assert.equal(logs[0].turns, 3);
@@ -546,4 +549,19 @@ test("the log carries no address, session id or conversation id — allowed or l
   const all = written.join("\n");
   assert.match(all, /"outcome":"limited"/);
   for (const secret of ["198.51.100.77", SID, "cccccccc"]) assert.ok(!all.includes(secret), secret);
+});
+
+test("#39: prompt size counts cache reads and writes, and tool calls are counted by block type only", () => {
+  assert.equal(promptTokens({ inputTokens: 10, cacheReadInputTokens: 5000, cacheCreationInputTokens: 300 }), 5310);
+  assert.equal(promptTokens({ inputTokens: 10, cacheReadInputTokens: null, cacheCreationInputTokens: undefined }), 10);
+  assert.equal(
+    countToolCalls([
+      { type: "text" },
+      { type: "mcp_tool_use" },
+      { type: "mcp_tool_result" },
+      { type: "server_tool_use" },
+      { type: "tool_use" },
+    ]),
+    3,
+  );
 });

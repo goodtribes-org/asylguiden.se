@@ -2,7 +2,8 @@ import { maskPii } from "../pii.ts";
 
 /**
  * Per-call log line for /api/chat (#25), under the logging decision of #29
- * (beslutslogg #20).
+ * (beslutslogg #20). What to compute from it, and where to look, is in
+ * docs/ops/matvarden.md (#39).
  *
  * METADATA ONLY, and that is the policy, not a placeholder: no message text, no
  * history, no answer, no system prompt, no SDK error message (an upstream error
@@ -41,6 +42,14 @@ export interface ChatCallRecord {
   outputTokens?: number;
   cacheReadInputTokens?: number | null;
   cacheCreationInputTokens?: number | null;
+  /**
+   * The whole prompt: input + cache reads + cache writes (#39). `inputTokens`
+   * alone is only the uncached remainder, so cost and cache-hit ratio must be
+   * computed from this, never from `inputTokens`.
+   */
+  promptTokens?: number;
+  /** Tool calls the model made in this answer (#26's MCP tools) — a count, never the arguments. */
+  toolCalls?: number;
   /** Number of turns sent — a count, not the turns. Absent when the body was not read. */
   turns?: number;
   /** Which #29 limit refused the call (outcome "limited"). */
@@ -56,7 +65,8 @@ export type ChatLogger = (record: ChatCallRecord) => void;
 
 const FIELDS: readonly (keyof ChatCallRecord)[] = [
   "outcome", "model", "servedModel", "fallback", "latencyMs", "ttftMs", "stopReason", "refusalCategory",
-  "inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens", "turns", "limit",
+  "inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens", "promptTokens", "toolCalls",
+  "turns", "limit",
   "budgetExhausted", "errorClass", "errorStatus", "requestId",
 ];
 

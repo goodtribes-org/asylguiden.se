@@ -38,6 +38,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [När en collector fallerar](ops/collector-fel.md) | Ett schemalagt hämtjobb har misslyckats |
 | [Databasmigreringar](ops/databasmigrering.md) | Konto-/bokmärkesdatabasen ska ändras, eller frontend loggar `[db-migrate] ERROR:` |
 | [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md) | Vad chatten sparar och loggar, gränserna, statistiken över avböjda svar och akutämnen |
+| [Mätvärden: var man tittar](ops/matvarden.md) | Något verkar fel: chattkostnad, nollträffar, en collector som tystnat, innehåll som väntar på granskning |
 
 ## Bakgrund
 
