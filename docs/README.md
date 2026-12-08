@@ -1,6 +1,6 @@
 # Dokumentation för asylguiden.se
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #42, #41)
 
 Den här katalogen är till för de som **förvaltar** sajten — redaktörer, volontärer
 och den som har driftansvar en vanlig tisdag. Den är inte en kodmanual: där koden
@@ -39,6 +39,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [När en collector fallerar](ops/collector-fel.md) | Ett schemalagt hämtjobb har misslyckats |
 | [Databasmigreringar](ops/databasmigrering.md) | Konto-/bokmärkesdatabasen ska ändras, eller frontend loggar `[db-migrate] ERROR:` |
 | [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md) | Vad chatten sparar och loggar, gränserna, statistiken över avböjda svar och akutämnen |
+| [Användningsstatistik och nollträffsrapport](ops/anvandningsstatistik.md) | Vilka guider och steg som läses, vilka sökningar som inte hittar något — underlag för innehållsprioritering |
 
 ## Bakgrund
 

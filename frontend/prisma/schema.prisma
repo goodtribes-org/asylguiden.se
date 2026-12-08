@@ -167,3 +167,25 @@ model ChatStat {
 
   @@id([day, kind, category])
 }
+
+/// Aggregated site usage (#41, beslutslogg #21): a count per ISO week (its
+/// Monday, UTC), kind, locale, subject and detail. A counter, never an event
+/// row — there is no table with one row per visit, and nothing here relates to
+/// User. Never text, IP, user agent, user, session or time finer than a week.
+/// See frontend/src/lib/analytics.ts for what each kind's subject/detail are.
+model UsageStat {
+  /// Monday of the ISO week, UTC.
+  week    DateTime @db.Date
+  /// "guide_view" | "step_view" | "search" | "search_zero"
+  kind    String
+  /// One of the site's locales.
+  locale  String
+  /// guide_view/step_view: Strapi documentId of the guide. search_zero: a
+  /// life-area slug, "uncategorized" or "withheld" (PII). search: "".
+  subject String
+  /// step_view: guide.step.key. Otherwise "".
+  detail  String
+  count   Int      @default(0)
+
+  @@id([week, kind, locale, subject, detail])
+}
