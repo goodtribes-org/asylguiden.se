@@ -168,7 +168,7 @@ model ChatStat {
   @@id([day, kind, category])
 }
 
-/// Aggregated site usage (#41, beslutslogg #23): a count per ISO week (its
+/// Aggregated site usage (#41, beslutslogg #21): a count per ISO week (its
 /// Monday, UTC), kind, locale, subject and detail. A counter, never an event
 /// row — there is no table with one row per visit, and nothing here relates to
 /// User. Never text, IP, user agent, user, session or time finer than a week.

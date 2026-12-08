@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Anonymous usage counting for a guide page (#41, beslutslogg #23): one
+ * Anonymous usage counting for a guide page (#41, beslutslogg #21): one
  * "guide viewed" and, per step, "this step scrolled into view". Renders nothing.
  *
  *  - Same-origin only (/api/analytics), never a third party.

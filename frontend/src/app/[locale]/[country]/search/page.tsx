@@ -53,7 +53,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
       searchResults = null;
     }
 
-    // Anonymous counters (#41, beslutslogg #23): "a search was made" and, if it
+    // Anonymous counters (#41, beslutslogg #21): "a search was made" and, if it
     // found nothing, under which life area — never the query. The query is read
     // in memory only, PII-checked first (lib/analytics.ts). First page only, so
     // paging through results does not count the same search twice; skipped for

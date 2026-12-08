@@ -3,7 +3,7 @@ import { beaconRows, foreignOrigin, skipCounting } from "@/lib/analytics";
 import { recordUsage } from "@/lib/analytics-db";
 import { createKeyedLimiter } from "@/lib/rate-limit";
 
-// Guide-page usage beacon (#41, beslutslogg #23): counts a guide view and the
+// Guide-page usage beacon (#41, beslutslogg #21): counts a guide view and the
 // steps that scrolled into view. Aggregated on arrival — nothing is stored per
 // request.
 //

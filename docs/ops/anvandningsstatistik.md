@@ -4,7 +4,7 @@
 
 Vad sajten räknar om hur den används, och hur man tar fram underlag för
 innehållsprioritering — framför allt **vilka sökningar som inte hittar något**.
-Beslutet och de bortvalda alternativen står i [beslutsloggen, #23](../beslutslogg.md).
+Beslutet och de bortvalda alternativen står i [beslutsloggen, #21](../beslutslogg.md).
 Den publika texten för läsarna är `/<språk>/privacy` (`privacy.usage*` i
 `frontend/messages/*.json`) — **ändras något här, ändra texten där i samma PR.**
 

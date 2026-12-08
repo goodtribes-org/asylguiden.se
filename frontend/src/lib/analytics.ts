@@ -1,5 +1,5 @@
 /**
- * Privacy-respecting usage statistics (#41, beslutslogg #23).
+ * Privacy-respecting usage statistics (#41, beslutslogg #21).
  *
  * What is counted, and nothing else:
  *  - guide_view   a guide page was opened           subject = guide documentId
@@ -135,7 +135,7 @@ function words(text: string): string[] {
  *  4. Otherwise "uncategorized".
  *
  * Keyword matching undercounts by design: it only finds areas we already have
- * names for. That is the price of not storing the text (beslutslogg #23).
+ * names for. That is the price of not storing the text (beslutslogg #21).
  */
 export function zeroHitSubject(query: string, filter: string | undefined, areas: LifeArea[]): string {
   if (detectPii(query).length > 0) return WITHHELD;

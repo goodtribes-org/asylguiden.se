@@ -348,7 +348,7 @@ logg som redan skrivits inte går att ta tillbaka.
   helt boende). Kräva inloggning för chatten (en tröskel just för dem som är mest
   osäkra på om det är säkert att fråga).
 
-### 23. Användningsstatistik: egna räknare per vecka, aldrig text, aldrig en identifierare
+### 21. Användningsstatistik: egna räknare per vecka, aldrig text, aldrig en identifierare
 
 **Gäller** (#41, `frontend/src/lib/analytics.ts`, [Användningsstatistik och nollträffsrapport](ops/anvandningsstatistik.md))
 *Numret kan behöva ändras: öppna PR:er kan ha 21–22.*
