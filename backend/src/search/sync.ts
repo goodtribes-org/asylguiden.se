@@ -233,7 +233,7 @@ const pending = new Map<string, Promise<void>>();
  * fails with "Transaction query already complete" when the transaction ends
  * mid-sync — and it would read uncommitted rows besides.
  */
-function afterCommit(strapi: Core.Strapi, fn: () => void): void {
+export function afterCommit(strapi: Core.Strapi, fn: () => void): void {
   if (!strapi.db.inTransaction()) {
     fn();
     return;

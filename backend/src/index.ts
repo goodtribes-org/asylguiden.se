@@ -8,6 +8,7 @@ import {
   configureModerationQueue,
   registerCommunityTipModeration,
 } from './api/community-tip/moderation';
+import { registerPublishJobHooks } from './jobs/hooks';
 
 /**
  * Locales the site serves, mirroring frontend/src/i18n/routing.ts.
@@ -458,6 +459,8 @@ export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     // Publish = approve; pending/rejected = unpublished (#36).
     registerCommunityTipModeration(strapi);
+    // Publish/unpublish/delete queue translation and indexing jobs (#12).
+    registerPublishJobHooks(strapi);
   },
 
   /**
