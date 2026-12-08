@@ -1,18 +1,26 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { Bookmark } from "@/types";
+import type { SavedItem } from "@/types";
 
+type ItemType = SavedItem["itemType"];
+
+/**
+ * The signed-in user's saved items (#33), keyed on Strapi documentId.
+ * `signedIn` is false until /api/bookmarks answers with a session.
+ */
 export function useBookmarks() {
-  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const [items, setItems] = useState<SavedItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
 
-  const fetchBookmarks = useCallback(async () => {
+  const fetchItems = useCallback(async () => {
     try {
-      const res = await fetch("/api/bookmarks");
+      const res = await fetch("/api/bookmarks", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        setBookmarks(data.bookmarks);
+        setItems(data.items);
+        setSignedIn(true);
       }
     } catch {
       // Not logged in or error
@@ -22,37 +30,37 @@ export function useBookmarks() {
   }, []);
 
   useEffect(() => {
-    fetchBookmarks();
-  }, [fetchBookmarks]);
+    fetchItems();
+  }, [fetchItems]);
 
   const isBookmarked = useCallback(
-    (articleId: number) => bookmarks.some((b) => b.strapiArticleId === articleId),
-    [bookmarks]
+    (itemType: ItemType, documentId: string) =>
+      items.some((b) => b.itemType === itemType && b.documentId === documentId),
+    [items]
   );
 
   const toggleBookmark = useCallback(
-    async (articleId: number) => {
-      if (isBookmarked(articleId)) {
-        await fetch(`/api/bookmarks?articleId=${articleId}`, {
-          method: "DELETE",
-        });
-        setBookmarks((prev) =>
-          prev.filter((b) => b.strapiArticleId !== articleId)
-        );
+    async (itemType: ItemType, documentId: string) => {
+      if (isBookmarked(itemType, documentId)) {
+        const params = new URLSearchParams({ itemType, documentId });
+        const res = await fetch(`/api/bookmarks?${params}`, { method: "DELETE" });
+        if (res.ok) {
+          setItems((prev) => prev.filter((b) => !(b.itemType === itemType && b.documentId === documentId)));
+        }
       } else {
         const res = await fetch("/api/bookmarks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ strapiArticleId: articleId }),
+          body: JSON.stringify({ itemType, documentId }),
         });
         if (res.ok) {
           const data = await res.json();
-          setBookmarks((prev) => [...prev, data.bookmark]);
+          setItems((prev) => [...prev, data.item]);
         }
       }
     },
     [isBookmarked]
   );
 
-  return { bookmarks, isLoading, isBookmarked, toggleBookmark };
+  return { items, isLoading, signedIn, isBookmarked, toggleBookmark };
 }

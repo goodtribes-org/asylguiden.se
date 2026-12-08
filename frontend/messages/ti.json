@@ -1,0 +1,382 @@
+{
+  "common": {
+    "siteName": "[TODO] Asylguiden",
+    "siteDescription": "[TODO] Information och vägledning för asylsökande i Sverige",
+    "home": "[TODO] Hem",
+    "articles": "[TODO] Artiklar",
+    "categories": "[TODO] Kategorier",
+    "guides": "መምርሒታት",
+    "concepts": "ቃላት",
+    "search": "[TODO] Sök",
+    "login": "[TODO] Logga in",
+    "register": "[TODO] Registrera",
+    "logout": "[TODO] Logga ut",
+    "profile": "[TODO] Profil",
+    "bookmarks": "[TODO] Bokmärken",
+    "language": "[TODO] Språk",
+    "readMore": "[TODO] Läs mer",
+    "backToHome": "[TODO] Tillbaka till startsidan",
+    "loading": "[TODO] Laddar...",
+    "error": "[TODO] Något gick fel",
+    "noResults": "[TODO] Inga resultat hittades",
+    "minuteRead": "[TODO] {count} min läsning",
+    "showAll": "[TODO] Visa alla",
+    "faq": "[TODO] Vanliga frågor",
+    "skipToContent": "ናብ ትሕዝቶ ኺድ",
+    "menu": "ዝርዝር",
+    "changeLanguage": "ቋንቋ ቐይር",
+    "chat": "ሕተት"
+  },
+  "home": {
+    "heroTitle": "[TODO] Välkommen till Asylguiden",
+    "heroSubtitle": "[TODO] Din guide till information om asylprocessen, rättigheter och vardagsliv i Sverige",
+    "searchPlaceholder": "[TODO] Sök efter information...",
+    "featuredGuides": "[TODO] Utvalda guider",
+    "allCategories": "[TODO] Alla kategorier"
+  },
+  "article": {
+    "relatedArticles": "[TODO] Relaterade artiklar",
+    "source": "[TODO] Källa",
+    "lastUpdated": "[TODO] Senast uppdaterad",
+    "difficulty": "[TODO] Svårighetsgrad",
+    "beginner": "[TODO] Nybörjare",
+    "intermediate": "[TODO] Medel",
+    "advanced": "[TODO] Avancerad",
+    "bookmark": "[TODO] Spara",
+    "bookmarked": "[TODO] Sparad",
+    "shareArticle": "[TODO] Dela artikel"
+  },
+  "category": {
+    "articlesInCategory": "[TODO] Artiklar i {category}",
+    "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "መምርሒታት",
+    "intro": "ስጉምቲ ብስጉምቲ ብልሙዳት መስርሕታት: ናበይ ከም እትኸይድ፡ እንታይ ሒዝካ ከም እትኸይድን ብኸመይ ስርዓትን።",
+    "noGuides": "ገና መምርሒታት የለዉን።",
+    "steps": "ስጉምቲ ብስጉምቲ",
+    "stepNumber": "ስጉምቲ {number}",
+    "totalTime": "ጠቕላላ ግዜ: {time}",
+    "authority": "ትካል",
+    "bring": "ሒዝካ ኺድ",
+    "estimatedTime": "ግዜ",
+    "cost": "ዋጋ",
+    "phone": "ተሌፎን",
+    "interpreterAvailable": "ተርጓሚ ይርከብ",
+    "action": "ናብ ኤሌክትሮኒካዊ ኣገልግሎት ወይ ቆጸራ ኺድ",
+    "requires": "ቅድም እዚ ግበር",
+    "requiresStep": "ስጉምቲ {number}: {title}",
+    "prerequisiteGuides": "ቅድሚ ምጅማርካ",
+    "prerequisiteGuidesIntro": "እዚ መምርሒ እዚ ነዚ ድሮ ከም ዝገበርካዮ ይግምት:",
+    "warning": "ኣገዳሲ",
+    "print": "ሕተም ወይ ከም PDF ዓቅብ"
+  },
+  "concept": {
+    "title": "ቃላት",
+    "intro": "ኣብ {country} ዘጋጥሙኹም ቃላትን ኣገላልጻታትን፡ ብመብርሂ።",
+    "noConcepts": "ገና ዝኾነ ቃል የለን።",
+    "letters": "ናብ ፊደል ኺድ",
+    "explanation": "እንታይ እዩ",
+    "whyYouNeedIt": "ስለምንታይ የድልየኩም",
+    "related": "ዝተተሓሓዙ ቃላት",
+    "readMore": "ብዛዕባ {term} ተወሳኺ ኣንብብ",
+    "allConcepts": "ኩሎም ቃላት"
+  },
+  "search": {
+    "title": "[TODO] Sökresultat",
+    "placeholder": "[TODO] Sök efter artiklar, guider och information...",
+    "resultsFor": "[TODO] Resultat för \"{query}\"",
+    "noResults": "[TODO] Inga resultat för \"{query}\"",
+    "tryDifferent": "[TODO] Försök med andra sökord",
+    "filterByCategory": "[TODO] Filtrera efter kategori",
+    "allCategories": "[TODO] Alla kategorier",
+    "types": {
+      "article": "[TODO] Artikel",
+      "guide": "[TODO] Guide",
+      "step": "[TODO] Steg i en guide",
+      "concept": "[TODO] Begrepp",
+      "authority": "[TODO] Myndighet",
+      "faq": "[TODO] Vanlig fråga",
+      "community-tip": "ምኽሪ ካብ ተጠቀምቲ"
+    },
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "ምድላይ ኣጽሪ",
+    "searching": "ይደሊ ኣሎ…",
+    "resultCount": "{count, plural, one {# ውጽኢት} other {# ውጽኢታት}}",
+    "unavailable": "ምድላይ ሕጂ ኣይሰርሕን ዘሎ",
+    "unavailableHint": "እዚ ማለት እቲ ሓበሬታ የለን ማለት ኣይኮነን። ድሕሪ ቁሩብ እዋን ደጊምካ ፈትን፣ ወይ ኣብ ምድባት ርአ።",
+    "pagination": "ገጻት ውጽኢት ምድላይ"
+  },
+  "auth": {
+    "loginTitle": "[TODO] Logga in",
+    "registerTitle": "[TODO] Skapa konto",
+    "email": "[TODO] E-post",
+    "password": "[TODO] Lösenord",
+    "confirmPassword": "[TODO] Bekräfta lösenord",
+    "name": "[TODO] Namn",
+    "loginButton": "[TODO] Logga in",
+    "registerButton": "[TODO] Skapa konto",
+    "noAccount": "[TODO] Har du inget konto?",
+    "hasAccount": "[TODO] Har du redan ett konto?",
+    "orContinueWith": "[TODO] Eller fortsätt med",
+    "invalidCredentials": "[TODO] Felaktig e-post eller lösenord",
+    "passwordMismatch": "[TODO] Lösenorden matchar inte",
+    "emailRequired": "[TODO] E-post krävs",
+    "passwordRequired": "[TODO] Lösenord krävs",
+    "passwordMinLength": "[TODO] Lösenordet måste vara minst 8 tecken"
+  },
+  "bookmarks": {
+    "title": "[TODO] Mina bokmärken",
+    "empty": "[TODO] Du har inga sparade artiklar ännu",
+    "emptyDescription": "[TODO] Klicka på bokmärkesikonen på en artikel för att spara den här",
+    "loginRequired": "[TODO] Du måste vara inloggad för att spara bokmärken"
+  },
+  "profile": {
+    "title": "[TODO] Min profil",
+    "preferredLanguage": "[TODO] Föredraget språk",
+    "savedArticles": "[TODO] Sparade artiklar"
+  },
+  "footer": {
+    "disclaimer": "[TODO] Asylguiden är en informationstjänst och ersätter inte juridisk rådgivning. Kontakta alltid Migrationsverket eller en juridisk rådgivare för ditt specifika ärende.",
+    "usefulLinks": "[TODO] Användbara länkar",
+    "migrationsverket": "[TODO] Migrationsverket",
+    "socialStyrelsen": "[TODO] Socialstyrelsen",
+    "arbetsformedlingen": "[TODO] Arbetsförmedlingen",
+    "skatteverket": "[TODO] Skatteverket",
+    "aboutUs": "[TODO] Om oss",
+    "contact": "[TODO] Kontakt",
+    "privacyPolicy": "[TODO] Integritetspolicy",
+    "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "ሃገር",
+    "change": "ሃገር ቀይር",
+    "notCoveredTitle": "ገና {country} ኣይሸፈንናን",
+    "notCoveredBody": "Asylguiden ገና ን{country} ዝኸውን ትሕዝቶ የብሉን። ሕጂ ሓበሬታ ዘሎ ንዚኦም እዩ፦"
+  },
+  "faq": {
+    "title": "[TODO] Vanliga frågor",
+    "intro": "[TODO] Korta svar på frågor som många har. Svaren ersätter inte juridisk rådgivning.",
+    "otherQuestions": "[TODO] Övriga frågor",
+    "noFaqs": "[TODO] Det finns inga vanliga frågor ännu."
+  },
+  "emergencyBanner": {
+    "label": "[TODO] Viktig information",
+    "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
+    "dismiss": "[TODO] Dölj meddelandet"
+  },
+  "emergencyNumbers": {
+    "title": "ቁጽርታት ህጹጽ ረድኤት"
+  },
+  "community": {
+    "title": "ምኽርታት ካብ ካልኦት ተጠቀምቲ",
+    "notOfficial": "እዚኦም ካብ ካልኦት ተጠቀምቲ ዝተኻፈሉ ተሞክሮታት እዮም፣ ወግዓዊ ሓበሬታ ኣይኮኑን። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስቲ ትካል ኣረጋግጽ።",
+    "empty": "ብዛዕባ እዚ መምርሒ ክሳብ ሕጂ ምኽሪ የለን።",
+    "appliesToStep": "ብዛዕባ ስጉምቲ {number}: {title}",
+    "form": {
+      "heading": "ምኽሪ ኣካፍል",
+      "moderationNotice": "ምኽርኻ ቅድሚ ምርኣዩ ብኣዳላዊ ይምርመር። እዚ ቍሩብ መዓልታት ክወስድ ይኽእል፣ ኩሉ ምኽሪ ድማ ኣይሕተምን። ስምካ ፈጺሙ ኣይርአን።",
+      "privacyWarning": "ካልኦት ዝጸሓፍካዮ ከንብቡ ይኽእሉ እዮም። ናይ ውልቂ ቍጽሪ፣ ቍጽሪ ፋይል፣ ቍጽሪ ተሌፎን፣ ኣድራሻ ወይ ስም ሰራሕተኛ ፋይልካ ወይ ካልእ ሰብ ኣይትጽሓፍ።",
+      "stepLabel": "እዚ ምኽሪ ብዛዕባ ኣየናይ ስጉምቲ እዩ?",
+      "wholeGuide": "ብምሉኡ መምርሒ",
+      "bodyLabel": "ምኽርኻ",
+      "submit": "ምኽሪ ስደድ",
+      "submitting": "ይስደድ ኣሎ…",
+      "success": "የቐንየለይ! ምኽርኻ ተሰዲዱ ኣሎ፣ ቅድሚ ምርኣዩ ድማ ክምርመር እዩ።",
+      "error": "ምኽሪ ክስደድ ኣይከኣለን። በጃኻ ጸኒሕካ ደጊምካ ፈትን።",
+      "rateLimited": "ኣብ ሓጺር ግዜ ብዙሓት ምኽርታት ሰዲድካ። በጃኻ ጸኒሕካ ደጊምካ ፈትን።",
+      "loginPrompt": "ብዛዕባ እዚ መምርሒ ምኽሪ ከተካፍል ትደሊ ዶ?",
+      "loginLink": "እቶ",
+      "tooShort": "እንተወሓደ {min} ፊደላት ጸሓፍ።",
+      "tooLong": "ምኽሪ ካብ {max} ፊደላት ክበዝሕ የብሉን።",
+      "pii": {
+        "heading": "ውልቃዊ ሓበሬታ ዝጸሓፍካ ይመስል:",
+        "why": "ካልኦት ምኽርኻ ከንብቡ ይኽእሉ እዮም። ከምዚ ዝኣመሰለ ሓበሬታ ንዓኻ ወይ ንኻልእ ሰብ ንምርካብ ክውዕል ይኽእል፣ ንሓደ ኣብ መስርሕ ዑቕባ ዘሎ ሰብ ድማ ሓደገኛ ክኸውን ይኽእል።",
+        "willMask": "በጃኻ ጽሑፍ ቀይሮ። ብዘየገድስ እንተ ሰዲድካዮ፣ ቅድሚ ምኽሪ ምዕቋሩ ነዚ ሓበሬታ ክንሓብኦ ኢና።",
+        "kinds": {
+          "personalNumber": "ናይ ውልቂ ቍጽሪ ወይ ቍጽሪ ምውህሃድ",
+          "caseNumber": "ቍጽሪ ጉዳይ ወይ ፋይል",
+          "phone": "ቍጽሪ ተሌፎን",
+          "email": "ኣድራሻ ኢመይል",
+          "address": "ኣድራሻ"
+        }
+      }
+    },
+    "report": {
+      "button": "ብዛዕባ እዚ ምኽሪ ሓብር",
+      "confirm": "ብዛዕባ እዚ ምኽሪ ክትሕብር ትደሊ ዶ? ኣዳላዊ ክሳብ ዝምርምሮ ብቕጽበት ይሕባእ።",
+      "done": "የቐንየለይ። ምኽሪ ኣዳላዊ ክሳብ ዝምርምሮ ተሓቢኡ ኣሎ።",
+      "login": "ብዛዕባ ምኽሪ ንምሕባር እቶ።",
+      "error": "ሓበሬታ ክስደድ ኣይከኣለን። በጃኻ ጸኒሕካ ደጊምካ ፈትን።"
+    }
+  },
+  "trust": {
+    "verified": {
+      "label": "ምስ ምንጩ ተረጋጊጹ",
+      "meaning": "ሰብ ነዚ ሓበሬታ ምስ ምንጩ ኣረጋጊጽዎ እዩ።"
+    },
+    "needsReview": {
+      "label": "ምርግጋጽ የድልዮ",
+      "meaning": "እዚ ሓበሬታ ንነዊሕ እዋን ምስ ምንጩ ኣይተረጋገጸን። ብጥንቃቐ ኣንብቦን ናብ ምንጩ ዝወስድ መላግቦ ተኸተልን።"
+    },
+    "community": {
+      "label": "ኣብ ተመሳሳሊ ኩነታት ዘለዉ ካልኦት ይነግሩ",
+      "meaning": "እዚ ካብ ካልኦት ተጠቀምቲ እዩ፡ ካብ መንግስታዊ ኣካል ኣይኮነን። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስ ምንጩ ኣረጋግጽ።"
+    },
+    "machineDraft": {
+      "label": "ብማሽን ዝተተርጎመ፡ ዘይተገምገመ",
+      "meaning": "እዚ ጽሑፍ ብኣውቶማቲክ ተተርጒሙ እዩ፡ ሰብ ድማ ኣይገምገሞን። ጌጋታት ክህልዎ ይኽእል — ምስ ምንጩ ኣረጋግጽ።"
+    },
+    "lastVerified": "ናይ መወዳእታ ምርግጋጽ:",
+    "notVerified": "ኣይተረጋገጸን",
+    "source": "ምንጪ:",
+    "helpful": "{count, plural, one {# ሰብ ጠቒምዎ} other {# ሰባት ጠቒምዎም}}"
+  },
+  "privacy": {
+    "title": "ፖሊሲ ብሕትውና",
+    "intro": "እዚ ገጽ ኣብ ቻት Asylguiden ዝጸሓፍካዮ እንታይ ከም ዝኸውን፡ ነቲ መርበብ ክትጥቀመሉ ከለኻ እንታይ ከም እንቖጽር፡ እንታይ ከም እንዕቅብን ስለምንታይን ይገልጽ። ብዝተኻእለ መጠን ቀሊል ጌርና ጸሒፍናዮ ኣለና።",
+    "chatHeading": "ቻት",
+    "sentHeading": "እቲ ዝጸሓፍካዮ እንታይ ይኸውን",
+    "sent": "ሕቶ ክትሓትት ከለኻ፡ ምስቶም ኣብ ሓደ ዘተ ዝነበሩ ቅድሚኡ ሕቶታትን መልስታትን ሓቢሩ ናብ ሰርቨርና፡ ድሕሪኡ ናብ Anthropic ይለኣኽ። Anthropic ነቲ Claude ዝበሃል ኣገልግሎት AI ዝሰርሕ ኣመሪካዊ ትካል እዩ። ነቲ መልሲ ዝጽሕፎ AI ናይ Anthropic እዩ። Anthropic ነቲ ጽሑፍ ብመሰረት ናይ ንግዲ ዓማዊል ውዕላቱ ይሕዞ። ንሕና ኣብኡ ቁጽጽር የብልናን፡ ስለዚ ደገ ዘሎ ኣገልግሎት እንተ ኣንበቦ ዘይጸገመካ ጥራይ ጽሓፍ።",
+    "storedHeading": "እንታይ ንዕቅብ",
+    "stored": "ሕቶታትካ ወይ መልስታት ኣይንዕቅብን ኢና። ሰርቨርና ነቲ ጽሑፍ ንምስጋሩ ጥራይ ይጥቀመሉ፡ መልሲ ምስ ተወድአ ድማ ይርስዖ። ናይ ዘተታት ዳታቤዝ የብልናን፡ ስለዚ ንዝኾነ ሰብ ዝኾነ ዘተ ክንህብ ኣይንኽእልን።",
+    "historyHeading": "ታሪኽካ",
+    "history": "እቲ ዘተ ኣብ ብራውዘርካ ጥራይ፡ ኣብቲ ትዕልለሉ ዘለኻ ታብ ይዕቀብ። ነቲ ታብ ምስ ዓጸኻዮ ይጠፍእ። ብመልጎም «ታሪኸይ ደምስስ» ኣብ ዝደለኻዮ እዋን ክትድምስሶ ትኽእል ኢኻ። ኣብ ጥቓና ዝድምሰስ ቅዳሕ የለን።",
+    "logsHeading": "ቴክኒካዊ መዝገባት",
+    "logs": "እቲ ኣገልግሎት ንኽሰርሕ፡ ብዛዕባ ነፍሲ ወከፍ ሕቶ ቴክኒካዊ ሓበሬታ ንምዝግብ፡ መዓስ ከም ዝመጸ፡ መልሲ ክንደይ ግዜ ከም ዝወሰደ፡ ዓቐኑን ጌጋ እንተ ኣጋጢሙን። እቶም መዝገባት ዝጸሓፍካዮ፡ እቲ መልሲ ወይ ኣድራሻ IP ፈጺሞም ኣይሓዙን። ነቲ ሳይት ዘመሓድሩ ሰባት ጥራይ እዮም ከንብብዎም ዝኽእሉ።",
+    "limitsHeading": "ካብ ብዘይግቡእ ምጥቃም ምክልኻል",
+    "limits": "ዝኾነ ሰብ ነቲ ኣገልግሎት ከይጽዕኖ፡ ካብ ሓደ ብራውዘርን ሓደ ኣድራሻ መርበብን ክንደይ ሕቶታት ከም ዝመጹ ንቖጽር። እዚ ኣብ ዝኽሪ ሰርቨር ጥራይ፡ እንተበዝሐ ንውሑዳት ሰዓታት ይኸውን፡ ፈጺሙ ድማ ኣይዕቀብን። ንዕኡ ጥራይ ዘድሊ ንእሽቶ cookie ንጥቀም። ብዛዕባኻ ዝኾነ ነገር ዘይኮነስ ብዕድል ዝተመርጸ ቁጽሪ ጥራይ ይሕዝ፡ ብራውዘርካ ምስ ዓጸኻዮ ድማ ይጠፍእ። ኣብ ሓጺር ግዜ ብዙሕ ሕቶታት እንተ ሓቲትካ፡ ቁሩብ ክትጽበ ኣለካ — ንሓዋሩ ፈጺምካ ኣይክትዕገትን ኢኻ።",
+    "statsHeading": "ስታቲስቲክስ",
+    "stats": "መዓልታዊ፡ እቲ AI ክንደይ ሕቶታት ክምልሶም ከም ዘይከኣለ፡ ክንደይ ድማ ብዛዕባ ህጹጽ ኣርእስታት ከም ዓመጽ ወይ ሕማም ከም ዝነበሩ ንቖጽር። ቁጽርን ኣርእስትን ጥራይ ኢና እንዕቅብ፡ ዝኾነ ሰብ ዝጸሓፎ ፈጺሙ ኣይንዕቅብን። እዞም ቁጽርታት ኣብቲ ሳይት ዝጎደለ ሓበሬታ የርእዩና።",
+    "adviceHeading": "ውልቃዊ ሓበሬታ ኣይትጽሓፍ",
+    "advice": "መልሲ ንምርካብ ስምካ፡ ውልቃዊ ቁጽሪ (personnummer)፡ ቁጽሪ ፋይልካ ወይ ኣድራሻኻ ክትጽሕፍ ኣየድልየካን። ኣብ ክንዲ ስምካ «ኣነ» ጽሓፍ። ከምዚ ዝበለ እንተ ጸሓፍካ ኣይንዕቅቦን፡ ግን ናብቲ ኣገልግሎት AI ይለኣኽ።",
+    "usageHeading": "ብዛዕባ ኣጠቓቕማ እቲ መርበብ ዝምልከት ስታቲስቲክስ",
+    "usageIntro": "ኣየኖት መምርሒታት ከም ዝሕግዙን ኣየናይ ሓበሬታ ከም ዝጎድልን ክንፈልጥ ንደሊ። ስለዚ ገለ ነገራት ንቖጽር – ግን ቁጽሪ ጥራይ፡ መን ምዃኑ ፈጺሙ ኣይኮነን። ነዚ ኣገልግሎት ስታቲስቲክስ ካልእ ትካል፡ መከታተሊ ወይ ኩኪ ኣይንጥቀምን ኢና።",
+    "usageCountedHeading": "እንታይ ንቖጽር",
+    "usageCounted": "ነፍሲ ወከፍ መምርሒ ክንደይ ግዜ ከም ዝኽፈት፡ ነፍሲ ወከፍ ስጉምቲ ናይ መምርሒ ድማ ክንደይ ግዜ ኣብ ስክሪን ከም ዝረአ። ክንደይ ምድላያት ከም ዝግበሩን ክንደይ ካብኣቶም ገለ ከም ዘይረኸቡን። ኩሉ ብሰሙንን ብቋንቋን ይቑጸር። ቁጽሪ ጥራይ ኢና እንዕቅብ፡ ንኣብነት «እቲ ብዛዕባ ፍቓድ መንበሪ ዝምልከት መምርሒ ኣብዚ ሰሙን 120 ግዜ ብዓረብኛ ተኸፊቱ»።",
+    "usageSearchHeading": "ምድላያትካ",
+    "usageSearch": "ኣብ ሳጹን ምድላይ ዝጸሓፍካዮ ፈጺምና ኣይንዕቅቦን ኢና። ሓደ ምድላይ ገለ ምስ ዘይረክብ፡ እቲ ሰርቨር ነቲ ጽሑፍ ከይዓቀቦ ይርእዮ፡ ብዛዕባ እንታይ ኣርእስቲ ምዃኑ ንምፍላጥ፡ ንኣብነት ስራሕ ወይ መንበሪ። እቲ ኣርእስቲ ጥራይ ይቑጸር። እቲ ምድላይ ቁጽሪ መንነት፡ ቁጽሪ ፋይል፡ ቁጽሪ ተሌፎን ወይ ኣድራሻ ዝመስል እንተሓዚ፡ ብዘይ ኣርእስቲ ይቑጸር።",
+    "usageNeverHeading": "ፈጺምና ዘይንዕቅቦ",
+    "usageNever": "ኣድራሻ IP የለን፡ ብዛዕባ መርበብ-ሓበሬታኻ ወይ ተሌፎንካ ዝኾነ ነገር የለን፡ መለለዪ የለን፡ ንበጻሕትኻ ዘራኽብ ነገር የለን። ብዛዕባ መን ምዃንካ ዝኾነ ነገር የለን – ኣትዩ እንተሎኻ እውን። ስለዚ ሓደ ሰብ እንታይ ከም ዘንበበ ወይ ከም ዝደለየ ዝኾነ ሰብ ክርኢ ኣይክእልን እዩ፡ ንሕና እውን።",
+    "usageOptOutHeading": "ክትቁጸር እንተዘይደሊኻ",
+    "usageOptOut": "ኣብ መርበብ-ሓበሬታኻ «Do Not Track» ወይ «Global Privacy Control» እንተወሊዕካ፡ ካባኻ ዝኾነ ነገር ኣይንቖጽርን ኢና።",
+    "emergency": "ኣብ ሓደጋ ዲኻ ዘለኻ? ናብ 112 ደውል።",
+    "chat": {
+      "notice": "ስምካ፡ ውልቃዊ ቁጽሪ፡ ቁጽሪ ፋይል ወይ ኣድራሻኻ ኣይትጽሓፍ። ዝጸሓፍካዮ ንኽምለስ ናብ ኣገልግሎት AI (Anthropic) ይለኣኽ። ንሕና ኣይንዕቅቦን።",
+      "readMore": "ነቲ ዝጸሓፍካዮ ብኸመይ ከም እንሕዞ",
+      "rateLimited": "ኣብ ሓጺር ግዜ ብዙሕ ሕቶታት ሓቲትካ። በጃኻ ቁሩብ ተጸበ እሞ እንደገና ፈትን።",
+      "conversationLimit": "እዚ ዘተ ናብ ዝለዓለ ንውሓቱ በጺሑ። ንምቕጻል ሓድሽ ዘተ ጀምር።",
+      "startOver": "ሓድሽ ዘተ ጀምር",
+      "deleteHistory": "ታሪኸይ ደምስስ",
+      "historyDeleted": "ታሪኽካ ተደምሲሱ።"
+    }
+  },
+  "progress": {
+    "summary": "ካብ {total} ስጉምትታት {done} ተዛዚሞም",
+    "progressLabel": "ዝዛዘምካዮም ስጉምትታት",
+    "privateNote": "ኣየኖት ስጉምትታት ከም ዘመልከትካ ንስኻ ጥራይ ኢኻ ትርእዮ።",
+    "myPaths": "መገድታተይ",
+    "saveFailed": "ክዕቀብ ኣይከኣለን። በጃኻ እንደገና ፈትን።",
+    "markDone": "ተዛዚሙ",
+    "pathsTitle": "መገድታተይ",
+    "pathsIntro": "ዝጀመርካዮም መምርሒታትን ክሳብ ክንደይ ከም ዝበጻሕካን።",
+    "pathsEmpty": "ክሳብ ሕጂ ዝተዛዘመ ስጉምቲ ኣይመልከትካን።",
+    "remaining": "ዝተረፉ ስጉምትታት: {count}",
+    "myDataTitle": "ዝተዓቀበ ሓበሬታኻ",
+    "myDataIntro": "ኣየኖት ስጉምትታት ከም ዝተዛዘሙ ዘመልከትካን ዝዓቀብካዮን ጥራይ ኢና ንዕቅብ — ናትካ ጽሑፍ ፈጺሙ ኣይንዕቅብን። ኩሉ ኣብ ዝደለኻዮ ግዜ ክትድምስሶ ትኽእል ኢኻ። ሕሳብካ ይጸንሕ።",
+    "deleteAll": "ኩሉ ምዕባለይን ዝተዓቀቡ ገጻትን ደምስስ",
+    "deleteConfirm": "ኩሎም ዝተመልከቱ ስጉምትታትን ዝተዓቀቡ ገጻትን ይደምሰሱ ዶ? ክምለስ ኣይክእልን።",
+    "deleteConfirmButton": "እወ፣ ኩሉ ደምስስ",
+    "cancel": "ሰርዝ",
+    "deleted": "ኩሉ ተደምሲሱ።",
+    "deleteFailed": "ክድምሰስ ኣይከኣለን። በጃኻ እንደገና ፈትን።",
+    "myDataReports": "እዚ ከኣ ብዛዕባ ከመይ ከም ዝኸዱ ስጉምትታት ዝሃብካዮም መልስታት የጠቓልል። ከም ምኽሪ ናብ ኣዳለውቲ ዝሰደድካዮ ንሕግታት ምኽሪ ይስዕብ።"
+  },
+  "chat": {
+    "title": "ሕቶ ሕተት",
+    "intro": "ሕቶኻ ብናትካ ቃላት ጽሓፍ። እቲ መልሲ ኣብ ሓበሬታ Asylguiden ዝተመርኮሰ እዩ።",
+    "privacy": "እቲ ዝርርብ ኣብዚ ታብ ናይ መርበብካ ጥራይ እዩ ዝዕቀብ፡ ኣብ ሰርቨርና ኣይኮነን። ነቲ ታብ ምስ ዓጸኻዮ ይጠፍእ።",
+    "deleteHistory": "ታሪኸይ ደምስስ",
+    "deleteConfirm": "ምሉእ ዝርርብ ይደምሰስ? ክምለስ ኣይክእልን እዩ።",
+    "historyDeleted": "እቲ ዝርርብ ተደምሲሱ።",
+    "conversation": "ዝርርብ",
+    "inputLabel": "ሕቶኻ",
+    "placeholder": "ሕቶኻ ኣብዚ ጽሓፍ…",
+    "send": "ስደድ",
+    "stop": "ደው ኣብል",
+    "thinking": "መልሲ ይዳሎ ኣሎ – ቁሩብ ግዜ ክወስድ ይኽእል።",
+    "answerComing": "መልሲ ይዳሎ ኣሎ።",
+    "youWrote": "ዝጸሓፍካዮ:",
+    "answer": "መልሲ:",
+    "suggestionsHeading": "እንታይ ከም እትሓትት ርግጸኛ ኣይኮንካን? ካብዚ ጀምር:",
+    "suggestion": "{area} – እንታይ ክፈልጥ የድልየኒ?",
+    "sources": "ምንጭታት",
+    "truncated": "እቲ መልሲ ኣዝዩ ነዊሕ ስለ ዝነበረ ተቘሪጹ። ዝያዳ ዝተወሰነ ሕቶ ሕተት።",
+    "interrupted": "ርክብ ተቋሪጹ። ዝበጽሐ ክፋል ኣሎ።",
+    "retry": "እንደገና ፈትን",
+    "refusal": "ኣብዚ ነዚ ሕቶ ክምልሶ ኣይክእልን እየ። ንሕጋዊ ምኽሪ ጠበቓ ወይ ንዑቕባ ሓተትቲ ዝሕግዝ ውድብ ርኸብ። ህይወት ወይ ጥዕና ኣብ ሓደጋ እንተሎ፡ ናብ 112 ደውል።",
+    "disclaimer": "መልስታት ብ AI እዮም ዝጸሓፉ፡ ጌጋ ክኾኑ ይኽእሉ። ቅድሚ ስጉምቲ ምውሳድካ ኩሉ ግዜ ምስቲ ትካል ኣረጋግጽ።",
+    "unavailableTitle": "ዝርርብ ገና ኣይተኸፍተን",
+    "unavailableBody": "ነቲ ዝርርብ ንምኽፋት ንሰርሕ ኣለና። ክሳብ ሽዑ መልስታት ኣብ መምርሒታትን ብምድላይን ክትረክብ ትኽእል።",
+    "browseGuides": "መምርሒታት ርአ",
+    "searchInstead": "ኣብ መርበብ ድለ",
+    "needsJavaScript": "ዝርርብ JavaScript የድልዮ። መምርሒታት ብዘይ JavaScript ከተንብብን ክትደሊን ትኽእል።",
+    "errors": {
+      "busy": "ሕጂ ብዙሓት ሰባት ይሓቱ ኣለዉ። ሓንቲ ደቒቕ ተጸበ እሞ እንደገና ፈትን።",
+      "tooLong": "እቲ ዝርርብ ወይ ሕቶ ኣዝዩ ነዊሕ እዩ። ታሪኽ ደምስስ እሞ ብሓጺር ሕቶ እንደገና ጀምር።",
+      "network": "ናብ ሰርቨር ክበጽሕ ኣይተኻእለን። ርክብካ ኣረጋግጽ እሞ እንደገና ፈትን።",
+      "failed": "መልሲ ክጽሓፍ ከሎ ጸገም ኣጋጢሙ።",
+      "unavailable": "ዝርርብ ሕጂ ኣይርከብን።",
+      "stopped": "ነቲ መልሲ ደው ኣቢልካዮ።"
+    }
+  },
+  "stepReports": {
+    "heading": "ካልኦት ይጸብጽቡ",
+    "duration": "ብዙሕ ግዜ {range} ወሲዱ",
+    "rangeBetween": "ካብ {from} ክሳብ {to}",
+    "interpreter": "{percent}% ብቋንቋኦም ተርጓሚ ረኺቦም (ብዝሒ መልስታት: {count})",
+    "office": "{city}: ብዙሕ ግዜ {range} (ብዝሒ ጸብጻባት: {count})",
+    "basis": "ኣብ ዝሓለፉ {months} ኣዋርሕ ካብ ተጠቀምቲ ዝመጹ {count} ጸብጻባት መሰረት ዝገበረ።",
+    "notOfficial": "እዚ ሓበሬታ ናይቲ ሰበ-ስልጣን ኣይኮነን።",
+    "buckets": {
+      "under1w": "ካብ 1 ሰሙን ዝሓጸረ",
+      "1to2w": "1–2 ሰሙን",
+      "2to4w": "2–4 ሰሙን",
+      "1to3m": "1–3 ወርሒ",
+      "3to6m": "3–6 ወርሒ",
+      "6to12m": "6–12 ወርሒ",
+      "over12m": "ካብ 1 ዓመት ንላዕሊ"
+    },
+    "form": {
+      "open": "ከመይ ከም ዝኸደ ንገረና",
+      "intro": "ሓጸርቲ ሕቶታት፣ ኩሎም ብድሌት። መልስታት እኹላት ሰባት ምስ መለሱ ጥራይ ተደሚሮም ይርኣዩ — ናትካ በይኑ ዝኾነ መልሲ ፈጺሙ ኣይርአን። ወርሒ ጥራይ ኢና ንዕቅብ፣ ዕለት ኣይኮነን።",
+      "existing": "ቅድሚ ሕጂ መሊስካ ኢኻ። እንደገና እንተ ሰዲድካ ናይ ቀደም መልስኻ ይትካእ።",
+      "durationLabel": "ክንደይ ግዜ ወሲዱ?",
+      "officeLabel": "ኣየናይ ቤት ጽሕፈት/ከተማ?",
+      "skip": "ክምልስ ኣይደልን",
+      "interpreterLabel": "ብቋንቋኻ ተርጓሚ ነይሩ ድዩ?",
+      "interpreter": {
+        "yes": "እወ",
+        "no": "ኣይፋል",
+        "unknown": "ኣይፈልጥን"
+      },
+      "accuracyLabel": "ኣብቲ መምርሒ ዘሎ ሓበሬታ ቅኑዕ ነይሩ ድዩ?",
+      "accuracy": {
+        "yes": "እወ",
+        "partly": "ብኸፊል",
+        "no": "ኣይፋል"
+      },
+      "noteLabel": "ኣብቲ መምርሒ ዘይተጠቕሰ ነገር የድልየካ ነይሩ ድዩ? (ብድሌት)",
+      "noteHelp": "ኣብዚ ትጽሕፎ ምስ መልስታትካ ኣይዕቀብን። ከም ምኽሪ ናብ ኣዳለውቲ ይለኣኽ፣ ቅድሚ ዝኾነ ነገር ምርኣዩ ይምርመር፣ ከም ምኽሪ ኣብዚ ስጉምቲ ክሕተም ይኽእል። ኣስማት፣ ናይ ውልቂ ቁጽርታት ወይ ቁጽሪ ጉዳይ ኣይትጽሓፍ።",
+      "noteTooShort": "እንተወሓደ {min} ፊደላት ጽሓፍ፣ ወይ ነቲ ቦታ ባዶ ግደፎ።",
+      "submit": "ስደድ",
+      "saved": "የቐንየልና! መልስኻ ተዓቂቡ። ኣብ ዝደለኻዮ ግዜ ክትቅይሮ ትኽእል ኢኻ።",
+      "noteSent": "ዝጸሓፍካዮ ንምርመራ ናብ ኣዳለውቲ ተላኢኹ።",
+      "noteFailed": "መልስኻ ተዓቂቡ፣ ግን ዝጸሓፍካዮ ክለኣኽ ኣይከኣለን። ደሓር እንደገና ፈትን።",
+      "error": "ክዕቀብ ኣይከኣለን። እንደገና ፈትን።",
+      "empty": "እንተወሓደ ንሓደ ሕቶ መልስ።",
+      "delete": "መልሰይ ሰርዝ",
+      "deleted": "መልስኻ ተሰሪዙ።"
+    }
+  }
+}

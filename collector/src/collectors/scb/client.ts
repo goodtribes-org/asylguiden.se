@@ -1,4 +1,8 @@
 import axios from 'axios';
+import { scbResponseSchema, scbTableMetadataSchema } from './schema';
+
+import type { ScbResponse, ScbTableMetadata } from './schema';
+export type { ScbResponse, ScbTableMetadata } from './schema';
 import { withRetry } from '../../utils/retry';
 import { scbRateLimiter } from '../../utils/rate-limiter';
 
@@ -11,22 +15,8 @@ const client = axios.create({
 });
 
 // SCB PxWebApi JSON response format
-export interface ScbResponse {
-  columns: Array<{ code: string; text: string; type: string }>;
-  comments: string[];
-  data: Array<{ key: string[]; values: string[] }>;
-}
 
 // SCB PxWebApi table metadata
-export interface ScbTableMetadata {
-  title: string;
-  variables: Array<{
-    code: string;
-    text: string;
-    values: string[];
-    valueTexts: string[];
-  }>;
-}
 
 /**
  * Fetch metadata for a PxWebApi table.
@@ -34,8 +24,8 @@ export interface ScbTableMetadata {
 export async function fetchScbTableMeta(tablePath: string): Promise<ScbTableMetadata> {
   await scbRateLimiter.acquire();
   return withRetry(async () => {
-    const response = await client.get<ScbTableMetadata>(tablePath);
-    return response.data;
+    const response = await client.get(tablePath);
+    return scbTableMetadataSchema.parse(response.data);
   }, `SCB meta ${tablePath}`);
 }
 
@@ -48,8 +38,8 @@ export async function queryScbTable(
 ): Promise<ScbResponse> {
   await scbRateLimiter.acquire();
   return withRetry(async () => {
-    const response = await client.post<ScbResponse>(tablePath, query);
-    return response.data;
+    const response = await client.post(tablePath, query);
+    return scbResponseSchema.parse(response.data);
   }, `SCB query ${tablePath}`);
 }
 
@@ -67,17 +57,50 @@ export interface ScbQuery {
 }
 
 /**
- * Fetch employed foreign-born persons in Sweden (sysselsättningsgrad utrikesfödda).
- * Table: AM/AKU/AKU110K — Labour force survey, employed by country of birth.
+ * Table path for the AKU series broken down by domestic/foreign born.
+ *
+ * The previous path, /AM/AKU/AKU110K, does not exist. SCB's PxWeb tree is keyed
+ * by product codes, not acronyms: the AKU product is AM0401 and the
+ * domestic/foreign-born folder within it is AM0401R. Every level of the old
+ * path below /AM was wrong, which is why even a plain GET returned 400.
+ */
+export const FOREIGN_BORN_TABLE_PATH = '/AM/AM0401/AM0401R/AKURLBefInrUtrK';
+
+/**
+ * Fetch the employment rate for foreign-born people in Sweden for one quarter.
+ *
+ * Every dimension is pinned to a single value so the response is exactly one
+ * row. The codes are taken from the table's own metadata — the old query used
+ * `Fodelseland: utrikesfodda`, a variable this table does not have:
+ *
+ *   Arbetskraftstillh SYSP     sysselsättningsgrad, procent
+ *   InrikesUtrikes    23       utrikes födda
+ *   TypData           O_DATA   icke säsongrensad (raw, not seasonally adjusted)
+ *   Kon               1+2      both sexes
+ *   Alder             tot15-74 totalt 15–74 år
  */
 export async function fetchForeignBornEmployment(period: string): Promise<ScbResponse> {
-  // AM/AKU/AKU110K: Employed 15–74 years, country of birth, quarter
-  const tablePath = '/AM/AKU/AKU110K';
   const query: ScbQuery = {
     query: [
       {
-        code: 'Fodelseland',
-        selection: { filter: 'item', values: ['utrikesfodda'] },
+        code: 'Arbetskraftstillh',
+        selection: { filter: 'item', values: ['SYSP'] },
+      },
+      {
+        code: 'InrikesUtrikes',
+        selection: { filter: 'item', values: ['23'] },
+      },
+      {
+        code: 'TypData',
+        selection: { filter: 'item', values: ['O_DATA'] },
+      },
+      {
+        code: 'Kon',
+        selection: { filter: 'item', values: ['1+2'] },
+      },
+      {
+        code: 'Alder',
+        selection: { filter: 'item', values: ['tot15-74'] },
       },
       {
         code: 'Tid',
@@ -86,5 +109,5 @@ export async function fetchForeignBornEmployment(period: string): Promise<ScbRes
     ],
     response: { format: 'json' },
   };
-  return queryScbTable(tablePath, query);
+  return queryScbTable(FOREIGN_BORN_TABLE_PATH, query);
 }

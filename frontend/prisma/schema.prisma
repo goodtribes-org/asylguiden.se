@@ -18,6 +18,9 @@ model User {
   accounts      Account[]
   sessions      Session[]
   bookmarks     Bookmark[]
+  savedItems    SavedItem[]
+  stepProgress  StepProgress[]
+  stepReports   StepReport[]
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 }
@@ -57,6 +60,10 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+// Legacy (pre-#33): keyed on Strapi's numeric row id, which is not stable in
+// Strapi 5. Every row was copied into SavedItem by the 20261202195619_saved_items_step_progress
+// migration; nothing reads or writes this table any more. It is dropped in a
+// later migration, once the copy is verified in production.
 model Bookmark {
   id              String   @id @default(cuid())
   userId          String
@@ -67,4 +74,118 @@ model Bookmark {
 
   @@unique([userId, strapiArticleId])
   @@index([userId])
+}
+
+/// Something a user saved: an article, guide or concept (#33).
+/// Keyed on Strapi's documentId, which is stable across locales, draft/publish
+/// and environments — never on the numeric row id.
+model SavedItem {
+  id         String   @id @default(cuid())
+  userId     String
+  /// "article" | "guide" | "concept"
+  itemType   String
+  /// Strapi documentId. NULL only for a row copied from the legacy Bookmark
+  /// table whose documentId has not been looked up yet (see legacyArticleId).
+  documentId String?
+  /// The legacy Bookmark.strapiArticleId this row was copied from. The app
+  /// resolves it to documentId on the user's next visit (lib/saved-items.ts);
+  /// dropped together with Bookmark.
+  legacyArticleId Int?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, documentId])
+  @@unique([userId, legacyArticleId])
+  @@index([userId])
+}
+
+/// One guide step a user has marked as done (#33). Deliberately minimal: no
+/// free text, and the date only — a day says less about a person than a
+/// timestamp. Never logged, never sent to analytics.
+model StepProgress {
+  id              String   @id @default(cuid())
+  userId          String
+  /// Strapi documentId of the guide.
+  guideDocumentId String
+  /// guide.step.key (#7) — never a positional index, so inserting a step in
+  /// the middle of a guide does not shift anyone's progress.
+  stepKey         String
+  completedAt     DateTime @default(now()) @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, guideDocumentId, stepKey])
+  @@index([userId])
+}
+
+/// A structured experience report about one guide step (#37): how long it
+/// took, which office, whether there was an interpreter, whether the guide was
+/// right. One per user and step — editing replaces it, it never adds a second.
+///
+/// No free text: the optional "what was missing" note is sent to the
+/// community-tip moderation queue (#36) instead, scrubbed, and is not stored
+/// here. Only the month is kept, never a date or time (#37 finding B). Never
+/// logged; only aggregates above a minimum count are ever shown
+/// (lib/step-report-aggregate.ts).
+model StepReport {
+  id              String   @id @default(cuid())
+  userId          String
+  /// Strapi documentId of the guide.
+  guideDocumentId String
+  /// guide.step.key (#7) — never a positional index.
+  stepKey         String
+  /// One of DURATION_BUCKETS in lib/step-report-aggregate.ts, or NULL if skipped.
+  durationBucket  String?
+  /// The office's city, chosen from the step authority's `offices` (#9) —
+  /// never typed by the user. NULL if skipped or the authority lists none.
+  officeCity      String?
+  /// "yes" | "no" | "unknown", or NULL if skipped.
+  interpreter     String?
+  /// "yes" | "partly" | "no", or NULL if skipped.
+  infoAccurate    String?
+  /// First day of the month the report was last saved. Month resolution on
+  /// purpose: the 12-month window needs no more, and a date says more about a
+  /// person.
+  reportedMonth   DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, guideDocumentId, stepKey])
+  @@index([userId])
+  @@index([guideDocumentId, reportedMonth])
+}
+
+/// Anonymous chat statistics (#29, beslutslogg #20): a count per UTC day, kind
+/// ("refusal" | "emergency_topic") and category. Never text, locale, country,
+/// session or address — see frontend/src/lib/chat/stats.ts.
+model ChatStat {
+  day      DateTime @db.Date
+  kind     String
+  category String
+  count    Int      @default(0)
+
+  @@id([day, kind, category])
+}
+
+/// Aggregated site usage (#41, beslutslogg #21): a count per ISO week (its
+/// Monday, UTC), kind, locale, subject and detail. A counter, never an event
+/// row — there is no table with one row per visit, and nothing here relates to
+/// User. Never text, IP, user agent, user, session or time finer than a week.
+/// See frontend/src/lib/analytics.ts for what each kind's subject/detail are.
+model UsageStat {
+  /// Monday of the ISO week, UTC.
+  week    DateTime @db.Date
+  /// "guide_view" | "step_view" | "search" | "search_zero"
+  kind    String
+  /// One of the site's locales.
+  locale  String
+  /// guide_view/step_view: Strapi documentId of the guide. search_zero: a
+  /// life-area slug, "uncategorized" or "withheld" (PII). search: "".
+  subject String
+  /// step_view: guide.step.key. Otherwise "".
+  detail  String
+  count   Int      @default(0)
+
+  @@id([week, kind, locale, subject, detail])
 }

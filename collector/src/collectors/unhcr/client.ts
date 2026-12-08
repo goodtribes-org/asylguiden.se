@@ -1,5 +1,12 @@
 import axios from 'axios';
 import { withRetry } from '../../utils/retry';
+import type { CountryConfig } from '../../countries';
+import { unhcrAsylumSeekersResponseSchema } from './schema';
+
+// Re-exported so transform.ts and index.ts keep their existing imports; the
+// types are now inferred from the schema, so there is one source of truth.
+import type { UnhcrAsylumEntry, UnhcrAsylumSeekersResponse } from './schema';
+export type { UnhcrAsylumEntry, UnhcrAsylumSeekersResponse } from './schema';
 
 const BASE_URL = 'https://api.unhcr.org/population/v1';
 
@@ -9,64 +16,48 @@ const client = axios.create({
   headers: { Accept: 'application/json' },
 });
 
-export interface UnhcrAsylumSeekersResponse {
-  items: UnhcrAsylumEntry[];
-  meta?: {
-    count: number;
-    limit: number;
-    offset: number;
-  };
-}
-
-export interface UnhcrAsylumEntry {
-  year: number;
-  coo?: string;      // Country of origin ISO3
-  coo_name?: string;
-  coa?: string;      // Country of asylum ISO3
-  coa_name?: string;
-  asylum_seekers?: number;
-  recognized_refugees?: number;
-  rejected?: number;
-  decisions_recognized?: number;
-  decisions_other?: number;
-  decisions_rejected?: number;
-  decisions_closed?: number;
-  decisions_total?: number;
-  applied?: number;
-  total?: number;
-}
-
 /**
- * Fetch asylum applications to Sweden for the most recent available year.
- * UNHCR API: GET /asylum-seekers/?coa=SWE&year=<year>&limit=50
+ * Fetch asylum applications to a country for the most recent available year.
+ * UNHCR API: GET /asylum-applications/?coa=<iso3>&year=<year>&limit=50
+ *
+ * The endpoint is `asylum-applications`, not `asylum-seekers`. The latter is a
+ * different concept in UNHCR's model (stock of pending seekers rather than
+ * applications lodged) and no longer exists on this API — it returned a 404
+ * HTML error page, which axios surfaced as a failure for every run.
  */
-export async function fetchAsylumSeekersToSweden(year: number): Promise<UnhcrAsylumEntry[]> {
+export async function fetchAsylumSeekers(
+  country: CountryConfig,
+  year: number,
+): Promise<UnhcrAsylumEntry[]> {
   return withRetry(async () => {
-    const response = await client.get<UnhcrAsylumSeekersResponse>('/asylum-seekers/', {
+    const response = await client.get('/asylum-applications/', {
       params: {
-        coa: 'SWE',
+        coa: country.iso3,
         year,
         limit: 50,
         cf_type: 'ISO',
       },
     });
-    return response.data.items ?? [];
-  }, `UNHCR asylum-seekers ${year}`);
+    return unhcrAsylumSeekersResponseSchema.parse(response.data).items;
+  }, `UNHCR asylum-seekers ${country.code} ${year}`);
 }
 
 /**
- * Fetch asylum decisions for Sweden for the most recent available year.
+ * Fetch asylum decisions for a country for the most recent available year.
  */
-export async function fetchAsylumDecisionsForSweden(year: number): Promise<UnhcrAsylumEntry[]> {
+export async function fetchAsylumDecisions(
+  country: CountryConfig,
+  year: number,
+): Promise<UnhcrAsylumEntry[]> {
   return withRetry(async () => {
-    const response = await client.get<UnhcrAsylumSeekersResponse>('/asylum-decisions/', {
+    const response = await client.get('/asylum-decisions/', {
       params: {
-        coa: 'SWE',
+        coa: country.iso3,
         year,
         limit: 50,
         cf_type: 'ISO',
       },
     });
-    return response.data.items ?? [];
-  }, `UNHCR asylum-decisions ${year}`);
+    return unhcrAsylumSeekersResponseSchema.parse(response.data).items;
+  }, `UNHCR asylum-decisions ${country.code} ${year}`);
 }

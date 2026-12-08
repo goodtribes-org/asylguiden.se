@@ -1,0 +1,146 @@
+{
+  "kind": "collectionType",
+  "collectionName": "community_tips",
+  "info": {
+    "singularName": "community-tip",
+    "pluralName": "community-tips",
+    "displayName": "Community tip",
+    "description": "A tip from a signed-in user (#35). Created as a draft with moderationStatus=pending; publishing is the moderator's act and the ONLY thing that makes it public."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "body": {
+      "type": "text",
+      "required": true,
+      "maxLength": 2000,
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "country": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::country.country",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "relatedGuide": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::guide.guide",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "relatedStepKey": {
+      "type": "string",
+      "description": "The `key` of a step in relatedGuide (#7). A string, not a relation: steps are a component, not an entity.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "relatedConcept": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::concept.concept",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "submittedByUserId": {
+      "type": "string",
+      "private": true,
+      "description": "PSEUDONYM, not the NextAuth user id: an HMAC of the id keyed with the frontend's auth secret. Lets a moderator see 'same person sent ten tips' without being able to join to the frontend's user table (which holds e-mail addresses). No foreign key — the users live in the frontend's Prisma database. Private: never in API responses.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "submittedLocale": {
+      "type": "string",
+      "description": "The language the tip was written in. A tip is a document in that language, not the source of a translation set.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "moderationStatus": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "required": true,
+      "description": "Editorial metadata. The GATE is publication: only published tips are public. Publishing sets this to approved (#36); saving it as pending or rejected unpublishes the tip.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "moderationNote": {
+      "type": "text",
+      "private": true,
+      "description": "Internal. Never in API responses.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "lastReportedAt": {
+      "type": "datetime",
+      "private": true,
+      "description": "Set when a reader reports the tip (#36). A report unpublishes the tip and puts it back to pending.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "helpfulCount": {
+      "type": "integer",
+      "default": 0,
+      "description": "No write path yet (#35): who may vote is undecided. Nothing increments it.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "provenance": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.provenance",
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { heading, paragraph, statsSection, sourceAttribution } from '../../block
 import type { ArticlePayload } from '../../strapi/types';
 import type { EurostatResponse } from './client';
 import { buildSyntheticSourceUrl } from '../../utils/slug';
+import type { CountryConfig } from '../../countries';
 
 const SOURCE_ORG = 'Eurostat – EU:s statistikbyrå';
 const BASE_API_URL =
@@ -37,42 +38,43 @@ function extractValuesByDimension(
 }
 
 export function transformEurostatData(
+  country: CountryConfig,
   year: string,
   applications: EurostatResponse,
   decisions: EurostatResponse,
 ): ArticlePayload {
-  const sourceUrl = buildSyntheticSourceUrl(BASE_API_URL, { geo: 'SE', time: year });
+  const sourceUrl = buildSyntheticSourceUrl(BASE_API_URL, { geo: country.eurostatGeo, time: year });
 
   const totalApplications = extractTotalValue(applications);
   const totalDecisions = extractTotalValue(decisions);
 
   const content = [
-    heading(2, `EU-asylstatistik för Sverige – ${year} (Eurostat)`),
+    heading(2, `EU-asylstatistik för ${country.name} – ${year} (Eurostat)`),
     paragraph(
       `Eurostat samlar in och publicerar harmoniserad statistik om asyl och migration ` +
         `från alla EU-länder. Nedan presenteras data om asylansökningar och beslut ` +
-        `för Sverige under ${year}.`,
+        `för ${country.name} under ${year}.`,
     ),
-    ...statsSection(`Asylansökningar i Sverige ${year}`, {
+    ...statsSection(`Asylansökningar i ${country.name} ${year}`, {
       'Totalt antal ansökningar': totalApplications,
     }),
-    ...statsSection(`Asylbeslut i Sverige ${year}`, {
+    ...statsSection(`Asylbeslut i ${country.name} ${year}`, {
       'Totalt antal beslut': totalDecisions,
     }),
     paragraph(
       `Data avser förstahandsansökningar (ASY_APP) och totala asylbeslut ` +
-        `i Sverige för det angivna året.`,
+        `i ${country.name} för det angivna året.`,
     ),
     sourceAttribution(SOURCE_ORG, sourceUrl),
   ];
 
   const summary =
-    `Eurostat-statistik för asyl i Sverige ${year}. ` +
+    `Eurostat-statistik för asyl i ${country.name} ${year}. ` +
     `${totalApplications.toLocaleString('sv-SE')} ansökningar och ` +
     `${totalDecisions.toLocaleString('sv-SE')} beslut.`;
 
   return {
-    title: `EU-asylstatistik Sverige ${year} – Eurostat`,
+    title: `EU-asylstatistik ${country.name} ${year} – Eurostat`,
     summary,
     content,
     sourceUrl,

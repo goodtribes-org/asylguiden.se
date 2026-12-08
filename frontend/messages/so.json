@@ -1,0 +1,382 @@
+{
+  "common": {
+    "siteName": "[TODO] Asylguiden",
+    "siteDescription": "[TODO] Information och vägledning för asylsökande i Sverige",
+    "home": "[TODO] Hem",
+    "articles": "[TODO] Artiklar",
+    "categories": "[TODO] Kategorier",
+    "guides": "Hagayaal",
+    "concepts": "Erayo",
+    "search": "[TODO] Sök",
+    "login": "[TODO] Logga in",
+    "register": "[TODO] Registrera",
+    "logout": "[TODO] Logga ut",
+    "profile": "[TODO] Profil",
+    "bookmarks": "[TODO] Bokmärken",
+    "language": "[TODO] Språk",
+    "readMore": "[TODO] Läs mer",
+    "backToHome": "[TODO] Tillbaka till startsidan",
+    "loading": "[TODO] Laddar...",
+    "error": "[TODO] Något gick fel",
+    "noResults": "[TODO] Inga resultat hittades",
+    "minuteRead": "[TODO] {count} min läsning",
+    "showAll": "[TODO] Visa alla",
+    "faq": "[TODO] Vanliga frågor",
+    "skipToContent": "U gudub nuxurka",
+    "menu": "Liiska",
+    "changeLanguage": "Beddel luqadda",
+    "chat": "Weydii"
+  },
+  "home": {
+    "heroTitle": "[TODO] Välkommen till Asylguiden",
+    "heroSubtitle": "[TODO] Din guide till information om asylprocessen, rättigheter och vardagsliv i Sverige",
+    "searchPlaceholder": "[TODO] Sök efter information...",
+    "featuredGuides": "[TODO] Utvalda guider",
+    "allCategories": "[TODO] Alla kategorier"
+  },
+  "article": {
+    "relatedArticles": "[TODO] Relaterade artiklar",
+    "source": "[TODO] Källa",
+    "lastUpdated": "[TODO] Senast uppdaterad",
+    "difficulty": "[TODO] Svårighetsgrad",
+    "beginner": "[TODO] Nybörjare",
+    "intermediate": "[TODO] Medel",
+    "advanced": "[TODO] Avancerad",
+    "bookmark": "[TODO] Spara",
+    "bookmarked": "[TODO] Sparad",
+    "shareArticle": "[TODO] Dela artikel"
+  },
+  "category": {
+    "articlesInCategory": "[TODO] Artiklar i {category}",
+    "noArticles": "[TODO] Inga artiklar i denna kategori ännu"
+  },
+  "guide": {
+    "title": "Hagayaal",
+    "intro": "Tallaabo tallaabo nidaamyada caadiga ah: meesha aad aadayso, waxa aad la imanayso iyo kala horreynta.",
+    "noGuides": "Weli ma jiraan hagayaal.",
+    "steps": "Tallaabo tallaabo",
+    "stepNumber": "Tallaabada {number}",
+    "totalTime": "Wadarta waqtiga: {time}",
+    "authority": "Hay'adda",
+    "bring": "La imow",
+    "estimatedTime": "Waqtiga",
+    "cost": "Kharashka",
+    "phone": "Taleefanka",
+    "interpreterAvailable": "Turjubaan waa la heli karaa",
+    "action": "U gudub adeegga elektarooniga ah ama ballanta",
+    "requires": "Marka hore samee",
+    "requiresStep": "Tallaabada {number}: {title}",
+    "prerequisiteGuides": "Intaadan bilaabin",
+    "prerequisiteGuidesIntro": "Hagahan wuxuu u qaadanayaa inaad horey u samaysay tan:",
+    "warning": "Muhiim",
+    "print": "Daabac ama u keydi PDF ahaan"
+  },
+  "concept": {
+    "title": "Erayo",
+    "intro": "Erayo iyo ereybixinno aad kala kulmi doonto {country}, oo la sharxay.",
+    "noConcepts": "Weli ma jiraan erayo.",
+    "letters": "U bood xaraf",
+    "explanation": "Waa maxay",
+    "whyYouNeedIt": "Sababta aad ugu baahan tahay",
+    "related": "Erayo la xiriira",
+    "readMore": "Wax badan ka akhri {term}",
+    "allConcepts": "Dhammaan erayada"
+  },
+  "search": {
+    "title": "[TODO] Sökresultat",
+    "placeholder": "[TODO] Sök efter artiklar, guider och information...",
+    "resultsFor": "[TODO] Resultat för \"{query}\"",
+    "noResults": "[TODO] Inga resultat för \"{query}\"",
+    "tryDifferent": "[TODO] Försök med andra sökord",
+    "filterByCategory": "[TODO] Filtrera efter kategori",
+    "allCategories": "[TODO] Alla kategorier",
+    "types": {
+      "article": "[TODO] Artikel",
+      "guide": "[TODO] Guide",
+      "step": "[TODO] Steg i en guide",
+      "concept": "[TODO] Begrepp",
+      "authority": "[TODO] Myndighet",
+      "faq": "[TODO] Vanlig fråga",
+      "community-tip": "Talo ka timid isticmaalayaal"
+    },
+    "stepOf": "[TODO] Steg {number} i: {guide}",
+    "clear": "Tirtir raadinta",
+    "searching": "Waa la raadinayaa…",
+    "resultCount": "{count, plural, one {# natiijo} other {# natiijo}}",
+    "unavailable": "Raadintu hadda ma shaqaynayso",
+    "unavailableHint": "Tani macnaheedu maaha in macluumaadku maqan yahay. Isku day mar kale wax yar kadib, ama dhex mar qaybaha.",
+    "pagination": "Bogagga natiijooyinka raadinta"
+  },
+  "auth": {
+    "loginTitle": "[TODO] Logga in",
+    "registerTitle": "[TODO] Skapa konto",
+    "email": "[TODO] E-post",
+    "password": "[TODO] Lösenord",
+    "confirmPassword": "[TODO] Bekräfta lösenord",
+    "name": "[TODO] Namn",
+    "loginButton": "[TODO] Logga in",
+    "registerButton": "[TODO] Skapa konto",
+    "noAccount": "[TODO] Har du inget konto?",
+    "hasAccount": "[TODO] Har du redan ett konto?",
+    "orContinueWith": "[TODO] Eller fortsätt med",
+    "invalidCredentials": "[TODO] Felaktig e-post eller lösenord",
+    "passwordMismatch": "[TODO] Lösenorden matchar inte",
+    "emailRequired": "[TODO] E-post krävs",
+    "passwordRequired": "[TODO] Lösenord krävs",
+    "passwordMinLength": "[TODO] Lösenordet måste vara minst 8 tecken"
+  },
+  "bookmarks": {
+    "title": "[TODO] Mina bokmärken",
+    "empty": "[TODO] Du har inga sparade artiklar ännu",
+    "emptyDescription": "[TODO] Klicka på bokmärkesikonen på en artikel för att spara den här",
+    "loginRequired": "[TODO] Du måste vara inloggad för att spara bokmärken"
+  },
+  "profile": {
+    "title": "[TODO] Min profil",
+    "preferredLanguage": "[TODO] Föredraget språk",
+    "savedArticles": "[TODO] Sparade artiklar"
+  },
+  "footer": {
+    "disclaimer": "[TODO] Asylguiden är en informationstjänst och ersätter inte juridisk rådgivning. Kontakta alltid Migrationsverket eller en juridisk rådgivare för ditt specifika ärende.",
+    "usefulLinks": "[TODO] Användbara länkar",
+    "migrationsverket": "[TODO] Migrationsverket",
+    "socialStyrelsen": "[TODO] Socialstyrelsen",
+    "arbetsformedlingen": "[TODO] Arbetsförmedlingen",
+    "skatteverket": "[TODO] Skatteverket",
+    "aboutUs": "[TODO] Om oss",
+    "contact": "[TODO] Kontakt",
+    "privacyPolicy": "[TODO] Integritetspolicy",
+    "copyright": "[TODO] © {year} Asylguiden. All information samlas från offentliga källor."
+  },
+  "country": {
+    "label": "Dal",
+    "change": "Beddel dalka",
+    "notCoveredTitle": "Weli ma daboolno {country}",
+    "notCoveredBody": "Asylguiden weli kuma laha macluumaad {country}. Hadda waxaa jira macluumaad ku saabsan:"
+  },
+  "faq": {
+    "title": "[TODO] Vanliga frågor",
+    "intro": "[TODO] Korta svar på frågor som många har. Svaren ersätter inte juridisk rådgivning.",
+    "otherQuestions": "[TODO] Övriga frågor",
+    "noFaqs": "[TODO] Det finns inga vanliga frågor ännu."
+  },
+  "emergencyBanner": {
+    "label": "[TODO] Viktig information",
+    "otherLanguage": "[TODO] Meddelandet finns bara på {language} just nu.",
+    "dismiss": "[TODO] Dölj meddelandet"
+  },
+  "emergencyNumbers": {
+    "title": "Lambarrada degdegga"
+  },
+  "community": {
+    "title": "Talooyin ka yimid isticmaalayaal kale",
+    "notOfficial": "Kuwani waa waayo-aragnimada isticmaalayaal kale, ma aha macluumaad rasmi ah. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
+    "empty": "Weli ma jiraan talooyin ku saabsan hagahan.",
+    "appliesToStep": "Ku saabsan tallaabada {number}: {title}",
+    "form": {
+      "heading": "La wadaag talo",
+      "moderationNotice": "Taladaada waxaa dib u eegaya tifaftire ka hor inta aan la soo bandhigin. Tani waxay qaadan kartaa dhowr maalmood, mana aha talo kasta in la daabaco. Magacaaga weligii lama muujiyo.",
+      "privacyWarning": "Dadka kale ayaa akhrin kara waxaad qorto. Ha qorin lambarkaaga shakhsiga ah, lambarka kiiskaaga, lambarka taleefanka, cinwaankaaga, ama magaca sarkaalka kiiska ama qof kale.",
+      "stepLabel": "Talada tallaabadee ayay ku saabsan tahay?",
+      "wholeGuide": "Hagaha oo dhan",
+      "bodyLabel": "Taladaada",
+      "submit": "Dir talada",
+      "submitting": "Waa la dirayaa…",
+      "success": "Mahadsanid! Taladaada waa la diray, waxaana dib loo eegi doonaa ka hor inta aan la soo bandhigin.",
+      "error": "Talada lama diri karin. Fadlan mar kale isku day goor dambe.",
+      "rateLimited": "Waxaad dirtay talooyin badan muddo gaaban gudaheed. Fadlan mar kale isku day goor dambe.",
+      "loginPrompt": "Ma rabtaa inaad la wadaagto talo ku saabsan hagahan?",
+      "loginLink": "Gal",
+      "tooShort": "Qor ugu yaraan {min} xaraf.",
+      "tooLong": "Taladu waa inay ahaataa ugu badnaan {max} xaraf.",
+      "pii": {
+        "heading": "Waxay u egtahay inaad qortay macluumaad shakhsi ah:",
+        "why": "Dadka kale ayaa akhrin kara taladaada. Macluumaadka noocan oo kale ah waxaa loo isticmaali karaa in lagu helo adiga ama qof kale, qof ku jira habka magangalyada taasi waxay noqon kartaa khatar.",
+        "willMask": "Fadlan beddel qoraalka. Haddii aad dirto si kastaba, waxaan qarin doonaa macluumaadkan ka hor inta aan talada la kaydin.",
+        "kinds": {
+          "personalNumber": "Lambarka shakhsiga ama lambarka isku-dubbaridka",
+          "caseNumber": "Lambarka kiiska ama faylka",
+          "phone": "Lambarka taleefanka",
+          "email": "Cinwaanka iimaylka",
+          "address": "Cinwaan"
+        }
+      }
+    },
+    "report": {
+      "button": "Ka warbixi talada",
+      "confirm": "Ma rabtaa inaad ka warbixiso taladan? Isla markiiba waa la qarinayaa ilaa tifaftire dib u eego.",
+      "done": "Mahadsanid. Talada waa la qariyay ilaa tifaftire dib u eego.",
+      "login": "Gal si aad uga warbixiso talo.",
+      "error": "Warbixinta lama diri karin. Fadlan mar kale isku day goor dambe."
+    }
+  },
+  "trust": {
+    "verified": {
+      "label": "Waxaa lagu hubiyay isha",
+      "meaning": "Qof ayaa macluumaadkan ku hubiyay isha."
+    },
+    "needsReview": {
+      "label": "Waxay u baahan tahay hubin",
+      "meaning": "Macluumaadkan muddo lagama hubin isha. Si taxaddar leh u akhri oo raac xiriirka isha."
+    },
+    "community": {
+      "label": "Kuwo kale oo xaalad isku mid ah ku jira ayaa sheegaya",
+      "meaning": "Tani waxay ka timid isticmaalayaal kale, kamana iman hay'ad dawladeed. Had iyo jeer ku hubi isha ka hor intaadan wax samayn."
+    },
+    "machineDraft": {
+      "label": "Mashiin ayaa turjumay, lama hubin",
+      "meaning": "Qoraalkan si toos ah ayaa loo turjumay, qofna dib uma eegin. Waxaa laga yaabaa inuu khaladaad leeyahay — ku hubi isha."
+    },
+    "lastVerified": "Markii ugu dambeysay ee la hubiyay:",
+    "notVerified": "Lama hubin",
+    "source": "Isha:",
+    "helpful": "{count, plural, one {# qof ayay u faa'iidaysay} other {# qof ayay u faa'iidaysay}}"
+  },
+  "privacy": {
+    "title": "Siyaasadda asturnaanta",
+    "intro": "Boggan wuxuu sharxayaa waxa ku dhaca waxa aad ku qorto wada-sheekaysiga (chat-ka) Asylguiden, waxa aan tirinno marka aad isticmaasho bogga, waxa aan kaydinno iyo sababta. Waxaan u qornay si fudud intii karaankeena ah.",
+    "chatHeading": "Wada-sheekaysiga",
+    "sentHeading": "Waxa ku dhaca waxa aad qorto",
+    "sent": "Marka aad su'aal weydiiso, waxaa loo diraa – iyadoo ay la socdaan su'aalihii iyo jawaabihii hore ee isla wada-sheekaysigaas – server-keena, kadibna Anthropic, oo ah shirkad Maraykan ah oo samaysa adeegga AI-ga ee Claude. AI-ga Anthropic ayaa qora jawaabta. Anthropic waxay qoraalka u maamushaa sida ay dhigayaan shuruudaheeda macaamiisha ganacsiga. Annagu ma maamulno taas, sidaa darteed qor oo keliya waxa aadan ka xumaanayn in adeeg dibadeed akhriyo.",
+    "storedHeading": "Waxa aan kaydinno",
+    "stored": "Ma kaydinno su'aalahaaga ama jawaabaha. Server-keenu wuxuu qoraalka u isticmaalaa oo keliya inuu gudbiyo, wuuna illoobaa marka jawaabtu dhammaato. Ma haysanno kayd xog oo wada-sheekaysiyo ah, sidaa darteed cidna uma dhiibi karno wada-sheekaysi.",
+    "historyHeading": "Taariikhdaada",
+    "history": "Wada-sheekaysiga waxaa lagu kaydiyaa oo keliya browser-kaaga, tab-ka aad ku sheekaysanayso. Wuu baaba'aa marka aad xidho tab-ka. Waad tirtiri kartaa wakhti kasta adigoo isticmaalaya badhanka «Tirtir taariikhdayda». Nuqul nalama hayo oo la tirtiro.",
+    "logsHeading": "Diiwaanada farsamada",
+    "logs": "Si adeeggu u shaqeeyo, waxaan diiwaangelinnaa macluumaad farsamo oo ku saabsan su'aal kasta: goorta ay timid, inta ay jawaabtu qaadatay, baaxaddeeda iyo haddii wax khaldameen. Diiwaanada marnaba kuma jiraan waxa aad qortay, jawaabta ama cinwaankaaga IP-ga. Kaliya dadka maamula bogga ayaa akhrin kara.",
+    "limitsHeading": "Ka ilaalinta si xun u isticmaalka",
+    "limits": "Si aysan cidna u culayn adeegga, waxaan tirinnaa inta su'aalood ee ka timaada isla browser-ka iyo isla cinwaanka shabakadda. Tani waxay ka dhacdaa oo keliya xusuusta server-ka, ugu badnaan dhowr saacadood, marnaba lama kaydiyo. Waxaan isticmaalnaa cookie yar oo loo baahan yahay oo keliya arrintan. Waxaa ku jira lambar aan kala sooc lahayn, waxba kaama sheegayo, wuxuuna baaba'aa marka aad xidho browser-ka. Haddii aad su'aalo badan weydiiso wakhti gaaban, waa inaad sugtaa in yar — weligaa si joogto ah lagaama xannibi doono.",
+    "statsHeading": "Tirakoob",
+    "stats": "Maalin kasta waxaan tirinnaa inta su'aalood ee AI-gu uusan ka jawaabi karin, iyo inta ku saabsanayd mowduucyo degdeg ah sida rabshad ama jirro. Waxaan kaydinnaa oo keliya tirada iyo mowduuca, marnaba waxa qof qoray. Tirooyinkani waxay na tusaan macluumaadka ka maqan bogga.",
+    "adviceHeading": "Ha qorin macluumaadkaaga shakhsiga ah",
+    "advice": "Uma baahnid inaad qorto magacaaga, lambarkaaga shakhsiga ah, lambarka kiiskaaga ama cinwaankaaga si aad jawaab u hesho. Qor «aniga» halkii magacaaga. Haddii aad si kastaba u qorto waxyaabahaas, ma kaydinno, laakiin waxaa loo diraa adeegga AI-ga.",
+    "usageHeading": "Tirakoobka sida bogga loo isticmaalo",
+    "usageIntro": "Waxaan doonaynaa inaan ogaanno hagayaasha caawiya iyo macluumaadka maqan. Sidaas darteed waxaan tirinnaa dhowr shay – laakiin kaliya inta ay le'eg yihiin, marnaba cidda ay yihiin. Arrintan uma isticmaalno adeeg tirakoob oo shirkad kale leedahay, raadraac (tracker) ama cookies.",
+    "usageCountedHeading": "Waxa aan tirinno",
+    "usageCounted": "Inta jeer ee hage kasta la furo, iyo inta jeer ee tallaabo kasta oo hage ah shaashadda ka muuqato. Inta raadin ee la sameeyo, iyo inta aan waxba helin. Wax walba waxaa lagu tiriyaa toddobaad iyo luqad kasta. Waxaan kaydinnaa kaliya lambarka, tusaale ahaan “hagaha ku saabsan sharciga deganaanshaha ayaa 120 jeer lagu furay Carabi toddobaadkan”.",
+    "usageSearchHeading": "Raadintaada",
+    "usageSearch": "Marnaba ma kaydinno waxa aad ku qorto sanduuqa raadinta. Marka raadin aysan waxba helin, server-ku wuxuu eegaa qoraalka isagoon kaydin, si uu u ogaado mawduuca uu ku saabsan yahay, tusaale ahaan shaqo ama guri. Kaliya mawduuca ayaa la tiriyaa. Haddii raadintu ay ku jirto wax u eg lambarka aqoonsiga, lambarka kiiska, lambarka telefoonka ama cinwaan, waxaa lagu tiriyaa mawduuc la'aan.",
+    "usageNeverHeading": "Waxa aan marnaba kaydin",
+    "usageNever": "Ma jiro cinwaan IP, waxba kuma saabsana browser-kaaga ama telefoonkaaga, ma jiro aqoonsi iyo wax isku xira booqashooyinkaaga. Waxba kuma saabsana cidda aad tahay – xitaa haddii aad gashay akoonkaaga. Sidaas darteed qofna ma arki karo waxa qof gaar ah akhriyay ama raadiyay, xitaa annaga.",
+    "usageOptOutHeading": "Haddii aadan rabin in lagu tiriyo",
+    "usageOptOut": "Haddii aad shiday “Do Not Track” ama “Global Privacy Control” browser-kaaga, waxba kaama tirinno.",
+    "emergency": "Ma khatar baad ku jirtaa? Wac 112.",
+    "chat": {
+      "notice": "Ha qorin magacaaga, lambarkaaga shakhsiga ah, lambarka kiiskaaga ama cinwaankaaga. Waxa aad qorto waxaa loo diraa adeeg AI ah (Anthropic) si looga jawaabo. Ma kaydinno.",
+      "readMore": "Sida aan u maamulno waxa aad qorto",
+      "rateLimited": "Su'aalo badan ayaad weydiisay wakhti gaaban. Fadlan sug in yar oo isku day mar kale.",
+      "conversationLimit": "Wada-sheekaysigan wuxuu gaaray dhererkiisa ugu badan. Bilow wada-sheekaysi cusub si aad u sii wadato.",
+      "startOver": "Bilow wada-sheekaysi cusub",
+      "deleteHistory": "Tirtir taariikhdayda",
+      "historyDeleted": "Taariikhdaada waa la tirtiray."
+    }
+  },
+  "progress": {
+    "summary": "{done} ka mid ah {total} tallaabo ayaa dhammaaday",
+    "progressLabel": "Tallaabooyinka aad dhammaysay",
+    "privateNote": "Adiga keliya ayaa arka tallaabooyinka aad calaamadisay.",
+    "myPaths": "Waddooyinkayga",
+    "saveFailed": "Lama kaydin karin. Fadlan isku day mar kale.",
+    "markDone": "Waa dhammaaday",
+    "pathsTitle": "Waddooyinkayga",
+    "pathsIntro": "Hagayaasha aad bilowday iyo inta aad gaartay.",
+    "pathsEmpty": "Weli ma aadan calaamadin tallaabo dhammaatay.",
+    "remaining": "Tallaabooyinka haray: {count}",
+    "myDataTitle": "Xogtaada la kaydiyay",
+    "myDataIntro": "Waxaan kaydinnaa oo keliya tallaabooyinka aad calaamadisay inay dhammaadeen iyo waxa aad kaydisay — weligeen qoraal adiga kuu gaar ah ma kaydinno. Wakhti kasta waad tirtiri kartaa dhammaan. Akoonkaagu wuu sii jirayaa.",
+    "deleteAll": "Tirtir dhammaan horumarkayga iyo boggaga la kaydiyay",
+    "deleteConfirm": "Ma tirtirtaa dhammaan tallaabooyinka la calaamadiyay iyo boggaga la kaydiyay? Dib looma celin karo.",
+    "deleteConfirmButton": "Haa, tirtir dhammaan",
+    "cancel": "Jooji",
+    "deleted": "Wax walba waa la tirtiray.",
+    "deleteFailed": "Lama tirtiri karin. Fadlan isku day mar kale.",
+    "myDataReports": "Tani waxay sidoo kale khusaysaa jawaabahaaga ku saabsan sida tallaabooyinku u dhaceen. Waxa aad u dirtay tifaftirayaasha sida talo waxay raacaan xeerarka talooyinka."
+  },
+  "chat": {
+    "title": "Su'aal weydii",
+    "intro": "Su'aashaada ku qor erayadaada. Jawaabtu waxay ku saleysan tahay macluumaadka Asylguiden.",
+    "privacy": "Wada-hadalka waxaa lagu kaydiyaa oo keliya tab-kan biraawsarkaaga, ma aha server-kayaga. Waa la tirtirayaa marka aad xirto tab-ka.",
+    "deleteHistory": "Tirtir taariikhdayda",
+    "deleteConfirm": "Ma tirtirtaa wada-hadalka oo dhan? Dib looma soo celin karo.",
+    "historyDeleted": "Wada-hadalka waa la tirtiray.",
+    "conversation": "Wada-hadal",
+    "inputLabel": "Su'aashaada",
+    "placeholder": "Halkan ku qor su'aashaada…",
+    "send": "Dir",
+    "stop": "Jooji",
+    "thinking": "Jawaabta ayaa la diyaarinayaa – waxay qaadan kartaa wakhti yar.",
+    "answerComing": "Jawaabta ayaa la diyaarinayaa.",
+    "youWrote": "Waxaad qortay:",
+    "answer": "Jawaab:",
+    "suggestionsHeading": "Ma hubtid waxa aad weydiinayso? Halkan ka bilow:",
+    "suggestion": "{area} – maxaan u baahanahay inaan ogaado?",
+    "sources": "Ilaha",
+    "truncated": "Jawaabtu aad bay u dheerayd waana la gooyay. Isku day su'aal ka gaaban.",
+    "interrupted": "Xiriirka ayaa go'ay. Wixii yimid way harayaan.",
+    "retry": "Isku day mar kale",
+    "refusal": "Halkan kama jawaabi karo su'aashaas. Talo sharci ah, la xiriir qareen ama urur caawiya magangalyo-doonka. Haddii nolol ama caafimaad khatar ku jiraan, wac 112.",
+    "disclaimer": "Jawaabaha waxaa qora AI waxayna noqon karaan kuwo khaldan. Had iyo jeer la xaqiiji hay'adda ka hor intaadan wax samayn.",
+    "unavailableTitle": "Wada-hadalku weli lama heli karo",
+    "unavailableBody": "Waxaan ka shaqaynaynaa furitaanka wada-hadalka. Inta la sugayo, jawaabaha ka hel hagayaasha iyo raadinta.",
+    "browseGuides": "Eeg hagayaasha",
+    "searchInstead": "Ka raadi bogga",
+    "needsJavaScript": "Wada-hadalku wuxuu u baahan yahay JavaScript. Hagayaasha waad akhrin kartaa oo raadin kartaa JavaScript la'aan.",
+    "errors": {
+      "busy": "Dad badan ayaa hadda su'aalo weydiinaya. Sug daqiiqad kadibna isku day mar kale.",
+      "tooLong": "Wada-hadalka ama su'aashu aad bay u dheer yihiin. Tirtir taariikhda oo ku bilow su'aal ka gaaban.",
+      "network": "Lama gaari karin server-ka. Hubi xiriirkaaga oo isku day mar kale.",
+      "failed": "Wax baa khaldamay markii jawaabta la qorayay.",
+      "unavailable": "Wada-hadalka hadda lama heli karo.",
+      "stopped": "Waad joojisay jawaabta."
+    }
+  },
+  "stepReports": {
+    "heading": "Kuwo kale ayaa sheegaya",
+    "duration": "Badanaa waxay qaadatay {range}",
+    "rangeBetween": "{from} ilaa {to}",
+    "interpreter": "{percent}% waxay heleen turjumaan luqaddooda ah (tirada jawaabaha: {count})",
+    "office": "{city}: badanaa {range} (tirada warbixinnada: {count})",
+    "basis": "Waxay ku salaysan tahay {count} warbixinood oo isticmaalayaal ka yimid {months}-kii bilood ee la soo dhaafay.",
+    "notOfficial": "Tani ma aha macluumaadka hay'adda.",
+    "buckets": {
+      "under1w": "ka yar 1 toddobaad",
+      "1to2w": "1–2 toddobaad",
+      "2to4w": "2–4 toddobaad",
+      "1to3m": "1–3 bilood",
+      "3to6m": "3–6 bilood",
+      "6to12m": "6–12 bilood",
+      "over12m": "ka badan 1 sano"
+    },
+    "form": {
+      "open": "Noo sheeg sida ay u dhacday",
+      "intro": "Su'aalo gaaban, dhammaantood ikhtiyaari. Jawaabaha waxaa la muujiyaa oo keliya iyagoo la isku daray marka dad ku filan ay jawaabaan — weligeed jawaabtaada gaarka ah. Waxaan kaydinnaa bisha oo keliya, ma aha taariikhda.",
+      "existing": "Hore ayaad uga jawaabtay. Haddaad mar kale dirto, jawaabtaadii hore ayaa la beddelayaa.",
+      "durationLabel": "Intee in le'eg ayay qaadatay?",
+      "officeLabel": "Xafiiskee/magaaladee?",
+      "skip": "Ma doonayo inaan jawaabo",
+      "interpreterLabel": "Ma jiray turjumaan luqaddaada ah?",
+      "interpreter": {
+        "yes": "Haa",
+        "no": "Maya",
+        "unknown": "Ma garanayo"
+      },
+      "accuracyLabel": "Macluumaadka hagaha ma saxnaa?",
+      "accuracy": {
+        "yes": "Haa",
+        "partly": "Qayb ahaan",
+        "no": "Maya"
+      },
+      "noteLabel": "Ma u baahatay wax aan hagaha ku qornayn? (ikhtiyaari)",
+      "noteHelp": "Waxa aad halkan ku qorto lama kaydiyo jawaabahaaga. Waxaa loo diraa tifaftirayaasha sida talo, waa la hubiyaa ka hor inta aan wax la muujin, waxaana laga yaabaa in loo daabaco talo ahaan tallaabadan. Ha qorin magacyo, lambarro shakhsiyeed ama lambarro kiis.",
+      "noteTooShort": "Qor ugu yaraan {min} xaraf, ama goobta faaruq ka dhig.",
+      "submit": "Dir",
+      "saved": "Mahadsanid! Jawaabtaada waa la kaydiyay. Wakhti kasta waad beddeli kartaa.",
+      "noteSent": "Waxa aad qortay waxaa loo diray tifaftirayaasha si loo hubiyo.",
+      "noteFailed": "Jawaabtaada waa la kaydiyay, laakiin waxa aad qortay lama diri karin. Mar dambe isku day.",
+      "error": "Lama kaydin karin. Isku day mar kale.",
+      "empty": "Ugu yaraan hal su'aal ka jawaab.",
+      "delete": "Tirtir jawaabtayda",
+      "deleted": "Jawaabtaada waa la tirtiray."
+    }
+  }
+}
