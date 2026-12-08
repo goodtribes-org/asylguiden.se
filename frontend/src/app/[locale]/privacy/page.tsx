@@ -4,11 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 /**
- * Privacy policy (#29) — what happens to what people write in the chat.
+ * Privacy policy (#29) — what happens to what people write in the chat — and
+ * the anonymous usage statistics (#41).
  *
  * The text lives in messages/*.json (`privacy.*`) so it exists in every
- * locale; decision and technical detail are in docs/beslutslogg.md #20 and
- * docs/ops/chatt-integritet.md. Change the text there and here together: a
+ * locale; decisions and technical detail are in docs/beslutslogg.md #20 and
+ * #23, docs/ops/chatt-integritet.md and docs/ops/anvandningsstatistik.md. Change the text there and here together: a
  * policy that drifts from what the code does is worse than none.
  *
  * Not country-scoped, like the account pages: /<locale>/privacy.
@@ -29,6 +30,13 @@ const SECTIONS = [
   ["limitsHeading", "limits"],
   ["statsHeading", "stats"],
   ["adviceHeading", "advice"],
+] as const;
+
+const USAGE_SECTIONS = [
+  ["usageCountedHeading", "usageCounted"],
+  ["usageSearchHeading", "usageSearch"],
+  ["usageNeverHeading", "usageNever"],
+  ["usageOptOutHeading", "usageOptOut"],
 ] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -72,6 +80,21 @@ function PrivacyContent({ locale }: { locale: string }) {
         </h2>
         <div className="space-y-6">
           {SECTIONS.map(([heading, body]) => (
+            <div key={heading}>
+              <h3 className="text-lg font-semibold mb-1">{t(`privacy.${heading}`)}</h3>
+              <p className="text-gray-700 leading-relaxed">{t(`privacy.${body}`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy-usage" className="mt-12">
+        <h2 id="privacy-usage" className="text-2xl font-semibold mb-4">
+          {t("privacy.usageHeading")}
+        </h2>
+        <p className="text-gray-700 leading-relaxed mb-6">{t("privacy.usageIntro")}</p>
+        <div className="space-y-6">
+          {USAGE_SECTIONS.map(([heading, body]) => (
             <div key={heading}>
               <h3 className="text-lg font-semibold mb-1">{t(`privacy.${heading}`)}</h3>
               <p className="text-gray-700 leading-relaxed">{t(`privacy.${body}`)}</p>
