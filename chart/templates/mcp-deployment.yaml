@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asylguiden-mcp
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "asylguiden.labels" . | nindent 4 }}
+    app.kubernetes.io/name: mcp
+spec:
+  replicas: {{ .Values.mcp.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "asylguiden.selectorLabels" "mcp" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "asylguiden.selectorLabels" "mcp" | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # The image already runs as the unprivileged `mcp` user (uid/gid 1001, see
+      # mcp/Dockerfile); this makes the kubelet refuse to start it as anything else.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: "{{ .Values.mcp.image.repository }}:{{ .Values.mcp.image.tag }}"
+          imagePullPolicy: {{ .Values.mcp.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.mcp.service.port }}
+              protocol: TCP
+          # Its own Secret, not asylguiden-secret: that one holds the frontend's
+          # STRAPI_API_TOKEN (same key name, not read-only) and MEILI_MASTER_KEY,
+          # neither of which this read-only service may see. See mcp.secretName.
+          envFrom:
+            - secretRef:
+                name: {{ .Values.mcp.secretName }}
+          env:
+            - name: PORT
+              value: {{ .Values.mcp.service.port | quote }}
+            {{- range $key, $value := .Values.mcp.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          {{- with .Values.mcp.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # /healthz is unauthenticated and bypasses the rate limiter (mcp/src/server.ts),
+          # so probes never need the token and never eat into a consumer's budget.
+          # Do not probe /mcp: it answers 401 without a token.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
