@@ -80,6 +80,10 @@ export interface Authority {
   bookingRequired?: boolean;
   offices?: Office[];
   provenance?: Provenance;
+  /** This locale's version is a machine translation (#16). Per locale, unlike provenance. */
+  machineTranslated?: boolean;
+  /** A human has checked this locale's version against the Swedish (#16). Per locale. */
+  humanReviewed?: boolean;
   locale: string;
   createdAt: string;
   updatedAt: string;
@@ -98,6 +102,10 @@ export interface Concept {
   aliases?: string[];
   relatedConcepts?: Concept[];
   provenance?: Provenance;
+  /** This locale's version is a machine translation (#16). Per locale, unlike provenance. */
+  machineTranslated?: boolean;
+  /** A human has checked this locale's version against the Swedish (#16). Per locale. */
+  humanReviewed?: boolean;
   locale: string;
   createdAt: string;
   updatedAt: string;
@@ -179,6 +187,10 @@ export interface Guide {
   prerequisites?: Guide[];
   estimatedTotalTime?: string;
   provenance?: Provenance;
+  /** This locale's version is a machine translation (#16). Per locale, unlike provenance. */
+  machineTranslated?: boolean;
+  /** A human has checked this locale's version against the Swedish (#16). Per locale. */
+  humanReviewed?: boolean;
   locale: string;
   createdAt: string;
   updatedAt: string;
@@ -204,6 +216,10 @@ export interface Article {
   isFeatured?: boolean;
   seo?: SEO;
   provenance?: Provenance;
+  /** This locale's version is a machine translation (#16). Per locale, unlike provenance. */
+  machineTranslated?: boolean;
+  /** A human has checked this locale's version against the Swedish (#16). Per locale. */
+  humanReviewed?: boolean;
   locale: string;
   createdAt: string;
   updatedAt: string;
@@ -320,6 +336,12 @@ export interface SearchResult {
   locale: string;
   /** Null when the content has no provenance — never read that as verified. */
   verificationStatus?: VerificationStatus | null;
+  /**
+   * An unreviewed machine translation of this locale (#16). Absent on hits
+   * indexed before the field existed — reads as not machine translated until
+   * the entry is next published.
+   */
+  machineTranslated?: boolean;
   /** Step hits only: the guide they belong to and their stable key (#7). */
   guideTitle?: string;
   stepKey?: string;

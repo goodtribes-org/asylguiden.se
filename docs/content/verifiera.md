@@ -1,6 +1,6 @@
 # Verifiera innehåll
 
-> Senast kontrollerad mot koden: 2026-12-07 (#38, #37)
+> Senast kontrollerad mot koden: 2026-12-08 (#38, #37, #16)
 
 Att verifiera är en **redaktionell metod, inte en knapp**. Du jämför det vi skriver
 med vad källan säger i dag, och intygar med ditt namn och ett datum att de stämmer
@@ -32,7 +32,7 @@ Status och vad läsaren ser på sidan:
 | `verified` | Kontrollerad mot källan | En människa har kontrollerat texten mot källan |
 | `needs-review` | Behöver kontrolleras | Standard för allt nytt. Även när något kan ha blivit inaktuellt |
 | `community` | Andra i samma situation berättar | Tips från användare, inte från en myndighet (#35) |
-| `machine-draft` | Maskinöversatt, inte granskad | Automatiskt översatt, inte granskat (planerat, #15/#16) |
+| `machine-draft` | Maskinöversatt, inte granskad | Används inte för översättningar. Att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
 
 Etiketten ser likadan ut överallt — guide- och begreppssidor, sökresultat och tips
 (`TrustBadge`, #38): ikon, färg, kantlinje och text, aldrig bara färg. Under
@@ -49,9 +49,9 @@ värre än ingen stämpel.
 den svenska guiden visas "Kontrollerad mot källan" även på den arabiska och den engelska.
 
 Sätt därför bara `verified` när **varje publicerad språkversion** säger samma sak
-som källan — eller avpublicera språkversioner du inte kunnat kontrollera. Ett
-språkspecifikt granskningsfält är planerat (se
-[Granska översättningar](granska-oversattning.md)), men finns inte än.
+som källan — eller avpublicera språkversioner du inte kunnat kontrollera. Om
+en språkversion är maskinöversatt och om den är granskad markeras per språk med
+`machineTranslated`/`humanReviewed` (se [Granska översättningar](granska-oversattning.md)).
 
 ## Vad du faktiskt kontrollerar
 

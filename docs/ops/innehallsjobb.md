@@ -1,6 +1,6 @@
 # Innehållsjobb: kön för översättning och indexering
 
-> Senast kontrollerad mot koden: 2026-12-08 (#12)
+> Senast kontrollerad mot koden: 2026-12-08 (#12, #16)
 
 När en guide, ett begrepp, en myndighet eller en artikel publiceras, avpubliceras
 eller raderas skriver backenden en rad i tabellen `content_jobs` i Strapis egen
@@ -72,7 +72,13 @@ i Strapi-processen — är en infrastrukturfråga som ska godkännas för sig**
    innehållet eller ett API-svar som kan citera det.
 5. **Hängda jobb:** ett jobb som är `running` med `claimed_at` äldre än en
    lease-tid får tas igen.
-6. **Inget befintligt innehåll ligger i kön.** Bara det som publiceras efter att
+6. **Skriv översättningsstatusen per språk** (#16). En översättning skrivs med
+   `machineTranslated: true, humanReviewed: false` på målspråkets version. När
+   svenskan översätts om ska `humanReviewed` nollställas (`false`) för varje
+   målspråk som skrivs över. **Skriv aldrig `humanReviewed: true`** — det sätts
+   bara av en människa. Rör inte `provenance` (delad mellan språken) och aldrig
+   `lastVerifiedAt`.
+7. **Inget befintligt innehåll ligger i kön.** Bara det som publiceras efter att
    #12 driftsattes. Den första körningen behöver en egen genomgång av allt
    publicerat.
 
