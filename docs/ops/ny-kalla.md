@@ -1,6 +1,6 @@
 # Lägg till en källa i collectorn
 
-> Senast kontrollerad mot koden: 2026-12-08 (#39)
+> Senast kontrollerad mot koden: 2026-12-08 (#39, #14)
 
 Collectorn (`collector/`) hämtar statistik från myndigheter och organisationer och
 skriver den som artiklar i Strapi. Den här sidan är för utvecklaren som ska lägga
@@ -35,10 +35,11 @@ En källa är en katalog `collector/src/collectors/<namn>/` med fyra delar:
   `withRetry` försöker igen vid nätverks- och HTTP-fel men **inte** vid
   valideringsfel (`ZodError`) eller `ScrapeError` — se [När en collector fallerar](collector-fel.md).
 - Skrapar du en webbsida: kasta `ScrapeError` (`collector/src/utils/errors.ts`) med
-  URL och vad som hittades när sidan svarar men inget går att tolka. Respektera
-  `robots.txt` och hastighetsgränser med `isAllowed` och `limiterFor` i
-  `collector/src/utils/robots.ts`, och identifiera dig med `USER_AGENT`
-  (`collector/src/utils/user-agent.ts`).
+  URL och vad som hittades när sidan svarar men inget går att tolka. Hämta sidan
+  med `fetchHtml` i `collector/src/utils/fetch-page.ts` — den enda hämtvägen mot
+  myndighetssidor: den följer `robots.txt` (med jokertecken och `Crawl-delay`),
+  håller en hastighetsgräns per värd, försöker igen vid nätverks- och serverfel och
+  identifierar sig med `USER_AGENT`. Bygg ingen egen.
 
 ## 3. Transformen och `sourceUrl`
 
@@ -95,6 +96,41 @@ NODE_ENV=production STRAPI_URL=http://localhost:1337 STRAPI_API_TOKEN=<lokal tok
 - Kör två gånger och kontrollera i adminpanelen att den andra körningen
   **uppdaterade** artikeln i stället för att skapa en till.
 - `npm run build:collector` från repo-roten ska gå igenom (det är vad CI kör).
+
+## Guideutkast från myndighetssidor
+
+En källa kan också skriva **guideutkast** i stället för artiklar (#14). Exemplet är
+`collector/src/collectors/migrationsverket-guides/`:
+
+| Fil | Ansvar |
+|---|---|
+| `targets.ts` | Fast lista med sidor. Bara föräldersidor — aldrig `/flikar/`, som `robots.txt` förbjuder |
+| `scraper.ts` | Läser fliken *Så går det till* (`div[role=tabpanel]#sa-gar-det-till`): varje `h2` är ett steg |
+| `schema.ts` | Zod för både skrapresultatet och det som skickas till Strapi |
+| `transform.ts` | Gör om till en `GuidePayload` (`collector/src/strapi/types.ts`) |
+| `index.ts` | Hämta → skrapa → validera → skriv, sida för sida |
+
+Reglerna, som skrivvägen `collector/src/strapi/guides.ts` håller:
+
+- **Alltid utkast** (`status=draft` på varje skrivning), alltid `machine-draft`,
+  aldrig `lastVerifiedAt`/`verifiedBy`. Ingen kod här kan publicera.
+- **Nyckeln är `provenance.sourceUrl`.** En andra körning uppdaterar utkastet.
+- **En redaktörs guide rörs inte**: status annan än `machine-draft`, eller en
+  publicerad version → hoppa över och logga `guide_owned_by_editor` /
+  `guide_published`.
+- **Hellre för lite än fel.** Färre än två steg, fler än femton (flera processer
+  bredvid varandra) eller ett steg utan text är ett `ScrapeError`, aldrig en tom
+  guide. Dokumentkrav bara där ett stycke med "ta med/bifoga/lämna in" följs direkt
+  av en lista.
+- **Logga aldrig sidtext** — bara URL, antal steg och utfall. Valideringsfel loggas
+  med sökväg och kod, inte med värdet.
+- Ingen LLM.
+
+Kör lokalt med `--collector=migrationsverket-guides`. Token behöver, utöver det
+som står ovan, `find`, `create` och `update` på **Guide** och `find` på
+**Authority** och **Category**. Testerna går mot en sparad, avkortad kopia av
+sidan i `__fixtures__/`, inte mot sajten. Källan är **inte** schemalagd —
+varken i `SCHEDULES` eller i `chart/values.yaml` — förrän det är beslutat.
 
 ## 6. Schemaläggning i produktion
 

@@ -11,6 +11,7 @@ import {
   runMonthlyExcelCollector,
 } from './collectors/migrationsverket';
 import { runFrontex } from './collectors/frontex';
+import { runMigrationsverketGuides } from './collectors/migrationsverket-guides';
 import { runFreshness } from './freshness/run';
 import { COUNTRIES, DEFAULT_COUNTRY, getCountry, type CountryConfig } from './countries';
 
@@ -49,6 +50,12 @@ const COUNTRY_COLLECTORS: Record<string, Record<string, () => Promise<void>>> = 
     scb: runScb,
     migrationsverket: runMigrationsverket,
     'migrationsverket-excel': runMonthlyExcelCollector,
+    // Guide drafts from the "Så går det till" tabs (#14), always machine-draft,
+    // never published. Run by hand only: deliberately absent from SCHEDULES
+    // and from chart/values.yaml until a schedule is approved.
+    'migrationsverket-guides': async () => {
+      await runMigrationsverketGuides();
+    },
   },
 };
 

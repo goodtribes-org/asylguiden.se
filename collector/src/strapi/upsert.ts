@@ -22,7 +22,7 @@ const DEFAULT_LOCALE = 'sv';
  */
 const countryIdCache = new Map<string, string | null>();
 
-async function resolveCountryId(
+export async function resolveCountryId(
   code: string,
   locale: string,
 ): Promise<string | null> {

@@ -131,3 +131,48 @@ export interface SourceResultPayload {
   hash?: string;
   text?: string;
 }
+
+// Guide drafts (#14) — api::guide.guide with guide.step and shared.provenance.
+
+export interface GuideStepPayload {
+  /** Stable within the guide; referenced by prerequisiteSteps. */
+  key: string;
+  title: string;
+  description: StrapiBlock[];
+  /** authority documentId */
+  authority?: string;
+  actionUrl?: string;
+  requiredDocuments: { label: string }[];
+  prerequisiteSteps: string[];
+}
+
+/**
+ * A machine-extracted guide draft. Always written as a draft (`status=draft`
+ * on the request, never `published`), always `machine-draft`, never with
+ * lastVerifiedAt/verifiedBy — those mean a human checked it.
+ */
+export interface GuidePayload {
+  title: string;
+  slug: string;
+  summary: string;
+  /** country documentId — required by the guide type. */
+  country: string;
+  /** category documentId */
+  category?: string;
+  /** Extracted, not translated: the Swedish source itself. */
+  machineTranslated: false;
+  steps: GuideStepPayload[];
+  provenance: {
+    verificationStatus: 'machine-draft';
+    sourceUrl: string;
+    /** authority documentId */
+    sourceAuthority?: string;
+  };
+}
+
+/** The fields the guide writer reads back from Strapi. */
+export interface StrapiGuideRow {
+  documentId: string;
+  publishedAt?: string | null;
+  provenance?: { verificationStatus?: string | null } | null;
+}
