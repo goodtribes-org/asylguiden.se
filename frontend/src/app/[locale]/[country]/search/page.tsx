@@ -1,4 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
+import { headers } from "next/headers";
+import { searchRows, skipCounting } from "@/lib/analytics";
+import { recordUsage } from "@/lib/analytics-db";
 import { useTranslations } from "next-intl";
 import { parseContentTypes, searchContent } from "@/lib/meilisearch";
 import { highlightHtml } from "@/lib/highlight";
@@ -48,6 +51,26 @@ export default async function SearchPage({ params, searchParams }: Props) {
       // Kept distinct from an empty result: "0 hits" tells this audience the
       // information does not exist, which is worse than saying search is down.
       searchResults = null;
+    }
+
+    // Anonymous counters (#41, beslutslogg #23): "a search was made" and, if it
+    // found nothing, under which life area — never the query. The query is read
+    // in memory only, PII-checked first (lib/analytics.ts). First page only, so
+    // paging through results does not count the same search twice; skipped for
+    // Do-Not-Track/GPC and prefetches. Search outages are not counted.
+    if (searchResults && !(page && page !== "1") && !skipCounting(await headers())) {
+      recordUsage(
+        searchRows(
+          q,
+          locale,
+          searchResults.estimatedTotalHits ?? searchResults.hits.length,
+          category,
+          categories.data.map((c) => ({
+            slug: c.slug,
+            names: [c.name, ...(c.children ?? []).map((child) => child.name)].filter(Boolean),
+          })),
+        ),
+      );
     }
   }
 

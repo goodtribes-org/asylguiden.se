@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-07 (`main` @ fb18d18, #78, #79, #82, #37)
+> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -347,3 +347,47 @@ logg som redan skrivits inte går att ta tillbaka.
   repot, och den kan inte skilja sessioner åt). Strikt per-IP-gräns (stänger ute ett
   helt boende). Kräva inloggning för chatten (en tröskel just för dem som är mest
   osäkra på om det är säkert att fråga).
+
+### 23. Användningsstatistik: egna räknare per vecka, aldrig text, aldrig en identifierare
+
+**Gäller** (#41, `frontend/src/lib/analytics.ts`, [Användningsstatistik och nollträffsrapport](ops/anvandningsstatistik.md))
+*Numret kan behöva ändras: öppna PR:er kan ha 21–22.*
+
+Bygger på beslut 20 (samma dataprinciper som chatten) och 19 (minimiantal per
+uppdelning).
+
+- **Vad:** fyra räknare i tabellen `UsageStat` i frontendens databas — guide
+  öppnad, guidesteg visat (per steg, aldrig som en följd), sökning gjord, sökning
+  utan träff — per ISO-vecka och språk. Guider och steg anges med `documentId` och
+  stegets `key`. En nollträff räknas under ett livsområde, `uncategorized` eller
+  `withheld`. **En räknare, aldrig en rad per händelse** — en tabell med en rad per
+  sidvisning är ett spårningsdataset vad kolumnerna än heter.
+- **Sökfrågan lagras aldrig.** Den läses i minnet på servern: först `lib/pii.ts`
+  (finns ett personnummer, ärendenummer, telefonnummer eller en adress blir ämnet
+  `withheld` och frågan kategoriseras inte alls), sedan läsarens valda
+  livsområdesfilter, sedan ord som börjar som ett ord i ett livsområdes namn på
+  det språket. Annars `uncategorized`.
+- **Ingen identifierare:** ingen kaka, inget i `localStorage`, inget fingeravtryck.
+  Insamlingsvägen (`/api/analytics`) anropar aldrig `auth()`, läser inga kakor
+  (beacon skickas med `credentials: "omit"`), läser aldrig IP eller user agent —
+  inte ens för rate limiting, som är en gemensam hink för hela processen. Ett test
+  granskar route-filen efter just detta.
+- **Do-Not-Track och Global Privacy Control respekteras** i webbläsaren och på
+  servern; prefetch räknas inte.
+- **Rapporten** visar bara celler med minst 10 och slår ihop resten, som beslut 19.
+  Vecka räcker för innehållsprioritering och säger mycket mindre än timme eller dag.
+- **Skäl:** Användarna är asylsökande. "Vi har inget att lämna ut" är ett starkare
+  skydd än en retention-policy (beslut 20). Det mest värdefulla — vad som saknas —
+  går att mäta som antal per ämne utan att spara orden.
+- **Bortvalt:** Tredjepartsverktyg, även "integritetsvänliga" (Plausible, Matomo
+  Cloud, Umami Cloud) — användarens besök lämnar huset. Egen Matomo/Umami-instans
+  (ny tjänst, infrastrukturändring, och den samlar mer än vi behöver). Lagra
+  nollträffsfrågan kort, PII-filtrerad (request-outlinens förslag): filtret missar
+  namn och orter, så texten kan identifiera; issuen säger "aldrig som rå text".
+  Skicka frågan till en modell för kategorisering (frågan lämnar huset). Hashad IP
+  för unika besökare (en pseudonym som går att vända i en liten population).
+  Dygnsupplösning som `ChatStat` (veckor räcker här, och en enskild guide på ett
+  litet språk en enskild dag kan vara en person).
+- **Inte gjort än:** chattämnen och chattens nollträffar ur MCP-verktygsanropen —
+  chatten har inga verktyg i `main` ännu (#26), och #39 ska äga nollträffsmåttet
+  för chatten. När det finns räknas det i samma tabell, inte i en andra.
