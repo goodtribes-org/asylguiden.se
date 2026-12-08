@@ -81,21 +81,36 @@ dependency on seeded content).
 
 ## Search index (Meilisearch)
 
-Everything searchable — articles, guides, guide steps, concepts, authorities — lives in
-**one** Meilisearch index, `content`, told apart by a `contentType` field. The index
-settings (filterable and searchable attributes) are code, in `src/search/documents.ts`;
-nothing has to be clicked in the Meilisearch admin panel.
+Everything searchable — articles, guides, guide steps, concepts, authorities, FAQs and
+community tips — lives in **one** Meilisearch index, `content`, told apart by a
+`contentType` field. The index settings (filterable and searchable attributes, stop words) are
+code, in `src/search/documents.ts`; nothing has to be clicked in the Meilisearch admin
+panel.
 
 - **On boot** the backend indexes any searchable type the index does not have yet
-  (fresh volume, renamed index) and re-applies the settings if they drifted.
-- **On every write** the plugin updates the document; `src/search/sync.ts` keeps the
-  per-step documents of guides in step. Only published content is indexed.
-- **Manual rebuild:** `npm run search:reindex` (add `-- --fresh` to drop the index
-  first, e.g. after a wiped volume). Run it where the backend runs, with the same
-  environment; it waits for Meilisearch and prints the document count.
+  (fresh volume, renamed index), re-applies the settings if they drifted, and removes
+  documents whose entry is no longer published.
+- **On every write** `src/search/sync.ts` replaces the entry's documents (every
+  locale, and a guide's step documents) with what is published, once the database
+  transaction has committed. Only published content is indexed. The Meilisearch
+  plugin's own lifecycle hooks are switched off for these types
+  (`src/extensions/meilisearch`): in Strapi 5 they fail on unpublish and leave the
+  entry searchable (#78). The plugin is still what indexes a whole type.
+- **Manual rebuild:** `npm run search:reindex` also removes documents of unpublished
+  content; add `-- --fresh` to drop the index first, e.g. after a wiped volume.
+  Run it where the backend runs, with the same environment; it waits for Meilisearch and prints the document count.
 
 To make a new content type searchable, add it to `SEARCHABLE_CONTENT_TYPES` in
 `src/search/documents.ts` and add its label to the frontend messages (`search.types`).
+
+**Questions, not only keywords (#88).** Meilisearch v1.6 relaxes a query only by
+dropping words from its end, so in "hur får jag personnummer" the subject went first.
+Two things handle that: Swedish and English function words (`hur`, `vad`, `jag`,
+`what`, `is`, …) are `stopWords` in the index settings, and when a query finds
+nothing at all, the frontend's `searchContent()` and the MCP `search_knowledge` tool
+retry it without its leading words (`frontend/src/lib/search-fallback.ts`). A query that finds something is never
+retried. Changing the stop-word list re-indexes the whole index once, on the next
+backend start.
 
 ---
 

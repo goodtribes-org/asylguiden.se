@@ -4,6 +4,10 @@ import type { GuideStep } from "@/types";
 import type { ConceptTip } from "@/lib/concept-linking";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { StepWarning } from "./StepWarning";
+import { StepCheckbox } from "./StepProgress";
+import { StepReportForm } from "./StepReportForm";
+import { StepReportSummary } from "./StepReportSummary";
+import { officeCities, type StepSummary } from "@/lib/step-report-aggregate";
 
 /**
  * Anchor id for a step: `step-<key>`. Derived from `key`, so links survive
@@ -61,10 +65,18 @@ function resolvePrerequisites(step: GuideStep, byKey: Map<string, StepRef>): Ste
 export function JourneyMap({
   steps,
   concepts,
+  guideDocumentId,
+  locale,
+  reportSummaries = {},
 }: {
   steps: GuideStep[];
   /** Concepts marked in the step descriptions (#32); see ConceptLinker. */
   concepts?: Record<string, ConceptTip>;
+  /** For the experience report form (#37); without it the form is not shown. */
+  guideDocumentId?: string;
+  locale?: string;
+  /** User-reported aggregates by step key (#37), already past the minimums. */
+  reportSummaries?: Record<string, StepSummary>;
 }) {
   const t = useTranslations("guide");
 
@@ -100,6 +112,8 @@ export function JourneyMap({
               {t("stepNumber", { number })}
             </p>
             <h3 className="text-xl font-semibold text-gray-900">{step.title}</h3>
+            {/* Signed-in checklist (#33); renders nothing outside StepProgressProvider. */}
+            {step.key && <StepCheckbox stepKey={step.key} title={step.title} />}
 
             {prerequisites.length > 0 && (
               <div className="mt-2 text-sm text-gray-700">
@@ -175,6 +189,9 @@ export function JourneyMap({
                 </div>
               )}
 
+              {/* User-reported (#37): beside the official estimate, labelled as community data. */}
+              {step.key && reportSummaries[step.key] && <StepReportSummary summary={reportSummaries[step.key]} />}
+
               {step.cost && (
                 <div>
                   <dt className="flex items-center gap-1.5 font-medium text-gray-900">
@@ -231,6 +248,16 @@ export function JourneyMap({
                   <bdi dir="ltr">{step.actionUrl}</bdi>
                 </span>
               </p>
+            )}
+
+            {/* Signed-in, step marked done (#33) → structured experience report (#37). */}
+            {step.key && guideDocumentId && locale && (
+              <StepReportForm
+                guideDocumentId={guideDocumentId}
+                stepKey={step.key}
+                offices={officeCities(authority?.offices)}
+                locale={locale}
+              />
             )}
           </li>
         );

@@ -1,0 +1,178 @@
+# Lookup cases for the MCP tools other than search_knowledge (#23).
+#
+# These are not ranked retrieval — each tool returns one thing or nothing — so
+# they are scored pass/fail, not recall/MRR. Only `--mcp` runs them.
+#
+#   id      unique, stable
+#   tool    get_guide | get_step | explain_concept | find_authority | list_countries
+#   args    passed to the tool unchanged
+#   expect  map of path → matcher. Paths: `a.b`, `list[0].x`, `list[*].x` (every element).
+#           Matchers:
+#             <scalar>          equal (a path with [*] needs one of the forms below)
+#             { equals: v }     deep-equal, also for whole arrays (order matters)
+#             { all: v }        every element of a [*] path equals v (empty list FAILS)
+#             { allOrEmpty: v } as `all`, but an empty list passes (e.g. "no tips yet")
+#             { some: v }       at least one element equals v
+#             { present: true } the key exists, whatever its value (null included)
+#   pending true when the content does not exist yet; reported separately.
+#
+# Same content baseline as queries.yaml (seeded at 2026-12-02).
+
+# ── explain_concept ─────────────────────────────────────────────────────────────
+
+- id: concept-bank-id-split
+  tool: explain_concept
+  args: { term: "bank id", locale: sv }
+  expect:
+    found: true
+    slug: bankid
+    provenance.provenanceType: official
+
+- id: concept-pnr-alias
+  tool: explain_concept
+  args: { term: "pnr" }
+  expect:
+    found: true
+    slug: personnummer
+
+- id: concept-ar-falls-back-to-sv
+  tool: explain_concept
+  args: { term: "BankID", locale: ar }
+  expect:
+    found: true
+    slug: bankid
+    locale: sv
+    translationMissing: true
+  notes: "No Arabic translation yet: served in Swedish and SAYS so."
+
+- id: concept-so-lma
+  tool: explain_concept
+  args: { term: "LMA kort", locale: so }
+  expect:
+    found: true
+    slug: lma-kort
+    translationMissing: true
+
+- id: concept-uk-synonym
+  tool: explain_concept
+  args: { term: "tjänstgöringsintyg", locale: uk }
+  expect:
+    found: true
+    slug: arbetsintyg
+
+- id: concept-partial-suggests
+  tool: explain_concept
+  args: { term: "samordning" }
+  expect:
+    found: false
+    suggestions[*].slug: { some: samordningsnummer }
+  notes: "A partial term must suggest, not guess."
+
+- id: concept-provenance-keys
+  tool: explain_concept
+  args: { term: "personnummer", locale: en }
+  expect:
+    found: true
+    provenance.provenanceType: official
+    provenance.sourceUrl: { present: true }
+    provenance.lastVerifiedAt: { present: true }
+    provenance.trustLabel: { present: true }
+
+# ── find_authority ──────────────────────────────────────────────────────────────
+
+- id: authority-skatteverket
+  tool: find_authority
+  args: { name: "Skatteverket" }
+  expect:
+    found: true
+    authorities[0].slug: skatteverket
+    authorities[*].provenance.provenanceType: { all: official }
+    authorities[0].phone: { present: true }
+
+- id: authority-1177-en
+  tool: find_authority
+  args: { name: "1177", locale: en }
+  expect:
+    found: true
+    authorities[0].slug: "1177"
+
+- id: authority-partial-fa
+  tool: find_authority
+  args: { name: "migrations", locale: fa }
+  expect:
+    found: true
+    authorities[0].slug: migrationsverket
+    translationMissing: true
+
+# ── get_guide / get_step ────────────────────────────────────────────────────────
+
+- id: guide-personnummer-steps-in-order
+  tool: get_guide
+  args: { slug: skaffa-personnummer, locale: sv }
+  expect:
+    found: true
+    provenance.provenanceType: official
+    steps[*].key: { equals: [kontrollera-krav, samla-dokument, boka-besok, vanta-beslut] }
+    community[*].provenance.provenanceType: { allOrEmpty: community }
+    community[*].provenance.sourceUrl: { allOrEmpty: null }
+  notes: "Order is the content. Community tips stay labelled community and never carry a source URL."
+
+- id: guide-personnummer-ar-fallback
+  tool: get_guide
+  args: { slug: skaffa-personnummer, locale: ar }
+  expect:
+    found: true
+    locale: sv
+    translationMissing: true
+
+- id: guide-unknown-slug
+  tool: get_guide
+  args: { slug: finns-inte-alls }
+  expect:
+    found: false
+
+- id: guide-bankkonto
+  tool: get_guide
+  args: { slug: oppna-bankkonto }
+  expect:
+    found: true
+  pending: true
+
+- id: step-samla-dokument
+  tool: get_step
+  args: { guideSlug: skaffa-personnummer, stepKey: samla-dokument }
+  expect:
+    found: true
+    number: 2
+    prerequisiteSteps[*].key: { equals: [kontrollera-krav] }
+    community[*].provenance.provenanceType: { allOrEmpty: community }
+
+- id: step-unknown-key
+  tool: get_step
+  args: { guideSlug: skaffa-personnummer, stepKey: finns-inte }
+  expect:
+    found: false
+    guideFound: true
+    availableSteps[*].key: { some: boka-besok }
+
+- id: step-ti-fallback
+  tool: get_step
+  args: { guideSlug: skaffa-personnummer, stepKey: boka-besok, locale: ti }
+  expect:
+    found: true
+    translationMissing: true
+
+# ── list_countries ──────────────────────────────────────────────────────────────
+
+- id: countries-sweden-active
+  tool: list_countries
+  args: {}
+  expect:
+    activeCountries[*]: { some: se }
+    provenance.lastVerifiedAt: null
+
+- id: countries-uk
+  tool: list_countries
+  args: { locale: uk }
+  expect:
+    countries[*].code: { some: se }

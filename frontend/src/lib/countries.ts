@@ -33,7 +33,7 @@ export const COUNTRY_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  * to /sv/<country>/articles/<slug> instead of letting them 404. Add a route
  * here in the change that adds its page under app/[locale]/[country]/.
  */
-export const COUNTRY_SCOPED_ROUTES = ["articles", "categories", "search", "guides", "concepts", "faq"] as const;
+export const COUNTRY_SCOPED_ROUTES = ["articles", "categories", "search", "guides", "concepts", "faq", "chat"] as const;
 
 /** Account routes. Protected ones are listed separately in middleware.ts. */
 export const ACCOUNT_ROUTES = ["login", "register", "profile", "bookmarks"] as const;

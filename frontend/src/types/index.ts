@@ -39,8 +39,20 @@ export interface Country {
   code: string;
   defaultLocale: string;
   contentLocales?: string[];
+  /** Not localized: the same numbers on every language version. */
+  emergencyNumbers?: EmergencyNumber[];
+  /** Urgent notice for this country only (#79); localized. */
+  emergencyBanner?: EmergencyBanner | null;
   isActive?: boolean;
   locale: string;
+}
+
+export interface EmergencyNumber {
+  id: number;
+  label: string;
+  number: string;
+  description?: string | null;
+  availability?: string | null;
 }
 
 export interface Office {
@@ -230,6 +242,8 @@ export interface FAQ {
   question: string;
   answer: BlockNode[];
   category?: Category;
+  /** Optional (#79): none means the default country. */
+  country?: Country | null;
   sortOrder?: number;
   locale: string;
 }
@@ -324,9 +338,9 @@ export interface SearchResponse {
 }
 
 // User/Auth types
-export interface Bookmark {
-  id: string;
-  userId: string;
-  strapiArticleId: number;
-  createdAt: Date;
+/** A saved article, guide or concept (#33), keyed on Strapi documentId. */
+export interface SavedItem {
+  itemType: "article" | "guide" | "concept";
+  documentId: string;
+  createdAt: string;
 }

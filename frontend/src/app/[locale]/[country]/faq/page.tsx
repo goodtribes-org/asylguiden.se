@@ -40,7 +40,7 @@ export default async function FAQPage({ params }: Props) {
 
   let faqs: FAQ[];
   try {
-    faqs = (await getFAQs(locale)).data;
+    faqs = (await getFAQs(locale, country)).data;
   } catch {
     // Strapi may not be running yet (e.g. during a CI build).
     faqs = [];

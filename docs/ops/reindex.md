@@ -1,6 +1,6 @@
 # Bygg om sökindexet
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #78)
 
 ## Hur sökningen hålls i synk
 
@@ -13,7 +13,8 @@ Normalt behöver ingen göra något:
 - **Vid varje publicering, ändring och avpublicering** uppdateras indexet direkt.
   Bara publicerat innehåll är sökbart.
 - **Vid varje start** av backend indexeras innehållstyper som saknas i indexet
-  (t.ex. efter en tom volym), och inställningarna återställs om de avviker från koden.
+  (t.ex. efter en tom volym), inställningarna återställs om de avviker från koden,
+  och dokument vars innehåll inte längre är publicerat tas bort.
 
 Utvecklardetaljer finns i [`backend/README.md`](../../backend/README.md#search-index-meilisearch).
 
@@ -22,7 +23,7 @@ Utvecklardetaljer finns i [`backend/README.md`](../../backend/README.md#search-i
 | Symptom | Åtgärd |
 |---|---|
 | Publicerat innehåll hittas inte i sökningen | Ombyggnad |
-| Borttaget eller avpublicerat innehåll syns fortfarande i sökningen | Ombyggnad med `--fresh` |
+| Borttaget eller avpublicerat innehåll syns fortfarande i sökningen | Ombyggnad (den tar bort dokument för innehåll som inte är publicerat). Hjälper inte det: `--fresh` |
 | Koden för hur innehåll blir sökdokument (`documents.ts`) har ändrats | Ombyggnad — befintliga dokument har annars kvar sin gamla form |
 | Meilisearch-volymen har tömts eller bytts | Ombyggnad med `--fresh` (start av backend täcker oftast detta, men gör det för säkerhets skull) |
 | Sajten säger "Sökningen fungerar inte just nu" | **Inte** en ombyggnad — Meilisearch nås inte. Kalla på ops |

@@ -16,7 +16,8 @@ frontend:
   # values.yaml is rendered by `helm template` into a manifest committed to the
   # goodtribes-org/deploy repo, so anything set here is published to git.
   #
-  # Supplied via envFrom: STRAPI_API_TOKEN, NEXTAUTH_SECRET.
+  # Supplied via envFrom: STRAPI_API_TOKEN, NEXTAUTH_SECRET, ANTHROPIC_API_KEY
+  # (optional: without it /api/chat answers 503).
   env:
     NEXT_PUBLIC_STRAPI_URL: http://asylguiden-backend:1337
     # Same Meilisearch address as before, under a plain (non-NEXT_PUBLIC_) name

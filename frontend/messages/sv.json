@@ -24,7 +24,8 @@
     "faq": "Vanliga frågor",
     "skipToContent": "Hoppa till innehållet",
     "menu": "Meny",
-    "changeLanguage": "Byt språk"
+    "changeLanguage": "Byt språk",
+    "chat": "Fråga"
   },
   "home": {
     "heroTitle": "Välkommen till Asylguiden",
@@ -164,6 +165,9 @@
     "otherLanguage": "Meddelandet finns bara på {language} just nu.",
     "dismiss": "Dölj meddelandet"
   },
+  "emergencyNumbers": {
+    "title": "Nödnummer"
+  },
   "community": {
     "title": "Tips från andra användare",
     "notOfficial": "Det här är erfarenheter från andra användare, inte officiell information. Kontrollera alltid med myndigheten innan du agerar.",
@@ -227,5 +231,142 @@
     "notVerified": "Inte kontrollerad",
     "source": "Källa:",
     "helpful": "{count, plural, one {# person hade nytta av det här} other {# personer hade nytta av det här}}"
+  },
+  "privacy": {
+    "title": "Integritetspolicy",
+    "intro": "Här står vad som händer med det du skriver i chatten på Asylguiden, vad vi sparar och varför. Vi har skrivit det så enkelt vi kan.",
+    "chatHeading": "Chatten",
+    "sentHeading": "Vad som händer med det du skriver",
+    "sent": "När du ställer en fråga skickas den, tillsammans med de tidigare frågorna och svaren i samma samtal, till vår server och vidare till Anthropic, ett amerikanskt företag som gör AI-tjänsten Claude. Det är Anthropics AI som skriver svaret. Anthropic behandlar texten enligt sina villkor för företagskunder. Det kan vi inte styra över, så skriv bara sådant du är bekväm med att en extern tjänst läser.",
+    "storedHeading": "Vad vi sparar",
+    "stored": "Vi sparar inte dina frågor eller svaren. Vår server använder texten bara för att skicka den vidare och glömmer den när svaret är klart. Vi har ingen databas med samtal, och kan därför inte lämna ut något samtal till någon.",
+    "historyHeading": "Din historik",
+    "history": "Samtalet sparas bara i din webbläsare, i den flik där du chattar. Det försvinner när du stänger fliken. Du kan radera det när du vill med knappen ”Radera min historik”. Det finns ingen kopia hos oss att radera.",
+    "logsHeading": "Tekniska loggar",
+    "logs": "För att tjänsten ska fungera sparar vi tekniska uppgifter om varje fråga: när den kom, hur lång tid svaret tog, hur stort det var och om något gick fel. I loggarna står aldrig vad du skrev, aldrig svaret och aldrig din IP-adress. Bara de som driftar sajten kan läsa dem.",
+    "limitsHeading": "Skydd mot missbruk",
+    "limits": "För att ingen ska kunna överbelasta tjänsten räknar vi hur många frågor som kommer från samma webbläsare och samma nätverksadress. Det sker bara i serverns minne, i högst några timmar, och sparas aldrig. Vi använder en liten kaka (cookie) som bara behövs för detta. Den innehåller ett slumpat nummer, inget om dig, och försvinner när du stänger webbläsaren. Ställer du många frågor på kort tid får du vänta en stund – du blir aldrig avstängd för gott.",
+    "statsHeading": "Statistik",
+    "stats": "Varje dag räknar vi hur många frågor AI:n inte kunde svara på, och hur många som handlade om akuta ämnen som våld eller sjukdom. Vi sparar bara antalet och ämnet, aldrig vad någon skrev. Siffrorna visar oss vilken information som saknas på sajten.",
+    "adviceHeading": "Skriv inte personuppgifter",
+    "advice": "Du behöver inte skriva ditt namn, personnummer, ärendenummer eller din adress för att få svar. Skriv hellre ”jag” än ditt namn. Skriver du ändå något sådant sparar vi det inte, men det skickas till AI-tjänsten.",
+    "emergency": "Är du i fara? Ring 112.",
+    "chat": {
+      "notice": "Skriv inte ditt namn, personnummer, ärendenummer eller din adress. Det du skriver skickas till en AI-tjänst (Anthropic) för att besvaras. Vi sparar det inte.",
+      "readMore": "Så hanterar vi det du skriver",
+      "rateLimited": "Du har ställt många frågor på kort tid. Vänta en stund och försök igen.",
+      "conversationLimit": "Det här samtalet har nått sin maxlängd. Börja ett nytt samtal för att fortsätta.",
+      "startOver": "Börja ett nytt samtal",
+      "deleteHistory": "Radera min historik",
+      "historyDeleted": "Din historik är raderad."
+    }
+  },
+  "progress": {
+    "summary": "{done} av {total} steg klara",
+    "progressLabel": "Dina klara steg",
+    "privateNote": "Bara du ser vilka steg du har markerat.",
+    "myPaths": "Mina vägar",
+    "saveFailed": "Det gick inte att spara. Försök igen.",
+    "markDone": "Klart",
+    "pathsTitle": "Mina vägar",
+    "pathsIntro": "Guider du har påbörjat och hur långt du har kommit.",
+    "pathsEmpty": "Du har inte markerat några steg som klara än.",
+    "remaining": "{count, plural, one {# steg kvar} other {# steg kvar}}",
+    "myDataTitle": "Dina sparade uppgifter",
+    "myDataIntro": "Vi sparar bara vilka steg du har markerat som klara och vad du har sparat — aldrig egen text. Du kan radera allt när du vill. Ditt konto finns kvar.",
+    "deleteAll": "Radera all min progress och alla sparade sidor",
+    "deleteConfirm": "Vill du radera alla markerade steg och alla sparade sidor? Det går inte att ångra.",
+    "deleteConfirmButton": "Ja, radera allt",
+    "cancel": "Avbryt",
+    "deleted": "Allt är raderat.",
+    "deleteFailed": "Det gick inte att radera. Försök igen.",
+    "myDataReports": "Det gäller också dina svar om hur stegen gick. Det du har skickat till redaktionen som tips följer reglerna för tips."
+  },
+  "chat": {
+    "title": "Ställ en fråga",
+    "intro": "Skriv din fråga med egna ord. Svaret bygger på informationen på Asylguiden.",
+    "privacy": "Samtalet sparas bara i den här fliken i din webbläsare, inte på vår server. Det försvinner när du stänger fliken.",
+    "deleteHistory": "Radera min historik",
+    "deleteConfirm": "Radera hela samtalet? Det går inte att ångra.",
+    "historyDeleted": "Samtalet är raderat.",
+    "conversation": "Samtal",
+    "inputLabel": "Din fråga",
+    "placeholder": "Skriv din fråga här…",
+    "send": "Skicka",
+    "stop": "Stoppa",
+    "thinking": "Svaret förbereds – det kan ta en stund.",
+    "answerComing": "Svaret förbereds.",
+    "youWrote": "Du skrev:",
+    "answer": "Svar:",
+    "suggestionsHeading": "Inte säker på vad du ska fråga? Börja här:",
+    "suggestion": "{area} – vad behöver jag veta?",
+    "sources": "Källor",
+    "truncated": "Svaret blev för långt och kortades av. Ställ gärna en mer avgränsad fråga.",
+    "interrupted": "Anslutningen bröts. Det som kom fram står kvar.",
+    "retry": "Försök igen",
+    "refusal": "Jag kan inte svara på den frågan här. För juridisk rådgivning kan du vända dig till ett ombud eller en organisation som hjälper asylsökande. Vid fara för liv eller hälsa – ring 112.",
+    "disclaimer": "Svaren skrivs av en AI och kan vara fel. Kontrollera alltid med myndigheten innan du gör något.",
+    "unavailableTitle": "Chatten är inte tillgänglig än",
+    "unavailableBody": "Vi arbetar på att öppna chatten. Under tiden hittar du svar i guiderna och via sökningen.",
+    "browseGuides": "Se guiderna",
+    "searchInstead": "Sök på sidan",
+    "needsJavaScript": "Chatten behöver JavaScript. Du kan läsa guiderna och söka utan JavaScript.",
+    "errors": {
+      "busy": "Många ställer frågor just nu. Vänta en minut och försök igen.",
+      "tooLong": "Samtalet eller frågan är för lång. Radera historiken och börja om med en kortare fråga.",
+      "network": "Det gick inte att nå servern. Kontrollera din uppkoppling och försök igen.",
+      "failed": "Något gick fel när svaret skulle skrivas.",
+      "unavailable": "Chatten är inte tillgänglig just nu.",
+      "stopped": "Du stoppade svaret."
+    }
+  },
+  "stepReports": {
+    "heading": "Andra rapporterar",
+    "duration": "Tog oftast {range}",
+    "rangeBetween": "{from} till {to}",
+    "interpreter": "{percent} % hade tolk på sitt språk (antal svar: {count})",
+    "office": "{city}: oftast {range} (antal rapporter: {count})",
+    "basis": "Baserat på {count} rapporter från användare de senaste {months} månaderna.",
+    "notOfficial": "Det här är inte myndighetens uppgift.",
+    "buckets": {
+      "under1w": "under 1 vecka",
+      "1to2w": "1–2 veckor",
+      "2to4w": "2–4 veckor",
+      "1to3m": "1–3 månader",
+      "3to6m": "3–6 månader",
+      "6to12m": "6–12 månader",
+      "over12m": "mer än 1 år"
+    },
+    "form": {
+      "open": "Berätta hur det gick",
+      "intro": "Korta frågor, alla frivilliga. Svaren visas bara sammanräknade när tillräckligt många har svarat — aldrig ditt enskilda svar. Vi sparar bara månaden, inte datumet.",
+      "existing": "Du har redan svarat. Skickar du igen ersätts ditt tidigare svar.",
+      "durationLabel": "Hur lång tid tog det?",
+      "officeLabel": "Vilket kontor/ort?",
+      "skip": "Vill inte svara",
+      "interpreterLabel": "Fanns tolk på ditt språk?",
+      "interpreter": {
+        "yes": "Ja",
+        "no": "Nej",
+        "unknown": "Vet inte"
+      },
+      "accuracyLabel": "Stämde informationen i guiden?",
+      "accuracy": {
+        "yes": "Ja",
+        "partly": "Delvis",
+        "no": "Nej"
+      },
+      "noteLabel": "Behövde du något som inte stod i guiden? (frivilligt)",
+      "noteHelp": "Det du skriver här sparas inte med dina svar. Det skickas till redaktionen som ett tips, granskas innan något visas och kan publiceras som ett tips på det här steget. Skriv inga namn, personnummer eller ärendenummer.",
+      "noteTooShort": "Skriv minst {min} tecken, eller lämna fältet tomt.",
+      "submit": "Skicka",
+      "saved": "Tack! Ditt svar är sparat. Du kan ändra det när du vill.",
+      "noteSent": "Det du skrev har skickats till redaktionen för granskning.",
+      "noteFailed": "Ditt svar sparades, men det du skrev kunde inte skickas. Försök igen senare.",
+      "error": "Det gick inte att spara. Försök igen.",
+      "empty": "Svara på minst en fråga.",
+      "delete": "Ta bort mitt svar",
+      "deleted": "Ditt svar är borttaget."
+    }
   }
 }
