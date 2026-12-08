@@ -1,19 +1,40 @@
 # Granska översättningar
 
-> Senast kontrollerad mot koden: 2026-12-02 (#38)
+> Senast kontrollerad mot koden: 2026-12-08 (#16)
 
 ## Läget i dag
 
 - Sajtens **gränssnitt** (menyer, knappar) finns på sju språk: svenska, engelska,
   arabiska, persiska, tigrinja, somaliska och ukrainska.
-- **Innehåll** (guider, begrepp, myndigheter, artiklar) kan i dag bara skrivas på
-  **svenska, engelska och arabiska** — de tre språk som är registrerade i Strapi.
-  Persiska, tigrinja, somaliska och ukrainska läggs till som innehållsspråk i #16.
-- **Maskinöversättning finns inte än** (#15/#16). Alla språkversioner som finns
-  i dag är skrivna eller inklistrade för hand i adminpanelen.
-- Det finns **inget granskningsfält per språk än**. Fältet `humanReviewed` som
-  #15/#16 beskriver finns inte i datamodellen. Statusen `verificationStatus`
-  delas av alla språkversioner (se [Verifiera innehåll](verifiera.md#statusen-gäller-alla-språk-samtidigt)).
+- **Innehåll** (guider, begrepp, myndigheter, artiklar) kan skrivas på alla
+  **sju språk** — de är registrerade i Strapi av koden vid start (beslutslogg 8).
+  Vilka språk ett land faktiskt erbjuder för innehåll styrs av landets
+  `contentLocales`, som är ett redaktionellt beslut.
+- **Den automatiska maskinöversättningen finns inte än** (#15/#16). Alla
+  språkversioner som finns i dag är skrivna eller inklistrade för hand i
+  adminpanelen.
+- **Granskningsfälten per språk finns** (#16). Guider, begrepp, myndigheter och
+  artiklar har två fält som gäller **bara den språkversion du har öppen**:
+  - `machineTranslated` — den här språkversionen är maskinöversatt. Kryssa i det
+    om du klistrar in en maskinöversättning för hand.
+  - `humanReviewed` — någon som kan språket har läst den här språkversionen mot
+    den svenska.
+
+  Är `machineTranslated` ikryssat och `humanReviewed` inte det visar sajten en
+  notis under rubriken: "Maskinöversatt, inte granskad", med en förklaring. Den
+  syns också som etikett på sökträffen.
+- `verificationStatus` delas fortfarande av alla språkversioner (se
+  [Verifiera innehåll](verifiera.md#statusen-gäller-alla-språk-samtidigt)) och
+  säger ingenting om översättningen.
+
+## Markera en språkversion som granskad
+
+1. Öppna posten och byt till språket i språkväljaren uppe till höger.
+2. Granska enligt stegen nedan.
+3. Kryssa i `humanReviewed` **bara i den språkversionen**, spara och publicera den.
+   Fältet är per språk: att persiskan är granskad gör inte somaliskan granskad.
+4. Kryssa aldrig i `humanReviewed` för ett språk du inte själv kan läsa väl.
+   Granskning är ett intygande, inte en genomläsning.
 
 ## Så granskar du en språkversion i dag
 
@@ -35,17 +56,13 @@
 betyder att läsaren inte får någon sida på sitt språk; en felaktig betyder att de
 följer fel instruktion med full tillit.
 
-## När maskinöversättning och granskningsfält finns (planerat, #15/#16)
+## När den automatiska översättningen finns (planerat, #15/#16)
 
 > Det här avsnittet beskriver hur det **är tänkt** att fungera. Uppdatera det när
-> #15/#16 är byggda.
+> översättningsworkern är byggd.
 
-- Maskinöversatt innehåll märks `machine-draft` och visas för läsaren som
-  "Maskinöversatt, inte granskad", med en förklaring av vad det innebär.
-- Granskning markeras **per språk, inte per dokument.** Att engelskan är granskad
-  gör inte somaliskan granskad. Varje språkversion har sitt eget
-  granskningsfält, och du sätter bara det för det språk du faktiskt läst.
-- Granska bara språk du kan läsa väl. Granskning är ett intygande, inte en
-  genomläsning.
+- Workern skriver översättningen med `machineTranslated` ikryssat och
+  `humanReviewed` urkryssat, så notisen syns tills någon har granskat.
 - Rättas källtexten blir maskinöversättningarna inaktuella. De rättas inte för
-  hand utan översätts om (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)).
+  hand utan översätts om (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)),
+  och då kryssas `humanReviewed` ur igen för det språket.

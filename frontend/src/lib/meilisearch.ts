@@ -130,6 +130,7 @@ export async function searchContent(query: string, options: SearchOptions) {
       "country",
       "locale",
       "verificationStatus",
+      "machineTranslated",
       "guideTitle",
       "stepKey",
       "stepNumber",

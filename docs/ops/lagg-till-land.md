@@ -1,6 +1,6 @@
 # Lägg till ett land
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ b478e24, #79)
+> Senast kontrollerad mot koden: 2026-12-08 (#79, #16)
 
 Sajten är byggd för flera länder — adresserna är `/<språk>/<land>/…`, till exempel
 `/so/se/guides/…` för somaliska i Sverige — men bara Sverige (`se`) har innehåll i
@@ -28,8 +28,8 @@ håller sina språk i databasen, inte i repot. Innehåll kan inte sparas på ett
 Strapi inte har, och sökningen filtrerar på språk — så innehåll på fel språk finns
 men syns inte.
 
-I dag har gränssnittet sju språk (sv, en, ar, fa, ti, so, uk) men Strapi bara tre
-(sv, en, ar).
+I dag har både gränssnittet och Strapi samma sju språk (sv, en, ar, fa, ti, so, uk)
+— Strapi sedan #16.
 
 **Så lägger du till ett språk i Strapi:** lägg till det i listan `LOCALES` i
 `backend/src/index.ts` (pull request). Backend skapar då språket vid start i

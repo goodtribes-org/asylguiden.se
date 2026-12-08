@@ -109,6 +109,8 @@ export interface SearchDocument {
   country: string | null;
   category: string | null;
   verificationStatus: string | null;
+  /** True for an unreviewed machine translation of this locale (#16). */
+  machineTranslated: boolean;
   [extra: string]: unknown;
 }
 
@@ -182,6 +184,11 @@ function baseDocument(entry: Entry, contentType: SearchContentType): SearchDocum
     // Null, not a default, when there is no provenance: a missing status must
     // never be indexed as if someone had checked it.
     verificationStatus: entry.provenance?.verificationStatus ?? null,
+    // Per locale (#16): this language version is a machine translation nobody
+    // has reviewed yet. Read from the entry itself, not provenance — provenance
+    // is shared by every locale. Hand-written content and types without the
+    // fields index as false.
+    machineTranslated: entry.machineTranslated === true && entry.humanReviewed !== true,
   };
 }
 
