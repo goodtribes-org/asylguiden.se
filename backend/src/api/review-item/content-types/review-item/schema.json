@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "review_items",
+  "info": {
+    "singularName": "review-item",
+    "pluralName": "review-items",
+    "displayName": "Review item",
+    "description": "The review list (#17): one row per content item and reason it needs a human look. Oldest flag first. Set resolvedAt when handled. Machine state, not content: not localized, not published, not indexed."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "<contentType>:<contentDocumentId>:<reason>. One row per item and reason."
+    },
+    "reason": {
+      "type": "enumeration",
+      "enum": ["source-changed", "source-unreachable", "stale", "never-verified", "machine-draft"],
+      "required": true,
+      "description": "source-changed: the cited page changed. source-unreachable: it could not be fetched twice in a row. stale: verified longer ago than the threshold. never-verified: no human has checked it yet. machine-draft: reserved for #14."
+    },
+    "contentType": {
+      "type": "string",
+      "required": true,
+      "description": "The flagged item's type, e.g. api::guide.guide."
+    },
+    "contentDocumentId": {
+      "type": "string",
+      "required": true,
+      "description": "The flagged item's documentId (named so because documentId is this row's own id)."
+    },
+    "title": {
+      "type": "string",
+      "description": "The Swedish title, for the list."
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "flaggedAt": {
+      "type": "datetime",
+      "description": "When this flag was raised (or raised again after being resolved). The list sorts on it, oldest first."
+    },
+    "lastSeenAt": {
+      "type": "datetime",
+      "description": "Last time the monitor found the condition still true."
+    },
+    "resolvedAt": {
+      "type": "datetime",
+      "description": "Set by an editor when handled, or by the monitor when a stale/never-verified condition no longer holds. Empty = open."
+    },
+    "detail": {
+      "type": "json",
+      "description": "What triggered the flag, e.g. { ageDays, thresholdDays } or { sourceCheck: <url>, httpStatus }."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41, #39, #26)
+> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41, #39, #26, #17)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -489,3 +489,44 @@ uppdelning).
   (N × M översättningar, och maskinöversättningar som beställer nya
   översättningar av sig själva); jobb för community-tips (användartext till en
   översättningsmodell är ett eget integritetsbeslut).
+
+### 25. Källbevakningen: tillstånd i Strapi-typer, collectorn hämtar, Strapi flaggar
+
+**Gäller**, utom schemaläggningen i produktion (#17, `collector/src/freshness/`,
+`backend/src/review/`, [Verifiera innehåll](content/verifiera.md#granskningslistan))
+*Numret kan behöva ändras om en öppen PR också lagt till beslut 25.*
+
+- **Lagring:** två interna Strapi-typer, `source-check` (en rad per källadress, med
+  normaliserad text före och efter senaste ändring) och `review-item`
+  (granskningslistan), enligt mönstret från `collector-run` (#39): inte lokaliserade,
+  inte publicerade, inte i sökindexet, ingen publik roll. Beslut 24 valde bort en
+  intern content type för jobbkön; här är det tvärtom rätt, eftersom collectorn bara
+  pratar med Strapi över REST och inte kan skriva en egen tabell, och eftersom
+  redaktörerna ska *se* listan och diffen i admin.
+- **Arbetsdelning:** collectorn hämtar (den enda hämtvägen: robots.txt med
+  jokertecken, `Crawl-delay`, identifierbar user-agent) och jämför; Strapi avgör vad
+  det betyder och flyttar `verified` → `needs-review` via samma funktion som
+  läsarnas signal (#37, `review/flag.ts`). Strapi tar bara emot resultat för adresser
+  som innehållet faktiskt hänvisar till.
+- **Fem skäl i listan**, inte en flagga: `source-changed`, `source-unreachable`,
+  `stale`, `never-verified` och (reserverat) `machine-draft`. En otillgänglig källa
+  hålls isär från en ändrad, och flaggas först andra körningen i rad. "Aldrig
+  granskad" hålls isär från "inaktuell", annars fylls listan av allt nytt innehåll.
+- **Jämförelsegrunden flyttas bara vid en ändring** över tröskeln, så små ändringar
+  inte kan smyga förbi en natt i taget.
+- **Trösklar per typ** i miljövariabler med kod-default (guide 90, myndighet 90,
+  begrepp 365, artikel 0 = av). Bara guidernas 90 dagar är beslutade; resten är
+  platshållare tills ett produktbeslut finns.
+- **Sortering:** på flaggans ålder, äldst först. #17 ville sortera på hur mycket
+  innehållet används; den datan finns inte per post, och en ärlig proxy är bättre än
+  en påhittad relevans.
+- **Schemaläggning i produktion väntar** på godkännande: det är en rad i
+  `chart/values.yaml` (`collector.schedules.freshness`), alltså infrastruktur. Jobbet
+  är registrerat (`--once --collector=freshness`) och schemalagt dagligen i
+  `docker-compose`-läget.
+- **Bortvalt:** en tabell via migration (collectorn når inte databasen); att köra
+  bevakningen inuti Strapi (en andra hämtväg mot myndigheterna); att hasha
+  statistik-API:er (ändras varje körning — konstant falsklarm); att jobbet skriver i
+  ett eget statusfält i stället för `verificationStatus` (läsaren och chatten ser
+  redan `needs-review`, och listan sparar vad som utlöste flaggan, så redaktörens
+  beslut försvinner inte spårlöst).

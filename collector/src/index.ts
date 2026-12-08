@@ -11,6 +11,7 @@ import {
   runMonthlyExcelCollector,
 } from './collectors/migrationsverket';
 import { runFrontex } from './collectors/frontex';
+import { runFreshness } from './freshness/run';
 import { COUNTRIES, DEFAULT_COUNTRY, getCountry, type CountryConfig } from './countries';
 
 /**
@@ -58,6 +59,11 @@ const COUNTRY_COLLECTORS: Record<string, Record<string, () => Promise<void>>> = 
  */
 const GLOBAL_COLLECTORS: Record<string, () => Promise<void>> = {
   frontex: runFrontex,
+  // Not a data source: checks the pages our content cites for changes (#17).
+  // One run covers every country's content, so it is global.
+  freshness: async () => {
+    await runFreshness();
+  },
 };
 
 const ONCE_MODE = process.argv.includes('--once');
@@ -184,6 +190,10 @@ if (ONCE_MODE) {
     frontex: '0 9 * * 1',
     migrationsverket: '0 10 * * 1',
     'migrationsverket-excel': '0 11 * * 1',
+    // Daily: authority pages change without notice, and once a day is the most
+    // that still reads as checking rather than scraping (#17). Compose only —
+    // production scheduling is a chart change awaiting approval.
+    freshness: '0 5 * * *',
   };
 
   const country = getCountry(DEFAULT_COUNTRY)!;

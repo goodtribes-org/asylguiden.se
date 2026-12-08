@@ -9,6 +9,7 @@ import {
   registerCommunityTipModeration,
 } from './api/community-tip/moderation';
 import { registerPublishJobHooks } from './jobs/hooks';
+import { configureReviewLists } from './review/admin';
 
 /**
  * Locales the site serves, mirroring frontend/src/i18n/routing.ts.
@@ -491,6 +492,8 @@ export default {
 
     // Community tip moderation queue: list view as code (#36).
     await configureModerationQueue(strapi);
+    // Freshness review list and source checks: list views as code (#17).
+    await configureReviewLists(strapi);
 
     // Search (#20). After seeding, so a fresh environment indexes its seeds.
     // Neither call can throw into boot: the sync hooks catch per write, and

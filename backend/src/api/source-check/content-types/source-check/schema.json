@@ -1,0 +1,70 @@
+{
+  "kind": "collectionType",
+  "collectionName": "source_checks",
+  "info": {
+    "singularName": "source-check",
+    "pluralName": "source-checks",
+    "displayName": "Source check",
+    "description": "One row per source URL the freshness monitor watches (#17): the last outcome and the normalised page text, so a reviewer can see WHAT changed. Written by the collector's freshness job through the review-item routes. Machine state, not content: not localized, not published, not indexed."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "url": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "The sourceUrl exactly as stored on the content (provenance.sourceUrl, or article.sourceUrl)."
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["html-page", "dataset-api", "unmonitorable"],
+      "description": "How the source can be checked. Dataset APIs change by design and are never hashed."
+    },
+    "outcome": {
+      "type": "enumeration",
+      "enum": ["unchanged", "changed", "unreachable", "disallowed", "excluded", "first-seen"],
+      "description": "Result of the last check. 'unreachable' (404, timeout, 5xx) is not 'changed'."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Short explanation of the outcome, e.g. 'HTTP 404' or why a source is excluded."
+    },
+    "httpStatus": {
+      "type": "integer"
+    },
+    "hash": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "SHA-256 of the baseline text."
+    },
+    "text": {
+      "type": "text",
+      "description": "Baseline: the page's main content after normalisation. Kept on small edits, replaced on a change."
+    },
+    "previousText": {
+      "type": "text",
+      "description": "The baseline before the last change. Compare with 'text' to see what changed."
+    },
+    "lastCheckedAt": {
+      "type": "datetime"
+    },
+    "lastChangedAt": {
+      "type": "datetime"
+    },
+    "lastReachableAt": {
+      "type": "datetime"
+    },
+    "consecutiveUnreachable": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "description": "Checks in a row that could not fetch the page. Content is flagged from the second."
+    },
+    "documents": {
+      "type": "json",
+      "description": "[{ contentType, documentId }] citing this URL at the last check."
+    }
+  }
+}

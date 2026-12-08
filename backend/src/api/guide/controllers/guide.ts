@@ -1,7 +1,7 @@
 import { factories } from "@strapi/strapi";
+import { moveVerifiedToNeedsReview } from "../../../review/flag";
 
 const UID = "api::guide.guide";
-const PROVENANCE_UID = "shared.provenance";
 
 type Signal = { notAccurate: number; reports: number; updatedOn: string };
 
@@ -61,15 +61,11 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest("stepKey does not belong to the guide");
     }
 
-    let movedToReview = false;
-    for (const row of rows) {
-      if (row.provenance?.verificationStatus === "verified") {
-        await strapi.db
-          .query(PROVENANCE_UID as any)
-          .update({ where: { id: row.provenance.id }, data: { verificationStatus: "needs-review" } });
-        movedToReview = true;
-      }
-    }
+    // The same status move the freshness monitor makes (src/review/flag.ts).
+    const movedToReview = await moveVerifiedToNeedsReview(
+      strapi,
+      rows.map((r) => r.provenance),
+    );
 
     const previous = rows.find((r) => r.userReportSignals && typeof r.userReportSignals === "object")?.userReportSignals ?? {};
     const signals: Record<string, Signal> = {

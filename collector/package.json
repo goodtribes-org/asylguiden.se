@@ -9,7 +9,8 @@
     "dev:once": "tsx src/index.ts --once",
     "build": "tsc",
     "start": "node dist/index.js",
-    "start:once": "node dist/index.js --once"
+    "start:once": "node dist/index.js --once",
+    "test": "STRAPI_API_TOKEN=test NODE_ENV=production LOG_LEVEL=fatal node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "axios": "^1.7",

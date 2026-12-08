@@ -12,13 +12,14 @@ import { USER_AGENT } from './user-agent';
  *
  * Deliberately small: this handles `User-agent`, `Disallow`, `Allow` and
  * `Crawl-delay`, which is the whole of what robots.txt says that matters here.
- * It is not a general-purpose parser and does not try to be.
+ * Path patterns follow RFC 9309, wildcards included. It is not a
+ * general-purpose parser and does not try to be.
  */
 
 interface RobotsRules {
-  /** Path prefixes that are disallowed for us. */
+  /** Path patterns that are disallowed for us (RFC 9309 `*` and `$`). */
   disallow: string[];
-  /** Path prefixes explicitly allowed, which override a longer Disallow. */
+  /** Path patterns explicitly allowed, which override a shorter Disallow. */
   allow: string[];
   /** Seconds between requests, if the host asked for one. */
   crawlDelaySeconds?: number;
@@ -33,39 +34,67 @@ function originOf(url: string): string {
 }
 
 /**
+ * The product token robots.txt groups are matched against.
+ *
+ * Matched on the token, not on the whole User-Agent string: that string starts
+ * with "Mozilla/5.0", and a group for `User-agent: Mozilla` is not addressed to
+ * us.
+ */
+export function productToken(userAgent = USER_AGENT): string {
+  const match = /compatible;\s*([^/;\s]+)/i.exec(userAgent);
+  return (match ? match[1] : userAgent).toLowerCase();
+}
+
+/**
  * Parse robots.txt, keeping the rules that apply to us.
  *
- * A group applies if its `User-agent` is `*` or matches our token. Rules from
- * a specific group win over `*` — so a host that singles us out is honoured
- * rather than overridden by the wildcard.
+ * Grouping follows RFC 9309: consecutive `User-agent` lines open ONE group, and
+ * the rules after them apply to every agent named. A group applies if one of
+ * its agents is `*` or our product token. Rules from groups naming us win over
+ * `*` — so a host that singles us out is honoured rather than overridden by
+ * the wildcard — and several groups naming the same agent are combined.
  */
 export function parseRobots(body: string, userAgent = USER_AGENT): RobotsRules {
-  const token = userAgent.toLowerCase();
+  const token = productToken(userAgent);
   const wildcard: RobotsRules = { disallow: [], allow: [] };
   const specific: RobotsRules = { disallow: [], allow: [] };
+  let specificSeen = false;
 
+  let groupAgents: string[] = [];
+  // True once the current group has had a rule line; the next User-agent line
+  // then starts a new group instead of joining this one.
+  let inRules = false;
   let applyTo: RobotsRules[] = [];
 
-  for (const rawLine of body.split('\n')) {
+  const targetsFor = (agents: string[]): RobotsRules[] => {
+    if (agents.includes(token)) {
+      specificSeen = true;
+      return [specific];
+    }
+    return agents.includes('*') ? [wildcard] : [];
+  };
+
+  for (const rawLine of body.split(/\r?\n/)) {
     const line = rawLine.replace(/#.*$/, '').trim();
     if (!line) continue;
 
-    const [rawField, ...rest] = line.split(':');
-    const field = rawField.trim().toLowerCase();
-    const value = rest.join(':').trim();
+    const colon = line.indexOf(':');
+    if (colon < 0) continue;
+    const field = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
 
     if (field === 'user-agent') {
-      const agent = value.toLowerCase();
-      if (agent === '*') {
-        applyTo = [wildcard];
-      } else if (token.includes(agent)) {
-        applyTo = [specific];
-      } else {
-        applyTo = [];
+      if (inRules) {
+        groupAgents = [];
+        inRules = false;
       }
+      groupAgents.push(value.toLowerCase());
+      applyTo = targetsFor(groupAgents);
       continue;
     }
 
+    if (field !== 'disallow' && field !== 'allow' && field !== 'crawl-delay') continue;
+    inRules = true;
     if (applyTo.length === 0) continue;
 
     for (const target of applyTo) {
@@ -78,12 +107,49 @@ export function parseRobots(body: string, userAgent = USER_AGENT): RobotsRules {
     }
   }
 
-  const hasSpecific =
-    specific.disallow.length > 0 ||
-    specific.allow.length > 0 ||
-    specific.crawlDelaySeconds !== undefined;
+  return specificSeen ? specific : wildcard;
+}
 
-  return hasSpecific ? specific : wildcard;
+/**
+ * Compile a robots.txt path pattern (RFC 9309 section 2.2.3).
+ *
+ * `*` matches any sequence of characters, a trailing `$` anchors the end, and
+ * everything else is literal and matched from the start of the path. Authority
+ * sites rely on the wildcards — Migrationsverket's rule for any path containing
+ * `/flikar/`, Sitevision's `/*.html.printable` and `/*;jsessionid=*` — so a
+ * prefix-only match would quietly fetch pages the host asked us not to.
+ */
+function patternToRegExp(pattern: string): RegExp {
+  const anchored = pattern.endsWith('$');
+  const body = anchored ? pattern.slice(0, -1) : pattern;
+  const source = body
+    .split('*')
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp(`^${source}${anchored ? '$' : ''}`);
+}
+
+export function matchesRule(pattern: string, path: string): boolean {
+  return patternToRegExp(pattern).test(path);
+}
+
+/**
+ * Whether a path (pathname + search) may be fetched under these rules.
+ *
+ * Longest matching rule wins, and an equally long `Allow` beats `Disallow` —
+ * the standard precedence. Length is the pattern's own length, as RFC 9309
+ * specifies.
+ */
+export function isPathAllowed(rules: RobotsRules, path: string): boolean {
+  const longest = (patterns: string[]) =>
+    patterns
+      .filter((p) => matchesRule(p, path))
+      .reduce((max, p) => Math.max(max, p.length), -1);
+
+  const disallowed = longest(rules.disallow);
+  if (disallowed < 0) return true;
+
+  return longest(rules.allow) >= disallowed;
 }
 
 /**
@@ -127,22 +193,13 @@ export async function getRobots(url: string): Promise<RobotsRules> {
 }
 
 /**
- * Whether we may fetch this URL.
- *
- * Longest matching rule wins, and an equally specific `Allow` beats `Disallow`
- * — the standard precedence.
+ * Whether we may fetch this URL. Matched against path and query string, so a
+ * rule on `?print=1` or `;jsessionid=` applies as written.
  */
 export async function isAllowed(url: string): Promise<boolean> {
   const rules = await getRobots(url);
-  const path = new URL(url).pathname;
-
-  const longest = (patterns: string[]) =>
-    patterns.filter((p) => path.startsWith(p)).reduce((max, p) => Math.max(max, p.length), -1);
-
-  const disallowed = longest(rules.disallow);
-  if (disallowed < 0) return true;
-
-  return longest(rules.allow) >= disallowed;
+  const { pathname, search } = new URL(url);
+  return isPathAllowed(rules, `${pathname}${search}`);
 }
 
 /**
