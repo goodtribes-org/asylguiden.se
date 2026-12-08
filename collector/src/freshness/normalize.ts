@@ -25,8 +25,18 @@ const STRIP_SELECTORS = [
   '[role="banner"]',
   '[role="navigation"]',
   '[role="contentinfo"]',
-  '[aria-hidden="true"]',
 ];
+
+/**
+ * `aria-hidden` is stripped only where it hides decoration, never content.
+ *
+ * Migrationsverket ships its "Så går det till" tab — the actual process steps —
+ * as `<div role="tabpanel" aria-hidden="true">` in the static HTML; the tab is
+ * revealed by script. Stripping every `aria-hidden` element dropped exactly the
+ * text this monitor exists to watch. A tab panel, anything inside or around
+ * one, and anything carrying a heading is kept.
+ */
+const KEEP_HIDDEN = '[role="tabpanel"], h1, h2, h3, h4';
 
 /** Preferred containers, most specific first. Falls back to <body>. */
 const MAIN_SELECTORS = ['main', '[role="main"]', 'article', '#content', '.content'];
@@ -44,6 +54,14 @@ export function normalizeHtml(html: string): Normalized {
   for (const selector of STRIP_SELECTORS) {
     $(selector).remove();
   }
+  $('[aria-hidden="true"]')
+    .filter(
+      (_, el) =>
+        !$(el).is(KEEP_HIDDEN) &&
+        $(el).find(KEEP_HIDDEN).length === 0 &&
+        $(el).closest('[role="tabpanel"]').length === 0,
+    )
+    .remove();
 
   let via = 'body';
   let containerText = $('body').text();

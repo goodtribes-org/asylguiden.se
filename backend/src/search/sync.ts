@@ -333,6 +333,17 @@ export function subscribeSearchSync(strapi: Core.Strapi): void {
   }
 }
 
+/**
+ * Re-sync one entry after a write that bypassed its lifecycles — the
+ * freshness monitor (#17) updates `shared.provenance` rows directly, which no
+ * content-type subscription sees, while the index carries verificationStatus.
+ * A no-op for types that are not searchable.
+ */
+export function resyncSearchEntry(strapi: Core.Strapi, uid: string, documentId: string): void {
+  if (!ALL_UIDS.includes(uid)) return;
+  queueSync(strapi, uid, documentId, (strapi, id) => syncEntry(strapi, uid, id));
+}
+
 /** Keep community tip documents in step with tip writes (#36). */
 export function subscribeCommunityTipSync(strapi: Core.Strapi): void {
   subscribeSync(strapi, TIP_UID, syncCommunityTip);

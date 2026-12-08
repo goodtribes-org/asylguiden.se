@@ -12,6 +12,7 @@ import { Clock, ExternalLink, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
+import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
 
 type Props = {
   params: Promise<{ locale: string; country: string; slug: string }>;
@@ -165,6 +166,15 @@ function ArticleContent({
                 <ExternalLink className="h-3 w-3" />
               </a>
             </p>
+          </div>
+        )}
+
+        {/* Trust status (#17): an article whose source changed is flagged
+            needs-review like a guide. Most collector articles have no
+            provenance and show nothing here. */}
+        {article.provenance && (
+          <div className="mt-8">
+            <ProvenanceNotice provenance={article.provenance} locale={locale} />
           </div>
         )}
       </article>

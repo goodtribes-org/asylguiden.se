@@ -100,3 +100,34 @@ export interface StrapiSingleResponse<T> {
   data: T;
   meta: Record<string, unknown>;
 }
+
+// Freshness monitor (#17) — the review-item routes in backend/src/api/review-item.
+
+export type SourceOutcome =
+  | 'unchanged'
+  | 'changed'
+  | 'unreachable'
+  | 'disallowed'
+  | 'excluded'
+  | 'first-seen';
+
+/** One monitored source URL from `GET /api/review-items/sources`. */
+export interface FreshnessSource {
+  /** The stored sourceUrl, exactly as written — also the source-check key. */
+  url: string;
+  /** Hash of the baseline text, or null before the first successful fetch. */
+  hash: string | null;
+  /** Baseline normalised text to compare against. */
+  text: string | null;
+}
+
+/** Body of `POST /api/review-items/source-result`. */
+export interface SourceResultPayload {
+  url: string;
+  kind: 'html-page' | 'dataset-api' | 'unmonitorable';
+  outcome: SourceOutcome;
+  reason: string;
+  httpStatus?: number;
+  hash?: string;
+  text?: string;
+}

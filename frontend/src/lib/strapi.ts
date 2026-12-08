@@ -142,6 +142,9 @@ export async function getArticleBySlug(locale: string, slug: string) {
         },
       },
       seo: { populate: { ogImage: { fields: ["url", "width", "height"] } } },
+      // Articles can be flagged needs-review too (#17), so the page shows the
+      // same provenance notice as guides and concepts.
+      provenance: { populate: { sourceAuthority: { fields: ["name"] } } },
     },
   }, { tags: ["articles"] });
 

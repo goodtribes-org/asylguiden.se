@@ -1,6 +1,6 @@
 # När en collector fallerar
 
-> Senast kontrollerad mot koden: 2026-12-08 (#39)
+> Senast kontrollerad mot koden: 2026-12-08 (#39, #17)
 
 ## Först: det är inte bråttom
 
@@ -104,7 +104,44 @@ Enligt `chart/values.yaml`, med skälen där:
 
 ## Bevakning av källsidor (#17)
 
-Delar av en bevakning som upptäcker när en källsida *ändrats* (inte när den
-fallerar) finns i `collector/src/freshness/`, men inget jobb kör den än. När den
-finns sätter den `needs-review` på berört innehåll; den rör aldrig
-`lastVerifiedAt` ([Verifiera innehåll](../content/verifiera.md)).
+Jobbet `freshness` (`collector/src/freshness/run.ts`) kontrollerar sidorna vårt
+innehåll hänvisar till. Det upptäcker när en källsida **ändrats** eller **inte går
+att nå** — inte när en datakälla fallerar, det gör de vanliga jobben.
+
+**Det är inte schemalagt i produktion än.** Ett CronJob är en ändring i
+`chart/values.yaml` som väntar på godkännande ([beslut 26](../beslutslogg.md)).
+Det körs i `docker-compose` (dagligen 05:00) och för hand:
+
+```bash
+cd collector
+NODE_ENV=production STRAPI_URL=http://localhost:1337 STRAPI_API_TOKEN=<lokal token> \
+  npx tsx src/index.ts --once --collector=freshness
+```
+
+Collectorns token behöver `sources`, `sourceResult` och `recomputeStaleness` på
+**Review item** (utöver det collectorn redan har). Saknas de svarar Strapi 403 och
+jobbet fallerar med `Strapi GET /api/review-items/sources failed with HTTP 403` — **ops**.
+
+Vad jobbet gör, per källadress (en gång per adress, oavsett hur många språk som
+hänvisar till den — bara den svenska versionen läses):
+
+| `outcome` | Betyder |
+|---|---|
+| `first-seen` | Första lyckade hämtningen. Sidans text sparas som jämförelsegrund. Ingen flagga |
+| `unchanged` | Ingen ändring, eller en ändring under tröskeln (40 tecken). Jämförelsegrunden behålls |
+| `changed` | Huvudtexten har ändrats. Innehållet som hänvisar hit får en **Review item** `source-changed`, och `verified` blir `needs-review` |
+| `unreachable` | 404, 410, timeout eller serverfel efter tre försök. Flaggas som `source-unreachable` först **andra** gången i rad |
+| `disallowed` | robots.txt förbjuder oss att hämta sidan. Ingen flagga |
+| `excluded` | Hämtas inte: en statistik-API (SCB, UNHCR, Eurostat — svaret ändras per definition) eller en adress som inte går att anropa. Skälet står i `reason` |
+
+Loggraderna heter `Source checked` (en per adress, med URL, `outcome`, HTTP-status
+och början av hashen — aldrig sidans text) och `Freshness check finished` med antal
+per `outcome` och `kind`. Resultatet per adress finns i admin under **Source check**.
+
+**Alla sidor `unreachable`** i samma körning ger `kind: scrape` och ett misslyckat
+jobb: att alla myndigheter går ner samtidigt är osannolikt, att vårt eget nät eller
+DNS är trasigt är troligt — **ops**. En enstaka `unreachable` är däremot inget
+driftfel: det är innehållet som pekar på en sida som flyttat, och det hamnar i
+granskningslistan ([Verifiera innehåll](../content/verifiera.md#granskningslistan)).
+
+Jobbet sätter aldrig `verified` och rör aldrig `lastVerifiedAt`.

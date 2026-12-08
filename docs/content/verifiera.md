@@ -1,6 +1,6 @@
 # Verifiera innehåll
 
-> Senast kontrollerad mot koden: 2026-12-08 (#38, #37, #16)
+> Senast kontrollerad mot koden: 2026-12-08 (#38, #37, #16, #17)
 
 Att verifiera är en **redaktionell metod, inte en knapp**. Du jämför det vi skriver
 med vad källan säger i dag, och intygar med ditt namn och ett datum att de stämmer
@@ -34,7 +34,7 @@ Status och vad läsaren ser på sidan:
 | `community` | Andra i samma situation berättar | Tips från användare, inte från en myndighet (#35) |
 | `machine-draft` | Maskinöversatt, inte granskad | Används inte för översättningar. Att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
 
-Etiketten ser likadan ut överallt — guide- och begreppssidor, sökresultat och tips
+Etiketten ser likadan ut överallt — guide-, begrepps- och artikelsidor, sökresultat och tips
 (`TrustBadge`, #38): ikon, färg, kantlinje och text, aldrig bara färg. Under
 etiketten förklaras vad statusen betyder, på läsarens språk.
 
@@ -89,16 +89,50 @@ gissat `verified`.
 
 ## Hur ofta
 
-Det finns i dag ingen automatisk påminnelse. En bevakning som upptäcker när en
-källsida ändrats, och flaggar innehåll som inte verifierats på länge, är under
-uppbyggnad (#17): grunden för att jämföra sidor finns, men inget schemalagt jobb
-kör än och ingen granskningslista finns i adminpanelen. Tills den finns:
-**gå igenom processguider minst en gång per kvartal** (förslaget i #17 är 90 dagar),
-och oftare inom områden där regler är under förändring.
+**Gå igenom processguider minst en gång per kvartal** (90 dagar), och oftare inom
+områden där regler är under förändring. Bevakningen nedan påminner dig, men den
+ersätter inte genomgången: den ser bara det som står på källsidan.
 
-När bevakningen finns sätter den `needs-review` — den sätter aldrig `verified`
-och rör aldrig `lastVerifiedAt`. Att avgöra om en ändring på källsidan spelar
-roll är fortfarande ditt jobb.
+## Granskningslistan
+
+Admin → Content Manager → **Review item** är listan över allt som behöver en
+människas blick (#17). Den äldsta flaggan står först — det finns ingen statistik över
+hur mycket varje sida används, så listan sorteras på hur länge flaggan stått i
+stället för på en påhittad viktighetsordning.
+
+Varje rad har ett skäl (`reason`). De är olika arbetsuppgifter:
+
+| `reason` | Betyder | Vad du gör |
+|---|---|---|
+| `never-verified` | Ingen människa har någonsin kontrollerat posten (`lastVerifiedAt` saknas) | En första verifiering enligt metoden ovan |
+| `stale` | Kontrollerad, men för länge sedan. `detail` visar hur många dagar och tröskeln | Kontrollera mot källan igen och sätt nytt datum |
+| `source-changed` | Källsidan har ändrats sedan förra kontrollen | Öppna **Source check** för adressen: `previousText` och `text` visar texten före och efter. Avgör om ändringen påverkar posten |
+| `source-unreachable` | Källsidan gick inte att hämta två gånger i rad (`detail` har HTTP-status) | Hitta den nya sidan, uppdatera `sourceUrl` — en 404 hos en myndighet är ofta det viktigaste tecknet på att något ändrats |
+| `machine-draft` | Reserverad för maskinöversättning (#14), används inte än | — |
+
+**`never-verified` är inte `stale`.** Nytt innehåll står som `needs-review` från
+början, så utan den skillnaden skulle listan bara säga "allt behöver granskas".
+`never-verified` betyder att jobbet aldrig har gjorts; `stale` att det gjorts men
+behöver göras om.
+
+`source-changed`, `source-unreachable` och `stale` flyttar en `verified` post till
+`needs-review` — det är den enda statusändring en automatisk process får göra.
+`lastVerifiedAt` och `verifiedBy` rörs aldrig.
+
+**När du är klar:** verifiera posten som vanligt (status, datum, namn) och sätt
+`resolvedAt` på raden. `stale` och `never-verified` stängs av sig själva nästa
+körning när `lastVerifiedAt` är satt och färskt. Kommer villkoret tillbaka — sidan
+ändras igen, datumet blir för gammalt — öppnas raden igen med ett nytt `flaggedAt`.
+
+Trösklarna för `stale` är, i dagar: guider 90, myndigheter 90, begrepp 365;
+artiklar ingår inte. Bara guidernas värde är beslutat — de andra är platshållare
+tills ett produktbeslut finns. De ändras med miljövariablerna
+`FRESHNESS_MAX_AGE_DAYS_GUIDE`, `…_AUTHORITY`, `…_CONCEPT` och `…_ARTICLE`
+(0 = typen kontrolleras inte).
+
+Jobbet som fyller listan är byggt men **inte schemalagt i produktion än**
+([När en collector fallerar](../ops/collector-fel.md#bevakning-av-källsidor-17)).
+Tills det är det kan listan vara tom eller gammal — gå då på kvartalsregeln ovan.
 
 **Läsarnas signal (#37).** Inloggade som gjort ett steg kan svara på om guiden
 stämde. När minst fem av dem, sedan månaden efter senaste verifieringen, svarat
