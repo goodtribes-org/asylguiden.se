@@ -1,6 +1,6 @@
 # Chatten: integritet och missbruksskydd
 
-> Senast kontrollerad mot koden: 2026-12-07 (#29)
+> Senast kontrollerad mot koden: 2026-12-08 (#29, #26)
 
 Vad chatten (`/api/chat`) sparar, loggar och begränsar, och hur man läser
 statistiken. Beslutet och skälen står i [beslutsloggen, #20](../beslutslogg.md).
@@ -16,10 +16,21 @@ Den publika texten för läsarna är `/<språk>/privacy` (`privacy.*` i
 | Frontend-poddens minne | Rate limit-räknare per session och IP, tokenförbrukning per konversation | Tills räknaren fyllts på igen (minuter), högst 6 timmar för token-taket, eller till omstart |
 | Frontendens databas, tabellen `ChatStat` | Antal per dygn, typ och kategori | Tills någon tar bort raderna |
 | Loggarna (`[chat] {"event":"chat_call",…}`) | Metadata per anrop, aldrig text | Klustrets loggretention |
-| Anthropic | Meddelandena, för att besvara dem | Enligt Anthropics villkor för API-kunder |
+| Loggarna (`[chat] {"event":"chat_tool_call",…}`, #26) | Per verktygsanrop: verktygets namn, `ok`/`error`, träffantal, latens — aldrig argumenten | Klustrets loggretention |
+| Anthropic | Meddelandena, för att besvara dem, och kunskapsbasens svar på verktygsanropen | Enligt Anthropics villkor för API-kunder |
 
 Samtalen sparas **inte** hos oss. Det finns alltså inget att radera eller lämna ut
 på servern.
+
+## Kunskapsbasen (#26)
+
+Med `MCP_URL` och `MCP_TOKEN` satta (båda server-side, token ur secreten) hämtar
+chatten fakta via den interna MCP-tjänsten. Modellen fyller verktygens argument,
+ofta med läsarens egna ord; de går bara till MCP-tjänsten inne i klustret, som
+inte heller loggar dem (`mcp/README.md`). `chat_call`-raden får då också
+`apiCalls`, `toolCalls` och `toolCapReached`. Saknas någon av variablerna har
+chatten inga verktyg (som före #26). `"outcome":"knowledge_unavailable"` betyder
+att MCP är konfigurerad men inte svarar — läsaren fick ett fel, inget svar.
 
 ## Gränserna
 
