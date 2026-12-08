@@ -1,6 +1,6 @@
 # Skapa en guide
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-08 (#42, #14)
 
 En **guide** beskriver en väg genom en process: gå hit först, ta med det här, gå
 sedan dit. Den visas som en karta med numrerade steg. Allt görs i Strapis
@@ -95,6 +95,47 @@ Kontrollera alltid aktuell information hos Skatteverket innan du bokar besök."*
   sökningen och via länkar. Länka därför till guiden där den hör hemma.
 - Andra språkversioner skapas inte automatiskt än. Se
   [Granska översättningar](granska-oversattning.md).
+
+## Guideutkast från collectorn (`machine-draft`)
+
+Collectorn `migrationsverket-guides` (#14) läser fliken *Så går det till* på några
+av Migrationsverkets sidor och skapar **utkast** till guider. Ett sådant utkast:
+
+- är alltid ett **utkast** — collectorn kan inte publicera, och syns inte på sajten
+  eller i sökningen;
+- har `verificationStatus` = **machine-draft** och *sourceUrl* = exakt den sida
+  texten kommer från;
+- har slug som börjar med `migrationsverket-`, och titeln som den står på sidan
+  (ibland kort, som "Anställd" — skriv om den);
+- har stegen i sidans ordning, med sidans rubriker och text, länkar, och
+  dokumentkrav **bara** där sidan listar dem efter "ta med", "bifoga" eller
+  "lämna in". Varje steg pekar på steget före i *prerequisiteSteps*;
+- saknar med flit *warningNote*, *cost* och *estimatedTime* — de går inte att läsa
+  ut säkert. Lägg till dem själv om källan anger dem.
+
+Det är **råmaterial, inte en guide**. Texten är myndighetens egen, ordagrant — inte
+omskriven för läsaren och inte kontrollerad.
+
+**Så tar du över ett utkast:**
+
+1. Öppna utkastet och källsidan (*sourceUrl*) bredvid varandra.
+2. Byt *verificationStatus* till **needs-review** och spara — **det första du gör**.
+   Från och med nu rör collectorn inte guiden: den hoppar över varje guide som inte
+   längre är `machine-draft`, och varje guide som har en publicerad version.
+3. Arbeta igenom guiden som vilken guide som helst (avsnitten ovan): skriv om
+   titeln och sammanfattningen, korta stegen, kontrollera dokumentkraven.
+4. Verifiera och publicera som vanligt. **Publicera aldrig en guide som fortfarande
+   står som `machine-draft`.**
+
+Så länge utkastet står kvar som `machine-draft` skriver nästa körning över det med
+sidans aktuella text — ändringar du gjort utan att byta status försvinner.
+
+**Hitta utkasten:** de står i guidelistan som utkast. Om adminpanelens filter går
+att sätta på *provenance → verificationStatus* är inte kontrollerat — fält i en
+komponent brukar inte gå att filtrera på där. Det som fungerar: utkasten har inget
+*lastVerifiedAt*, så källbevakningen (#17) lägger upp dem i
+[granskningslistan](verifiera.md#granskningslistan) som `never-verified` när den
+körs. Vem som granskar utkasten är inte bestämt än.
 
 ## Exempel
 

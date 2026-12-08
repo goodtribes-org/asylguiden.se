@@ -1,6 +1,6 @@
 # Verifiera innehåll
 
-> Senast kontrollerad mot koden: 2026-12-08 (#38, #37, #16, #17)
+> Senast kontrollerad mot koden: 2026-12-08 (#38, #37, #16, #17, #14)
 
 Att verifiera är en **redaktionell metod, inte en knapp**. Du jämför det vi skriver
 med vad källan säger i dag, och intygar med ditt namn och ett datum att de stämmer
@@ -32,7 +32,7 @@ Status och vad läsaren ser på sidan:
 | `verified` | Kontrollerad mot källan | En människa har kontrollerat texten mot källan |
 | `needs-review` | Behöver kontrolleras | Standard för allt nytt. Även när något kan ha blivit inaktuellt |
 | `community` | Andra i samma situation berättar | Tips från användare, inte från en myndighet (#35) |
-| `machine-draft` | Maskinöversatt, inte granskad | Används inte för översättningar. Att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
+| `machine-draft` | Maskinöversatt, inte granskad | Guideutkast som collectorn har läst ut ur en myndighetssida (#14, se [Skapa en guide](skapa-guide.md#guideutkast-från-collectorn-machine-draft)). Ska aldrig publiceras med den statusen — etiketten säger "maskinöversatt", vilket inte stämmer för utvunnen text (öppen fråga). Används inte för översättningar: att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
 
 Etiketten ser likadan ut överallt — guide-, begrepps- och artikelsidor, sökresultat och tips
 (`TrustBadge`, #38): ikon, färg, kantlinje och text, aldrig bara färg. Under
@@ -108,7 +108,7 @@ Varje rad har ett skäl (`reason`). De är olika arbetsuppgifter:
 | `stale` | Kontrollerad, men för länge sedan. `detail` visar hur många dagar och tröskeln | Kontrollera mot källan igen och sätt nytt datum |
 | `source-changed` | Källsidan har ändrats sedan förra kontrollen | Öppna **Source check** för adressen: `previousText` och `text` visar texten före och efter. Avgör om ändringen påverkar posten |
 | `source-unreachable` | Källsidan gick inte att hämta två gånger i rad (`detail` har HTTP-status) | Hitta den nya sidan, uppdatera `sourceUrl` — en 404 hos en myndighet är ofta det viktigaste tecknet på att något ändrats |
-| `machine-draft` | Reserverad för maskinöversättning (#14), används inte än | — |
+| `machine-draft` | Reserverad. Collectorns guideutkast (#14) skapar inga sådana rader än — de syns som `never-verified` | — |
 
 **`never-verified` är inte `stale`.** Nytt innehåll står som `needs-review` från
 början, så utan den skillnaden skulle listan bara säga "allt behöver granskas".

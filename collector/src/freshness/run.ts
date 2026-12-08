@@ -1,11 +1,9 @@
-import axios, { type AxiosInstance } from 'axios';
+import type { AxiosInstance } from 'axios';
 import { logger } from '../logger';
 import { strapiClient } from '../strapi/client';
 import type { FreshnessSource, SourceOutcome, SourceResultPayload } from '../strapi/types';
 import { ScrapeError } from '../utils/errors';
-import { isAllowed, limiterFor } from '../utils/robots';
-import { withRetry } from '../utils/retry';
-import { USER_AGENT } from '../utils/user-agent';
+import { fetchHtml } from '../utils/fetch-page';
 import { classifySource, monitorableUrl } from './classify';
 import { hasMeaningfulChange, normalizeHtml } from './normalize';
 import { sourcesResponseSchema } from './schema';
@@ -35,8 +33,6 @@ const STALENESS_PATH = '/api/review-items/recompute-staleness';
 /** Kept in step with MAX_TEXT in backend/src/review/sources.ts. */
 export const MAX_TEXT = 200_000;
 
-const FETCH_TIMEOUT_MS = 20_000;
-
 /** What fetching one page produced, before comparison. */
 export type FetchResult =
   | { ok: true; httpStatus: number; text: string; hash: string }
@@ -47,75 +43,26 @@ export interface FreshnessDeps {
   fetchPage: (url: string) => Promise<FetchResult>;
 }
 
-class TransientHttpError extends Error {
-  constructor(readonly status: number) {
-    super(`HTTP ${status}`);
-  }
-}
-
 /**
- * Fetch one page the way every outbound request from this project is made.
- * Network errors, timeouts and 5xx are retried; 404/410 and other non-2xx are
- * not — a missing page does not come back by asking again.
+ * Fetch one page through the shared fetch path (`utils/fetch-page.ts`:
+ * robots.txt, per-host rate limit, retry, user agent) and normalise it.
  */
 export async function fetchPage(url: string): Promise<FetchResult> {
-  if (!(await isAllowed(url))) {
-    return { ok: false, outcome: 'disallowed', reason: 'disallowed by robots.txt' };
-  }
-  const limiter = await limiterFor(url);
+  const result = await fetchHtml(url);
+  if (!result.ok) return result;
 
-  try {
-    const response = await withRetry(
-      async () => {
-        await limiter.acquire();
-        const res = await axios.get<string>(url, {
-          timeout: FETCH_TIMEOUT_MS,
-          headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
-          responseType: 'text',
-          maxRedirects: 5,
-          validateStatus: () => true,
-        });
-        if (res.status >= 500) throw new TransientHttpError(res.status);
-        return res;
-      },
-      `freshness ${url}`,
-    );
-
-    if (response.status !== 200) {
-      return {
-        ok: false,
-        outcome: 'unreachable',
-        reason: `HTTP ${response.status}`,
-        httpStatus: response.status,
-      };
-    }
-    if (typeof response.data !== 'string') {
-      return { ok: false, outcome: 'unreachable', reason: 'response was not text', httpStatus: 200 };
-    }
-
-    const { text, hash } = normalizeHtml(response.data);
-    if (text.length === 0) {
-      // A page whose content is rendered by script normalises to nothing.
-      // Comparing "" with "" forever would report it as watched when it is not.
-      return {
-        ok: false,
-        outcome: 'excluded',
-        reason: 'no text in the static HTML (rendered by script?)',
-        httpStatus: 200,
-      };
-    }
-    return { ok: true, httpStatus: 200, text: text.slice(0, MAX_TEXT), hash };
-  } catch (err) {
-    if (err instanceof TransientHttpError) {
-      return { ok: false, outcome: 'unreachable', reason: err.message, httpStatus: err.status };
-    }
-    const code = (err as { code?: string }).code;
+  const { text, hash } = normalizeHtml(result.html);
+  if (text.length === 0) {
+    // A page whose content is rendered by script normalises to nothing.
+    // Comparing "" with "" forever would report it as watched when it is not.
     return {
       ok: false,
-      outcome: 'unreachable',
-      reason: code === 'ECONNABORTED' ? 'timeout' : `network error${code ? ` ${code}` : ''}`,
+      outcome: 'excluded',
+      reason: 'no text in the static HTML (rendered by script?)',
+      httpStatus: 200,
     };
   }
+  return { ok: true, httpStatus: 200, text: text.slice(0, MAX_TEXT), hash };
 }
 
 /**

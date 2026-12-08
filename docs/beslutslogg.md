@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41, #39, #26, #17)
+> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41, #39, #26, #17, #14)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -550,3 +550,42 @@ uppdelning).
   ett eget statusfält i stället för `verificationStatus` (läsaren och chatten ser
   redan `needs-review`, och listan sparar vad som utlöste flaggan, så redaktörens
   beslut försvinner inte spårlöst).
+
+### 27. Guideutkast ur myndighetssidor: bara mallstyrd extraktion, bara Migrationsverket
+
+**Gäller**, utom schemaläggningen i produktion (#14,
+`collector/src/collectors/migrationsverket-guides/`, `collector/src/strapi/guides.ts`,
+[Skapa en guide](content/skapa-guide.md#guideutkast-från-collectorn-machine-draft))
+*Numret kan behöva ändras om en öppen PR också lagt till beslut 27.*
+
+- **Extraktion bara där sidmallen bär strukturen.** Migrationsverkets Sitevision-mall
+  har fliken *Så går det till* som `div[role=tabpanel]#sa-gar-det-till` i den
+  statiska HTML:en, och där är varje `h2` ett processteg i ordning. Det är den enda
+  struktur som läses. Dokumentkrav bara när ett stycke med "ta med/bifoga/lämna in"
+  följs direkt av en lista. Ett felaktigt steg ser lika komplett ut som ett rätt, så
+  hellre för lite än fel: under två steg, över femton, eller ett steg utan text är ett
+  fel, aldrig en tom eller gissad guide.
+- **Bara Migrationsverket.** Förstudien (2026-12-08, 2–3 sidor per myndighet)
+  hittade ingen maskinläsbar stegstruktur hos Skatteverket (rubrikerna är
+  situationer och villkor, inte steg), Försäkringskassan (mest dragspel med
+  ersättningstyper) eller Arbetsförmedlingen (en `h2`-följd som ibland är steg och
+  ibland teman, utan något i markupen som skiljer dem åt). Att ta med dem kräver ett
+  eget beslut.
+- **Alltid utkast, alltid `machine-draft`**, och en guide som en redaktör har tagit
+  över (annan status, eller en publicerad version) skrivs aldrig över. Nyckeln är
+  `provenance.sourceUrl`.
+- **`machineTranslated` lämnas `false`.** Utkasten är utvunna ur den svenska
+  källan, inte översatta; flaggan från beslut 25 gäller översättning.
+- **En hämtväg** (`collector/src/utils/fetch-page.ts`), delad med källbevakningen
+  (beslut 26).
+- **Öppet:** schemaläggning i produktion (en rad i `chart/values.yaml`, alltså
+  infrastruktur), collector-tokenens rättigheter på `guide`/`authority`/`category`,
+  vem som granskar utkasten, och etiketten för `machine-draft` — "Maskinöversatt,
+  inte granskad" stämmer inte för utvunnen text. Den syns bara om någon publicerar
+  utan att byta status.
+- **Bortvalt:** att skicka sidtexten till en LLM för extraktion (nytt externt API,
+  kräver eget beslut; och en LLM gissar fram struktur där mallen inte har någon);
+  fliken *Ansök* (blandar krav, avgifter och steg); att hämta fliksidorna
+  `…/flikar/*.html` direkt (förbjudna i `robots.txt`); att låta collectorn skapa
+  `review-item`-rader med skälet `machine-draft` (kräver en ny route och nya
+  token-rättigheter — utkasten syns redan som `never-verified`).
