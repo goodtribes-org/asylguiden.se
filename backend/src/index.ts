@@ -25,6 +25,10 @@ const LOCALES: ReadonlyArray<{ code: string; name: string }> = [
   { code: 'sv', name: 'Swedish (sv)' },
   { code: 'en', name: 'English (en)' },
   { code: 'ar', name: 'Arabic (ar)' },
+  { code: 'fa', name: 'Persian (fa)' },
+  { code: 'ti', name: 'Tigrinya (ti)' },
+  { code: 'so', name: 'Somali (so)' },
+  { code: 'uk', name: 'Ukrainian (uk)' },
 ];
 
 const DEFAULT_LOCALE = 'sv';
@@ -34,7 +38,7 @@ const SEED_COUNTRIES = [
     code: "se",
     name: "Sverige",
     defaultLocale: "sv",
-    contentLocales: ["sv", "en", "ar"],
+    contentLocales: ["sv", "en", "ar", "fa", "ti", "so", "uk"],
     isActive: true,
   },
 ];

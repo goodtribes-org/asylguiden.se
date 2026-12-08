@@ -109,7 +109,7 @@ innehåll hänvisar till. Det upptäcker när en källsida **ändrats** eller **
 att nå** — inte när en datakälla fallerar, det gör de vanliga jobben.
 
 **Det är inte schemalagt i produktion än.** Ett CronJob är en ändring i
-`chart/values.yaml` som väntar på godkännande ([beslut 25](../beslutslogg.md)).
+`chart/values.yaml` som väntar på godkännande ([beslut 26](../beslutslogg.md)).
 Det körs i `docker-compose` (dagligen 05:00) och för hand:
 
 ```bash

@@ -105,6 +105,26 @@
         }
       }
     },
+    "machineTranslated": {
+      "type": "boolean",
+      "default": false,
+      "description": "This locale's version is a machine translation. Set by the translation worker (#15/#16), or by an editor who pastes in a machine translation by hand. Per locale — deliberately not in shared.provenance, which is not localized.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "humanReviewed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Someone who reads this language has checked this locale's version against the Swedish. Applies to this locale only. Set only by a human — no automated job may write true, and the translation worker resets it to false when it re-translates.",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
     "userReportSignals": {
       "type": "json",
       "private": true,

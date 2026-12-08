@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
+import { MachineTranslationNotice } from "@/components/content/MachineTranslationNotice";
 import { Clock, ExternalLink, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
@@ -123,6 +124,11 @@ function ArticleContent({
             </div>
           )}
         </header>
+
+        <MachineTranslationNotice
+          machineTranslated={article.machineTranslated}
+          humanReviewed={article.humanReviewed}
+        />
 
         {/* Featured Image */}
         {article.featuredImage && (

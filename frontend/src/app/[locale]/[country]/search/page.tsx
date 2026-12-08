@@ -244,6 +244,11 @@ function SearchHit({
           {t(`types.${hit.contentType}`)}
         </span>
         {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
+        {/* Per-locale translation state (#16). Skipped when the status badge
+            already says machine-draft, so the same badge never shows twice. */}
+        {hit.machineTranslated && hit.verificationStatus !== "machine-draft" && (
+          <TrustBadge status="machine-draft" />
+        )}
       </div>
       <h2
         className="text-lg font-semibold text-gray-900 mb-1"

@@ -6,6 +6,7 @@ import { Clock } from "lucide-react";
 import { getCommunityTips, getGuideBySlug, getLinkableConcepts } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
+import { MachineTranslationNotice } from "@/components/content/MachineTranslationNotice";
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { StepProgressProvider } from "@/components/guides/StepProgress";
 import { PrintButton } from "@/components/guides/PrintButton";
@@ -119,6 +120,11 @@ function GuideContent({
             <PrintButton label={t("guide.print")} />
           </div>
         </header>
+
+        <MachineTranslationNotice
+          machineTranslated={guide.machineTranslated}
+          humanReviewed={guide.humanReviewed}
+        />
 
         {prerequisites.length > 0 && (
           <section className="mb-8 rounded-lg border border-primary-200 bg-primary-50 p-4 print:bg-white">

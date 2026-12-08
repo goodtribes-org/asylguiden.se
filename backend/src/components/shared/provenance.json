@@ -48,7 +48,7 @@
       "enum": ["verified", "needs-review", "community", "machine-draft"],
       "default": "needs-review",
       "required": true,
-      "description": "Defaults to needs-review so nothing can be silently unmarked. Never inherited by a translation — #15/#16 set machine-draft.",
+      "description": "Defaults to needs-review so nothing can be silently unmarked. Shared by every locale (this component is not localized), so it cannot say whether one language version is a machine translation — that is carried per locale by the localized `machineTranslated`/`humanReviewed` fields on the content type.",
       "pluginOptions": {
         "i18n": {
           "localized": false

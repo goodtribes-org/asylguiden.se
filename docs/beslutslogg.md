@@ -490,11 +490,31 @@ uppdelning).
   översättningar av sig själva); jobb för community-tips (användartext till en
   översättningsmodell är ett eget integritetsbeslut).
 
-### 25. Källbevakningen: tillstånd i Strapi-typer, collectorn hämtar, Strapi flaggar
+### 25. Översättningsstatus är per språk, utanför provenance
+
+**Gäller** (#16, fälten `machineTranslated`/`humanReviewed` på `guide`, `concept`,
+`authority` och `article`; [Granska översättningar](content/granska-oversattning.md))
+*Numret kan behöva ändras om en annan öppen PR också lägger till beslut 25.*
+
+- **Skäl:** Om en språkversion är maskinöversatt, och om någon som kan språket har
+  läst den, är olika för varje språk. Två lokaliserade booleska fält på
+  innehållstypen bär det. Sajten visar notisen "Maskinöversatt, inte granskad"
+  när `machineTranslated` är sant och `humanReviewed` inte är det. Fälten fungerar
+  redan för maskinöversättningar som klistras in för hand, och översättningsworkern
+  (#15) får ett färdigt kontrakt ([Innehållsjobb](ops/innehallsjobb.md)): den skriver
+  `machineTranslated: true, humanReviewed: false`, aldrig `humanReviewed: true`.
+- **Bortvalt:** Fälten i `shared.provenance` — komponenten är `localized: false` på
+  alla fyra typerna, och Strapi kan inte lokalisera enskilda fält i en icke-lokaliserad
+  komponent; en granskning av engelskan hade markerat somaliskan. `verificationStatus:
+  machine-draft` — samma skäl, statusen delas av alla språk. Lokalisera hela
+  `provenance` — källa och `lastVerifiedAt` gäller sakinnehållet och ska vara
+  gemensamma.
+
+### 26. Källbevakningen: tillstånd i Strapi-typer, collectorn hämtar, Strapi flaggar
 
 **Gäller**, utom schemaläggningen i produktion (#17, `collector/src/freshness/`,
 `backend/src/review/`, [Verifiera innehåll](content/verifiera.md#granskningslistan))
-*Numret kan behöva ändras om en öppen PR också lagt till beslut 25.*
+*Numret kan behöva ändras om en öppen PR också lagt till beslut 26.*
 
 - **Lagring:** två interna Strapi-typer, `source-check` (en rad per källadress, med
   normaliserad text före och efter senaste ändring) och `review-item`

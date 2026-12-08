@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getConceptBySlug, getLinkableConcepts } from "@/lib/strapi";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";
+import { MachineTranslationNotice } from "@/components/content/MachineTranslationNotice";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
@@ -97,6 +98,11 @@ function ConceptContent({
           </h1>
           <p className="text-lg text-gray-700">{concept.shortDefinition}</p>
         </header>
+
+        <MachineTranslationNotice
+          machineTranslated={concept.machineTranslated}
+          humanReviewed={concept.humanReviewed}
+        />
 
         {explanation && explanation.length > 0 && (
           <section aria-labelledby="concept-explanation" className="mb-8">
