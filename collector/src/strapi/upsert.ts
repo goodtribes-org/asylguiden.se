@@ -1,6 +1,7 @@
 import { logger } from '../logger';
 import { strapiClient } from './client';
 import { slugify } from '../utils/slug';
+import { countWrite } from '../runs';
 import type {
   ArticlePayload,
   StrapiArticle,
@@ -129,6 +130,7 @@ export async function upsertArticle(
       { data },
       { params: { locale } },
     );
+    countWrite('updated');
   } else {
     logger.info({ sourceUrl: payload.sourceUrl }, 'Creating new article');
     await strapiClient.post<StrapiSingleResponse<StrapiArticle>>(
@@ -136,5 +138,6 @@ export async function upsertArticle(
       { data },
       { params: { locale } },
     );
+    countWrite('created');
   }
 }

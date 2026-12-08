@@ -391,3 +391,36 @@ uppdelning).
 - **Inte gjort än:** chattämnen och chattens nollträffar ur MCP-verktygsanropen —
   chatten har inga verktyg i `main` ännu (#26), och #39 ska äga nollträffsmåttet
   för chatten. När det finns räknas det i samma tabell, inte i en andra.
+
+### 22. Mätvärden: tokens i loggen, körningar i Strapi, larmen som egen ändring
+
+**Gäller** (#39, [Mätvärden: var man tittar](ops/matvarden.md))
+*Numret kan behöva ändras: 21 kan vara upptaget av en öppen PR.*
+
+- **Skäl:** Allt mäts med det som redan finns — loggraderna och Strapi — så att
+  ingen ny tjänst behövs. Alla loggrader använder samma fältnamn (`event`,
+  `latencyMs`, `hits`, `locale`, `collector`, `country`), så att en fråga fungerar
+  över chatten, MCP-tjänsten, sökningen och collectorn; MCP:s `durationMs` bytte
+  därför namn till `latencyMs`. Chattens kostnad **lagras som tokens och räknas vid
+  läsning**: priser ändras, och en logg i kronor går inte att räkna om. Hela
+  prompten loggas som `promptTokens` (input + cache-läsning + cache-skrivning),
+  eftersom `input_tokens` ensamt bara är den ocachade resten. Collectorns senaste
+  körning per källa och land sparas i Strapi-typen `collector-run`: ett jobb som
+  aldrig startar loggar ingenting, och klustret sparar bara de tre senaste
+  misslyckade jobben, så frånvaro går bara att se i ett beständigt datum. Typen är
+  maskintillstånd, inte innehåll — ingen lokalisering, ingen publicering, ingen
+  sökindexering, och ingen roll får läsa den som standard.
+- **Språk i loggen:** MCP:s `tool_call` och sajtens `search_call` loggar `locale`,
+  men bara som ett av sajtens sju språk (allt annat blir `null`). Det är inte
+  användarens formulering (beslut 20 gäller texten) och behövs för att se om
+  nollträffar ökar i ett språk; en sammanslagen siffra döljer en
+  översättningslucka. Chattens `chat_call` och `ChatStat` får fortfarande inget
+  språk.
+- **Bortvalt:** Logga kostnad i kronor (fel så fort priset ändras). Räkna
+  chattstatistik per dygn i `ChatStat` (då ändras vad som sparas om läsarna och
+  integritetstexten med det — loggarna räcker för kostnad). Ett
+  Prometheus-endpoint på frontend eller Strapi (en ny publik adress; ett
+  klusterinternt endpoint hör till larmändringen). Bygga larmen här: de kräver en
+  mottagare i klustret (loggaggregering med regler, Alertmanager eller ett
+  schemalagt jobb) och är en infrastrukturändring som ska godkännas för sig —
+  förslag till trösklar står i [Mätvärden](ops/matvarden.md#larm-som-saknas).

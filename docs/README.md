@@ -39,6 +39,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [Databasmigreringar](ops/databasmigrering.md) | Konto-/bokmärkesdatabasen ska ändras, eller frontend loggar `[db-migrate] ERROR:` |
 | [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md) | Vad chatten sparar och loggar, gränserna, statistiken över avböjda svar och akutämnen |
 | [Användningsstatistik och nollträffsrapport](ops/anvandningsstatistik.md) | Vilka guider och steg som läses, vilka sökningar som inte hittar något — underlag för innehållsprioritering |
+| [Mätvärden: var man tittar](ops/matvarden.md) | Något verkar fel: chattkostnad, nollträffar, en collector som tystnat, innehåll som väntar på granskning |
 
 ## Bakgrund
 
