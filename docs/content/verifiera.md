@@ -32,7 +32,7 @@ Status och vad läsaren ser på sidan:
 | `verified` | Kontrollerad mot källan | En människa har kontrollerat texten mot källan |
 | `needs-review` | Behöver kontrolleras | Standard för allt nytt. Även när något kan ha blivit inaktuellt |
 | `community` | Andra i samma situation berättar | Tips från användare, inte från en myndighet (#35) |
-| `machine-draft` | Maskinöversatt, inte granskad | Guideutkast som collectorn har läst ut ur en myndighetssida (#14, se [Skapa en guide](skapa-guide.md#guideutkast-från-collectorn-machine-draft)). Ska aldrig publiceras med den statusen — etiketten säger "maskinöversatt", vilket inte stämmer för utvunnen text (öppen fråga). Används inte för översättningar: att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
+| `machine-draft` | Maskinellt sammanställd från myndighetens sida, inte granskad (Maskinöversatt, inte granskad när språkversionen har `machineTranslated`) | Guideutkast som collectorn har läst ut ur en myndighetssida (#14, se [Skapa en guide](skapa-guide.md#guideutkast-från-collectorn-machine-draft)). Ska aldrig publiceras med den statusen. Används inte för översättningar: att en språkversion är maskinöversatt bärs per språk av fälten `machineTranslated`/`humanReviewed` (#16, se [Granska översättningar](granska-oversattning.md)) — samma etikett visas då som notis |
 
 Etiketten ser likadan ut överallt — guide-, begrepps- och artikelsidor, sökresultat och tips
 (`TrustBadge`, #38): ikon, färg, kantlinje och text, aldrig bara färg. Under

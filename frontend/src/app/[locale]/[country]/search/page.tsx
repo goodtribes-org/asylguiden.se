@@ -243,11 +243,13 @@ function SearchHit({
         <span className="inline-block rounded bg-primary-50 px-2 py-0.5 font-medium text-primary-700">
           {t(`types.${hit.contentType}`)}
         </span>
-        {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
+        {hit.verificationStatus && (
+          <TrustBadge status={hit.verificationStatus} machineTranslated={hit.machineTranslated} />
+        )}
         {/* Per-locale translation state (#16). Skipped when the status badge
             already says machine-draft, so the same badge never shows twice. */}
         {hit.machineTranslated && hit.verificationStatus !== "machine-draft" && (
-          <TrustBadge status="machine-draft" />
+          <TrustBadge status="machine-draft" machineTranslated />
         )}
       </div>
       <h2

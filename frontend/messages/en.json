@@ -227,6 +227,10 @@
       "label": "Machine-translated, not reviewed",
       "meaning": "This text was translated automatically and has not been reviewed by a person. It may contain errors — check against the source."
     },
+    "machineExtracted": {
+      "label": "Compiled by machine from the authority's page, not reviewed",
+      "meaning": "This text was compiled automatically from the authority's web page and has not been reviewed by a person. It may contain errors — check against the source."
+    },
     "lastVerified": "Last checked:",
     "notVerified": "Not checked",
     "source": "Source:",

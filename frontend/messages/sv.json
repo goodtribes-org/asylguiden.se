@@ -227,6 +227,10 @@
       "label": "Maskinöversatt, inte granskad",
       "meaning": "Den här texten är översatt automatiskt och inte granskad av en människa. Den kan innehålla fel — kontrollera mot källan."
     },
+    "machineExtracted": {
+      "label": "Maskinellt sammanställd från myndighetens sida, inte granskad",
+      "meaning": "Den här texten är automatiskt sammanställd från myndighetens webbsida och inte granskad av en människa. Den kan innehålla fel — kontrollera mot källan."
+    },
     "lastVerified": "Senast kontrollerad:",
     "notVerified": "Inte kontrollerad",
     "source": "Källa:",

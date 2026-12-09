@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Languages, ShieldCheck, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { machineDraftMessageKey } from "@/lib/machine-translation";
 import type { VerificationStatus } from "@/types";
 
 /**
@@ -46,6 +47,15 @@ const STYLE: Record<VerificationStatus, { icon: LucideIcon; className: string }>
   },
 };
 
+/**
+ * The message key for a status. `machine-draft` has two wordings (#14): the
+ * machine-translated one only when this language version is a machine
+ * translation, otherwise "compiled by machine from the authority's page".
+ */
+export function trustMessageKey(status: VerificationStatus, machineTranslated?: boolean | null): string {
+  return status === "machine-draft" ? machineDraftMessageKey(machineTranslated) : TRUST_MESSAGE_KEY[status];
+}
+
 /** Unknown values read as "needs review" — never as verified. */
 export function normalizeStatus(status: VerificationStatus | string | null | undefined): VerificationStatus {
   return status && status in STYLE ? (status as VerificationStatus) : "needs-review";
@@ -53,10 +63,13 @@ export function normalizeStatus(status: VerificationStatus | string | null | und
 
 export function TrustBadge({
   status,
+  machineTranslated,
   size = "sm",
   className,
 }: {
   status: VerificationStatus | string | null | undefined;
+  /** This language version is a machine translation (#16); picks the machine-draft wording. */
+  machineTranslated?: boolean | null;
   size?: "sm" | "md";
   className?: string;
 }) {
@@ -74,7 +87,7 @@ export function TrustBadge({
       )}
     >
       <Icon aria-hidden="true" className={cn("shrink-0", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")} />
-      <span className="min-w-0 break-words">{t(`${TRUST_MESSAGE_KEY[key]}.label`)}</span>
+      <span className="min-w-0 break-words">{t(`${trustMessageKey(key, machineTranslated)}.label`)}</span>
     </span>
   );
 }

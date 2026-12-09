@@ -192,7 +192,9 @@ function DropdownHit({
         <span className="text-gray-600">{typeLabel}</span>
         {/* Same badge as the results page (#38): a tip in the dropdown must
             not look like official content either. */}
-        {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
+        {hit.verificationStatus && (
+          <TrustBadge status={hit.verificationStatus} machineTranslated={hit.machineTranslated} />
+        )}
       </div>
       <p
         className="text-sm font-medium text-gray-900"

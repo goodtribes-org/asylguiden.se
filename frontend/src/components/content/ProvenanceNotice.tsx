@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { Provenance } from "@/types";
-import { normalizeStatus, TRUST_MESSAGE_KEY, TrustBadge } from "./TrustBadge";
+import { normalizeStatus, trustMessageKey, TrustBadge } from "./TrustBadge";
 
 /**
  * Shows where a piece of content came from and when a human last checked it,
@@ -25,9 +25,12 @@ export function formatVerifiedAt(value: string | undefined, locale: string): str
 export function ProvenanceNotice({
   provenance,
   locale,
+  machineTranslated,
 }: {
   provenance?: Provenance;
   locale: string;
+  /** This language version is a machine translation (#16); picks the machine-draft wording. */
+  machineTranslated?: boolean | null;
 }) {
   const t = useTranslations("trust");
 
@@ -40,11 +43,11 @@ export function ProvenanceNotice({
   // stamp on it would be worse than showing none. Read it as needing review.
   let status = normalizeStatus(provenance.verificationStatus);
   if (status === "verified" && !verifiedAt) status = "needs-review";
-  const key = TRUST_MESSAGE_KEY[status];
+  const key = trustMessageKey(status, machineTranslated);
 
   return (
     <aside className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
-      <TrustBadge status={status} size="md" />
+      <TrustBadge status={status} machineTranslated={machineTranslated} size="md" />
       <p className="mt-2 text-gray-700">{t(`${key}.meaning`)}</p>
       <dl className="mt-3 space-y-1 text-gray-700">
         <div className="flex flex-wrap gap-x-2">
