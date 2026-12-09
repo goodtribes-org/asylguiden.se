@@ -18,8 +18,10 @@ export function SearchHitBadges({
 }) {
   return (
     <>
-      {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
-      {showsMachineTranslationBadge(hit) && <TrustBadge status="machine-draft" />}
+      {hit.verificationStatus && (
+        <TrustBadge status={hit.verificationStatus} machineTranslated={hit.machineTranslated} />
+      )}
+      {showsMachineTranslationBadge(hit) && <TrustBadge status="machine-draft" machineTranslated />}
     </>
   );
 }

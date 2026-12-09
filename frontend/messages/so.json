@@ -227,6 +227,10 @@
       "label": "Mashiin ayaa turjumay, lama hubin",
       "meaning": "Qoraalkan si toos ah ayaa loo turjumay, qofna dib uma eegin. Waxaa laga yaabaa inuu khaladaad leeyahay — ku hubi isha."
     },
+    "machineExtracted": {
+      "label": "Mashiin ayaa laga soo ururiyay bogga hay'adda, lama hubin",
+      "meaning": "Qoraalkan si toos ah ayaa looga soo ururiyay bogga internetka ee hay'adda dowladda, qofna dib uma eegin. Waxaa laga yaabaa inuu khaladaad leeyahay — ku hubi isha."
+    },
     "lastVerified": "Markii ugu dambeysay ee la hubiyay:",
     "notVerified": "Lama hubin",
     "source": "Isha:",

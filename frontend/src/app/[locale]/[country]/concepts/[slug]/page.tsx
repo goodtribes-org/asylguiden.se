@@ -153,7 +153,11 @@ function ConceptContent({
           </Link>
         </p>
 
-        <ProvenanceNotice provenance={concept.provenance} locale={locale} />
+        <ProvenanceNotice
+          provenance={concept.provenance}
+          locale={locale}
+          machineTranslated={concept.machineTranslated}
+        />
       </article>
     </main>
   );

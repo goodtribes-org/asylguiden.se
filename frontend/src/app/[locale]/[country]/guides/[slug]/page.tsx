@@ -175,7 +175,11 @@ function GuideContent({
         />
 
         <div className="mt-10">
-          <ProvenanceNotice provenance={guide.provenance} locale={locale} />
+          <ProvenanceNotice
+            provenance={guide.provenance}
+            locale={locale}
+            machineTranslated={guide.machineTranslated}
+          />
         </div>
       </article>
 

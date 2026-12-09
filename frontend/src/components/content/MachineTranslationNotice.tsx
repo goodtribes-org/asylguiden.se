@@ -31,7 +31,7 @@ export function MachineTranslationNotice({
 
   return (
     <aside className={cn("rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm", className)}>
-      <TrustBadge status="machine-draft" size="md" />
+      <TrustBadge status="machine-draft" machineTranslated size="md" />
       <p className="mt-2 text-gray-700">{t("machineDraft.meaning")}</p>
     </aside>
   );

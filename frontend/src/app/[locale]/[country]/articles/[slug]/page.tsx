@@ -174,7 +174,11 @@ function ArticleContent({
             provenance and show nothing here. */}
         {article.provenance && (
           <div className="mt-8">
-            <ProvenanceNotice provenance={article.provenance} locale={locale} />
+            <ProvenanceNotice
+              provenance={article.provenance}
+              locale={locale}
+              machineTranslated={article.machineTranslated}
+            />
           </div>
         )}
       </article>

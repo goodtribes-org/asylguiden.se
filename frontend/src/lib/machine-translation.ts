@@ -14,3 +14,16 @@ export function shouldShowMachineNotice(entry: {
 }): boolean {
   return entry.machineTranslated === true && entry.humanReviewed !== true;
 }
+
+/**
+ * Which wording a `machine-draft` status gets (#14). `machine-draft` provenance
+ * marks a guide the collector extracted from an authority's page; that text
+ * was compiled by machine, not translated, so "machine-translated" would be
+ * wrong for it. Only a language version that really is a machine translation
+ * (`machineTranslated === true`) keeps the machine-translated wording.
+ */
+export function machineDraftMessageKey(
+  machineTranslated?: boolean | null,
+): "machineDraft" | "machineExtracted" {
+  return machineTranslated === true ? "machineDraft" : "machineExtracted";
+}
