@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { formatVerifiedAt } from "@/lib/dates";
 import type { Provenance } from "@/types";
 import { normalizeStatus, TRUST_MESSAGE_KEY, TrustBadge } from "./TrustBadge";
 
@@ -14,13 +15,6 @@ import { normalizeStatus, TRUST_MESSAGE_KEY, TrustBadge } from "./TrustBadge";
  *  - a missing `lastVerifiedAt` renders as "not checked", never as an omitted
  *    line and never as "Invalid Date" — a missing date must not look verified.
  */
-
-export function formatVerifiedAt(value: string | undefined, locale: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
-}
 
 export function ProvenanceNotice({
   provenance,
