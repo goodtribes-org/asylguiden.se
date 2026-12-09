@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
 import { MachineTranslationNotice } from "@/components/content/MachineTranslationNotice";
 import { Clock, ExternalLink, Calendar } from "lucide-react";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
 import { ConceptLinker, type ConceptTip } from "@/lib/concept-linking";
 import { ProvenanceNotice } from "@/components/content/ProvenanceNotice";

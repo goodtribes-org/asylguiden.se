@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { parseContentTypes, searchContent } from "@/lib/meilisearch";
 import { highlightHtml } from "@/lib/highlight";
 import { searchHitHref } from "@/lib/search-links";
-import { TrustBadge } from "@/components/content/TrustBadge";
+import { SearchHitBadges } from "@/components/search/SearchHitBadges";
 import { getLifeAreas } from "@/lib/strapi";
 import { SearchBar } from "@/components/search/SearchBar";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -243,14 +243,7 @@ function SearchHit({
         <span className="inline-block rounded bg-primary-50 px-2 py-0.5 font-medium text-primary-700">
           {t(`types.${hit.contentType}`)}
         </span>
-        {hit.verificationStatus && (
-          <TrustBadge status={hit.verificationStatus} machineTranslated={hit.machineTranslated} />
-        )}
-        {/* Per-locale translation state (#16). Skipped when the status badge
-            already says machine-draft, so the same badge never shows twice. */}
-        {hit.machineTranslated && hit.verificationStatus !== "machine-draft" && (
-          <TrustBadge status="machine-draft" machineTranslated />
-        )}
+        <SearchHitBadges hit={hit} />
       </div>
       <h2
         className="text-lg font-semibold text-gray-900 mb-1"
