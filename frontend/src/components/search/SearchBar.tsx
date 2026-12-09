@@ -8,7 +8,7 @@ import { useSearch } from "@/hooks/useSearch";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { highlightHtml } from "@/lib/highlight";
-import { TrustBadge } from "@/components/content/TrustBadge";
+import { SearchHitBadges } from "@/components/search/SearchHitBadges";
 import { searchHitHref } from "@/lib/search-links";
 import type { SearchResult } from "@/types";
 import { useContentBase, useCountry } from "@/hooks/useCountry";
@@ -190,9 +190,9 @@ function DropdownHit({
     <>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-gray-600">{typeLabel}</span>
-        {/* Same badge as the results page (#38): a tip in the dropdown must
-            not look like official content either. */}
-        {hit.verificationStatus && <TrustBadge status={hit.verificationStatus} />}
+        {/* Same badges as the results page (#38, #16): a tip or a machine
+            translation in the dropdown must not look like checked content. */}
+        <SearchHitBadges hit={hit} />
       </div>
       <p
         className="text-sm font-medium text-gray-900"
