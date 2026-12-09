@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { formatVerifiedAt } from "@/components/content/ProvenanceNotice";
+import { formatVerifiedAt } from "@/lib/dates";
 import { normalizeStatus, TrustBadge } from "@/components/content/TrustBadge";
 import { linkHost, type ChatSource } from "@/lib/chat/client";
 
