@@ -1,6 +1,6 @@
 # Granska översättningar
 
-> Senast kontrollerad mot koden: 2026-12-08 (#16)
+> Senast kontrollerad mot koden: 2026-12-12 (#16, #15)
 
 ## Läget i dag
 
@@ -10,9 +10,9 @@
   **sju språk** — de är registrerade i Strapi av koden vid start (beslutslogg 8).
   Vilka språk ett land faktiskt erbjuder för innehåll styrs av landets
   `contentLocales`, som är ett redaktionellt beslut.
-- **Den automatiska maskinöversättningen finns inte än** (#15/#16). Alla
-  språkversioner som finns i dag är skrivna eller inklistrade för hand i
-  adminpanelen.
+- **Den automatiska maskinöversättningen är byggd men avstängd** (#15,
+  [Översättningsworkern](../ops/oversattning.md)). Tills ops slår på den är alla
+  språkversioner skrivna eller inklistrade för hand i adminpanelen.
 - **Granskningsfälten per språk finns** (#16). Guider, begrepp, myndigheter och
   artiklar har två fält som gäller **bara den språkversion du har öppen**:
   - `machineTranslated` — den här språkversionen är maskinöversatt. Kryssa i det
@@ -56,13 +56,18 @@
 betyder att läsaren inte får någon sida på sitt språk; en felaktig betyder att de
 följer fel instruktion med full tillit.
 
-## När den automatiska översättningen finns (planerat, #15/#16)
+## När den automatiska översättningen är påslagen (#15)
 
-> Det här avsnittet beskriver hur det **är tänkt** att fungera. Uppdatera det när
-> översättningsworkern är byggd.
-
-- Workern skriver översättningen med `machineTranslated` ikryssat och
-  `humanReviewed` urkryssat, så notisen syns tills någon har granskat.
-- Rättas källtexten blir maskinöversättningarna inaktuella. De rättas inte för
-  hand utan översätts om (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)),
-  och då kryssas `humanReviewed` ur igen för det språket.
+- Workern skriver översättningen som **utkast** med `machineTranslated` ikryssat
+  och `humanReviewed` urkryssat. Den publicerar aldrig: du läser utkastet,
+  sätter land och kategori om de saknas, och publicerar.
+- Först engelska; fler språk när ops lägger till dem.
+- **Guidens steg översätts inte** — de delas av alla språk i dag (beslutslogg 28).
+- När svenskan publiceras igen översätts maskinöversättningarna om, också som
+  utkast. Den publicerade språkversionen ligger kvar tills du publicerar det nya
+  utkastet eller avpublicerar språket.
+- **En språkversion du har granskat (`humanReviewed`) skrivs aldrig över**, inte
+  heller en handskriven (utan `machineTranslated`). Ändras svenskan måste du
+  själv rätta den eller avpublicera den (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)).
+  Vill du ha en ny maskinöversättning i stället: kryssa ur `humanReviewed`,
+  spara, och publicera svenskan igen.

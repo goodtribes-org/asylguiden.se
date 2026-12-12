@@ -109,9 +109,10 @@ index at once. (Since #78 the same applies to every searchable type.) Search hig
 
 ## Translation
 
-There is no translation pipeline yet (#15/#16). A tip is a document in the
-language it was written in (`submittedLocale`), not the source of a translation
-set. When the pipeline exists, a machine-translated tip must keep
+Tips are not translated. The translation worker (#15) only takes the types in
+`JOB_CONTENT_TYPES`, and community tips are deliberately not one of them
+(beslutslogg 24). A tip is a document in the language it was written in
+(`submittedLocale`), not the source of a translation set. If tips are ever added, a machine-translated tip must keep
 `verificationStatus: community` **and** be marked as machine-translated: the
 reader must see both.
 

@@ -1,0 +1,91 @@
+{{- if .Values.translator.enabled }}
+# Translation worker (translator/, #15). Off unless translator.enabled is true:
+# nothing below renders by default. No Service and no Ingress — it only makes
+# outbound calls (Strapi, Postgres, the Anthropic API).
+#
+# A CronJob, not a Deployment: a Message Batch takes minutes to hours, so a pod
+# that sat polling would mostly idle. Each run collects ended batches, submits at
+# most one new one, and exits; the state in between lives in content_jobs
+# (claimed_by = translator:batch:<id>). See docs/ops/oversattning.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: asylguiden-translator
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "asylguiden.labels" . | nindent 4 }}
+    app.kubernetes.io/name: translator
+spec:
+  schedule: {{ .Values.translator.schedule | quote }}
+  suspend: {{ .Values.translator.suspend }}
+  # Two runs at once would be safe (claims use FOR UPDATE SKIP LOCKED) but pointless.
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ .Values.translator.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "asylguiden.selectorLabels" "translator" | nindent 12 }}
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # A failed run is retried by the next tick; the queue keeps the state.
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: translator
+              image: "{{ .Values.translator.image.repository }}:{{ .Values.translator.image.tag }}"
+              imagePullPolicy: {{ .Values.translator.image.pullPolicy }}
+              env:
+                - name: TRANSLATOR_DRY_RUN
+                  value: {{ .Values.translator.dryRun | quote }}
+                {{- range $key, $value := .Values.translator.env }}
+                - name: {{ $key }}
+                  value: {{ $value | quote }}
+                {{- end }}
+                # Single keys by secretKeyRef, not envFrom: asylguiden-secret
+                # also holds MEILI_MASTER_KEY, the frontend's token and Strapi's
+                # crypto material, none of which this job may see.
+                - name: STRAPI_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.translator.secretName }}
+                      key: {{ .Values.translator.secretKeys.strapiApiToken }}
+                - name: DATABASE_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.translator.secretName }}
+                      key: {{ .Values.translator.secretKeys.databaseUsername }}
+                - name: DATABASE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.translator.secretName }}
+                      key: {{ .Values.translator.secretKeys.databasePassword }}
+                {{- if not .Values.translator.dryRun }}
+                - name: ANTHROPIC_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.translator.secretName }}
+                      key: {{ .Values.translator.secretKeys.anthropicApiKey }}
+                {{- end }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              {{- with .Values.translator.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+{{- end }}

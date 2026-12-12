@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-08 (`main` @ 58acce4, #78, #79, #82, #37, #41, #39, #26, #17, #14)
+> Senast kontrollerad mot koden: 2026-12-12 (`main` @ c0cf3a9, #15; tidigare #78, #79, #82, #37, #41, #39, #26, #17, #14)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -17,7 +17,7 @@ som ändrat och lägg till det nya.
 
 ### 1. Svenska är källspråket, engelska är pivot för AI-sökningen
 
-**Planerat** (#15, #16)
+**Planerat** (#15, #16). Översättningen till pivoten är byggd men avstängd (beslut 28).
 
 - **Skäl:** Svenska som källa gör att vi kan återge myndigheternas exakta
   formulering. Engelska som pivot ger bättre träffsäkerhet i semantisk sökning än
@@ -589,3 +589,59 @@ uppdelning).
   `…/flikar/*.html` direkt (förbjudna i `robots.txt`); att låta collectorn skapa
   `review-item`-rader med skälet `machine-draft` (kräver en ny route och nya
   token-rättigheter — utkasten syns redan som `never-verified`).
+
+### 28. Översättningsworkern: CronJob, Message Batches och bara utkast
+
+**Byggt, avstängt** (#15, `translator/`, `chart/templates/translator-cronjob.yaml`,
+[Översättningsworkern](ops/oversattning.md)). `translator.enabled: false` — inget
+renderas förrän ops slår på den.
+*Numret kan behöva ändras om en öppen PR också lagt till beslut 28.*
+
+- **Form:** en egen workspace och en CronJob (var 15:e minut) som går en runda och
+  avslutas: hämta klara batchar, skriv tillbaka, skicka en ny. En batch tar minuter
+  till 24 timmar, så en Deployment hade mest stått och väntat. Läget mellan
+  körningarna ligger i kön: `claimed_by = translator:batch:<id>` (beslut 24 lade
+  redan kolumnerna). Ingen Service, ingen Ingress, inga nya hostnamn.
+- **Kön enligt kontraktet** i [Innehållsjobb](ops/innehallsjobb.md): atomärt
+  `FOR UPDATE SKIP LOCKED`, avslut villkorat på `claimed_by`, `status` och
+  `requested_at`, backoff och `failed` efter ett fast antal försök, `source_hash`
+  för att hoppa över oförändrade ompubliceringar. Publiceras dokumentet igen
+  medan batchen pågår kastas det gamla svaret. Workern läser kön direkt i Postgres
+  (backendens databasanvändare, bara `content_jobs`) och innehållet över Strapis
+  REST-API med en egen token.
+- **Modellen ser aldrig blockträdet.** Varje rubrik, stycke och listpunkt blir en
+  *enhet* vars delar är textnoderna i ordning (också länktexten); modellen
+  översätter delarna tillsammans och lämnar lika många tillbaka, och trädet byggs
+  om från källan. Struktur, märkning och länkadresser kan inte ändras; ett svar
+  med fel antal delar avvisas per dokument. Kod och bilder skickas inte.
+- **Modell och kostnad:** `claude-sonnet-5-5` (miljövariabel), `effort: low`,
+  tänkandet inte avstängt (samma skäl som beslut 16). Message Batches API (halva
+  priset), strukturerad output, systemprompten med termlistan cachad med 1 h TTL.
+  Termlistan är myndigheternas namn och begreppens termer ur Strapi plus en fast
+  bas, sorterad på kodpunkt så att prompten är byte-identisk.
+- **Avböjt är ett utfall, inte ett fel:** `stop_reason` läses före innehållet;
+  `refusal` gör jobbet `failed` med kategorin, utan omförsök — `fallbacks` går
+  inte att använda i en batch, och samma text ger samma svar.
+- **Bara utkast, aldrig över en människa:** språkversionen skrivs som utkast med
+  `machineTranslated: true, humanReviewed: false` och publiceras aldrig. En
+  version med `humanReviewed` ikryssat, eller som finns utan `machineTranslated`
+  (handskriven), skrivs inte över — inte heller när svenskan ändras. Det är
+  stramare än [Innehållsjobb](ops/innehallsjobb.md) regel 6 och den tidigare
+  planen i [Granska översättningar](content/granska-oversattning.md), som lät
+  workern skriva över och kryssa ur `humanReviewed`; ägaren valde att en
+  granskning aldrig ska kunna försvinna i en automatisk körning. Följden är att en
+  granskad översättning kan bli inaktuell när svenskan rättas — det fångas av
+  rättningsrutinen, som redan kräver att varje språkversion gås igenom.
+- **Engelska först, övriga språk bakom en inställning:** `TRANSLATOR_TARGET_LOCALES`
+  (standard `en`). Fler språk är samma jobb med en request till per dokument och
+  språk, alltid från svenskan (beslut 1).
+- **Kvar att besluta:** `guide.steps` är en icke-lokaliserad komponent, så stegen
+  — guidens huvudinnehåll — delas av alla språk och kan inte översättas utan en
+  schemaändring. Relationer (land, kategori) sätts inte på en ny språkversion.
+- **Bortvalt:** en Deployment som pollar (tomgång i timmar); synkrona anrop (dubbla
+  priset, och översättning är inte bråttom); att skicka hela blockträdet genom ett
+  JSON-schema (stort schema, modellen återger noder den inte ska röra); att
+  översätta varje textnod för sig (meningar som delas av fetstil eller en länk
+  blir obegripliga); att lagra batchläget i en egen tabell eller på disk (kön har
+  redan kolumnerna); `envFrom` på `asylguiden-secret` (den bär `MEILI_MASTER_KEY`
+  och frontendens token); att publicera automatiskt.

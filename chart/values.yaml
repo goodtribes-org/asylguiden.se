@@ -202,5 +202,60 @@ mcp:
       cpu: 500m
       memory: 256Mi
 
+# Translation worker (translator/, #15): consumes `translate` jobs from
+# content_jobs, sends them to the Claude Message Batches API and writes the
+# result back as machine-translated DRAFTS. Never publishes.
+#
+# OFF by default — with enabled: false nothing renders. Before turning it on,
+# ops creates the Secret keys and the Strapi token below; see
+# docs/ops/oversattning.md. Turn it on with dryRun: true first (no API call,
+# no write, counts in the log), then set dryRun: false.
+translator:
+  enabled: false
+  dryRun: true
+  # Set true to pause without removing the CronJob.
+  suspend: false
+  schedule: "*/15 * * * *"
+  # One run reads a few hundred documents at most; it never waits for a batch.
+  activeDeadlineSeconds: 900
+  image:
+    repository: ghcr.io/goodtribes-org/asylguiden.se/translator
+    tag: latest
+    pullPolicy: IfNotPresent
+  # Read by single-key secretKeyRef, never envFrom. Keys ops must create:
+  #   TRANSLATOR_STRAPI_API_TOKEN  custom Strapi API token (permissions in the doc)
+  #   ANTHROPIC_API_KEY            already there if the chat (#25) is on; point
+  #                                anthropicApiKey at another key to bill separately
+  #   DATABASE_USERNAME / DATABASE_PASSWORD  already there (the backend's)
+  secretName: asylguiden-secret
+  secretKeys:
+    strapiApiToken: TRANSLATOR_STRAPI_API_TOKEN
+    anthropicApiKey: ANTHROPIC_API_KEY
+    databaseUsername: DATABASE_USERNAME
+    databasePassword: DATABASE_PASSWORD
+  # Non-secret configuration only — see the note on frontend.env above.
+  env:
+    STRAPI_URL: http://asylguiden-backend:1337
+    DATABASE_HOST: asylguiden-postgres
+    DATABASE_PORT: "5432"
+    DATABASE_NAME: asylguiden
+    DATABASE_SSL: "false"
+    TRANSLATOR_MODEL: claude-sonnet-5-5
+    TRANSLATOR_EFFORT: low
+    # The English pivot (#15). Other site locales (#16 part B) are the same job:
+    # add them here, comma-separated (ar,fa,ti,so,uk) — each one is one more
+    # request per document, so cost scales with the number of locales.
+    TRANSLATOR_TARGET_LOCALES: en
+    # Start small: the first real run should be about ten documents (#15).
+    TRANSLATOR_MAX_JOBS: "10"
+    LOG_LEVEL: info
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
 imagePullSecrets:
   - name: ghcr-pull-secret
