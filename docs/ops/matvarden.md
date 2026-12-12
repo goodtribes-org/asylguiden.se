@@ -1,6 +1,6 @@
 # Mätvärden: var man tittar när något är fel
 
-> Senast kontrollerad mot koden: 2026-12-08 (#39)
+> Senast kontrollerad mot koden: 2026-12-12 (#39, #15)
 
 Vad chatten, MCP-tjänsten, sajtens sökning, collectorn och Strapi berättar om sig
 själva, var det står och hur man räknar på det. Beslutet om vad som får loggas står
@@ -167,9 +167,9 @@ granskningslista vara källan — räkna inte två gånger.
 
 ## Det som inte mäts än
 
-- **Översättningen** (batchstorlek, ledtid, misslyckade dokument, kostnad): det
-  finns ingen översättningspipeline ännu (#15). När den byggs ska den logga en
-  `event`-rad per batch med samma fältnamn, och kostnaden räknas som för chatten.
+- **Översättningen** (#15) loggar `batch_submitted`, `result` (med tokens) och
+  `run_done` per körning — se [Översättningsworkern](oversattning.md#loggen). Den
+  samlas inte ihop någonstans än; misslyckade dokument syns som `failed` i kön.
 - **Verktygsanrop per samtal**: chatten loggar inget samtals-id (beslut #20), så
   bara per svar (`toolCalls`).
 

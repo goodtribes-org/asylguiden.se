@@ -1,6 +1,6 @@
 # Rätta fel information
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-12 (`main` @ c0cf3a9, #42, #15)
 
 **Det här är den viktigaste sidan i dokumentationen.** Det vanliga fallet är inte en
 dramatisk juridisk ändring utan något vardagligt: guiden säger 12 veckor,
@@ -62,11 +62,13 @@ För **varje** språkversion av posten (byt språk i språkväljaren uppe till h
 
 Lämna aldrig en gammal översättning publicerad "tills vidare".
 
-**När maskinöversättning finns** (planerat, #15/#16): en maskinöversatt version
-(`machine-draft`) ska **inte överleva en rättning av källtexten**. Rätta inte i
-maskinöversättningen för hand — avpublicera den och låt den översättas om från den
-rättade svenska texten. Annars glider språkversionerna isär från källan, en
-handrättning i taget.
+**Maskinöversättningar** (#15, när workern är påslagen): en maskinöversatt version
+ska **inte överleva en rättning av källtexten**. Rätta inte i maskinöversättningen
+för hand — avpublicera den; när du publicerar den rättade svenskan översätts den
+om, som utkast, och du publicerar utkastet efter att ha läst det. Annars glider
+språkversionerna isär från källan, en handrättning i taget. En **granskad**
+språkversion (`humanReviewed`) översätts aldrig om automatiskt — den rättar du
+själv, eller avpublicerar ([Granska översättningar](granska-oversattning.md)).
 
 ## 5. Sätt rätt status
 
