@@ -23,6 +23,7 @@
     "test:eval": "node --test \"eval/*.test.mjs\""
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
     "yaml": "^1.10.2"
   }
 }
