@@ -151,7 +151,7 @@ function GuideContent({
             <h2 id="guide-steps" className="mb-6 text-2xl font-bold text-gray-900">
               {t("guide.steps")}
             </h2>
-            {/* Steps are localized (beslutslogg 28). A version without its own
+            {/* Steps are localized (beslutslogg 29). A version without its own
                 steps shows the Swedish ones; `lang` keeps screen readers and
                 translation tools from treating them as the page language. */}
             <div lang={guide.stepsLocale && guide.stepsLocale !== locale ? guide.stepsLocale : undefined}>

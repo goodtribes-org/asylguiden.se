@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Guide steps became localized (beslutslogg 28). Make sure no step component
+ * Guide steps became localized (beslutslogg 29). Make sure no step component
  * row is linked from more than one guide row before Strapi starts treating
  * each locale's steps as its own.
  *
@@ -155,7 +155,7 @@ module.exports = {
     // Counts and an error code only, never content. Strapi's logger is not
     // available to migrations. A failure rolls the transaction back and is
     // logged, not thrown: a backend that does not boot is worse than a shared
-    // row (README "Seeding and data migrations"), and beslutslogg 28 has the
+    // row (README "Seeding and data migrations"), and beslutslogg 29 has the
     // query that finds a shared row by hand.
     try {
       const { steps, documents } = await repair(knex, hasStepLinks, hasAuthorityLinks);

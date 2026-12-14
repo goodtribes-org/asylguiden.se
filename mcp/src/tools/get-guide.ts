@@ -59,7 +59,7 @@ function guidePopulate(fullAuthority: boolean) {
 /**
  * One published guide by slug, in the requested locale or else the default one.
  *
- * Steps are localized (beslutslogg 28): a locale's version has its own steps,
+ * Steps are localized (beslutslogg 29): a locale's version has its own steps,
  * with the same keys as sv. A version that has none gets the Swedish steps,
  * and `stepsLocale` says so — a guide without its path is no answer, and the
  * caller must know the steps are not in the reader's language.

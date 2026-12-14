@@ -476,7 +476,7 @@ export async function getGuideBySlug(locale: string, slug: string) {
     return guide ? { ...guide, stepsLocale: locale } : null;
   }
 
-  // Steps are localized (beslutslogg 28). A version without steps of its own
+  // Steps are localized (beslutslogg 29). A version without steps of its own
   // shows the Swedish ones instead of an empty path — see lib/localized-steps.
   const source = await fetchStrapi<Guide[]>(
     "/guides",
@@ -645,7 +645,7 @@ export interface GuideStepKeys {
  * how many of a guide's current steps are done. Reader's locale first, then
  * the default locale — also when the reader's version has no steps, the same
  * fallback the guide page makes. Steps are localized but keep their keys
- * (beslutslogg 28), so progress counts the same in every locale.
+ * (beslutslogg 29), so progress counts the same in every locale.
  */
 export async function getGuideStepKeys(locale: string, documentIds: string[]): Promise<Map<string, GuideStepKeys>> {
   const result = new Map<string, GuideStepKeys>();
@@ -688,7 +688,7 @@ export interface StepReportContext {
  * What the experience report route needs to validate a report: the guide's
  * step keys and the office cities each step's authority lists (#9), plus when
  * a human last verified the guide. Reader's locale first, then the default
- * locale — also when the reader's version has no steps (beslutslogg 28: steps
+ * locale — also when the reader's version has no steps (beslutslogg 29: steps
  * are localized but keep their keys; offices and provenance are shared).
  */
 export async function getStepReportContext(locale: string, documentId: string): Promise<StepReportContext | null> {

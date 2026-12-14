@@ -196,7 +196,7 @@ describe('MCP tools', () => {
     assert.equal(missing.data.found, false);
   });
 
-  test('get_guide/get_step: a locale with its own steps gets them, keys unchanged (beslutslogg 28)', async () => {
+  test('get_guide/get_step: a locale with its own steps gets them, keys unchanged (beslutslogg 29)', async () => {
     const { data } = await app.call('get_guide', { slug: 'skaffa-personnummer', locale: 'en' });
     assert.equal(data.locale, 'en');
     assert.equal(data.translationMissing, false);

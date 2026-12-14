@@ -67,7 +67,7 @@
     },
     "steps": {
       "type": "component",
-      "description": "Localized (beslutslogg 28): each locale has its own steps. Swedish is the source; every other locale keeps the same step keys, order, authorities and prerequisiteSteps as sv, so progress, reports and tips keyed by step key match across locales.",
+      "description": "Localized (beslutslogg 29): each locale has its own steps. Swedish is the source; every other locale keeps the same step keys, order, authorities and prerequisiteSteps as sv, so progress, reports and tips keyed by step key match across locales.",
       "repeatable": true,
       "component": "guide.step",
       "pluginOptions": {

@@ -1,5 +1,5 @@
 /**
- * Tests for the localized-steps fallback (beslutslogg 28). Run with
+ * Tests for the localized-steps fallback (beslutslogg 29). Run with
  * `npm run test --workspace=frontend`.
  */
 import { test } from "node:test";

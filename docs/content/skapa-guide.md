@@ -98,7 +98,7 @@ Kontrollera alltid aktuell information hos Skatteverket innan du bokar besök."*
 
 ## Stegen i andra språk
 
-Stegen är **per språk** (beslutslogg 28): varje språkversion av guiden har sina
+Stegen är **per språk** (beslutslogg 29): varje språkversion av guiden har sina
 egna steg, och en ändring i de svenska stegen ändrar inte stegen på engelska eller
 arabiska. Det betyder att stegtexten går att översätta — och att en rättning måste
 göras i varje språk (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)).

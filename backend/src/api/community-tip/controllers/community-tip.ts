@@ -101,7 +101,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest("guide not found");
     }
 
-    // Steps are localized but keep their keys (beslutslogg 28). A version
+    // Steps are localized but keep their keys (beslutslogg 29). A version
     // without steps of its own shows the Swedish ones, so tips about those
     // are checked against the Swedish keys.
     let steps = (guide as { steps?: Array<{ key?: string }> }).steps ?? [];

@@ -90,7 +90,7 @@ const guide: Entity = {
 
 export const LONG_TEXT = 'Ord '.repeat(400);
 
-// Steps are localized (beslutslogg 28): the English version has its own steps
+// Steps are localized (beslutslogg 29): the English version has its own steps
 // with the same keys; the Ukrainian one has none yet.
 const guideEn: Entity = {
   ...guide,

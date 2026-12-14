@@ -1,5 +1,5 @@
 /**
- * Guide steps are localized (beslutslogg 28): every locale has its own steps,
+ * Guide steps are localized (beslutslogg 29): every locale has its own steps,
  * and Swedish is the source. A locale's version normally has the same steps
  * as sv — same keys, same order — in its own language. Two things can still
  * differ, and both must degrade safely:

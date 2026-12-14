@@ -9,7 +9,7 @@
     "key": {
       "type": "string",
       "required": true,
-      "description": "Stable identifier for this step within its guide. Referenced by prerequisiteSteps. Order comes from the component array, not from a number field. Steps are localized (beslutslogg 28), but a step keeps the same key in every locale: checklist progress, experience reports, tips and search ids are keyed by it.",
+      "description": "Stable identifier for this step within its guide. Referenced by prerequisiteSteps. Order comes from the component array, not from a number field. Steps are localized (beslutslogg 29), but a step keeps the same key in every locale: checklist progress, experience reports, tips and search ids are keyed by it.",
       "pluginOptions": {
         "i18n": {
           "localized": false

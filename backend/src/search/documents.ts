@@ -207,7 +207,7 @@ export function guideDocument(entry: Entry): SearchDocument {
     ...baseDocument(entry, 'guide'),
     title: entry.title ?? '',
     summary: entry.summary ?? '',
-    // This locale's own step titles (steps are localized, beslutslogg 28).
+    // This locale's own step titles (steps are localized, beslutslogg 29).
     // Step titles only. The steps' full text is indexed as separate `step`
     // documents (steps.ts); repeating it here would make every step query
     // return the guide as a duplicate hit.
@@ -318,7 +318,7 @@ function idPart(value: unknown): string {
 /**
  * One search document per step of a published guide entry (one locale).
  *
- * Steps are localized (beslutslogg 28): `guide.steps` is that locale's own
+ * Steps are localized (beslutslogg 29): `guide.steps` is that locale's own
  * steps, so each locale's step documents carry its own text. A step keeps its
  * key in every locale, which keeps the ids below stable when a step is
  * translated. A locale whose version has no steps simply has no step

@@ -36,6 +36,7 @@ Den säger vad du får och inte får göra själv, innan du hinner göra något 
 | [Lägg till en källa i collectorn](ops/ny-kalla.md) | En ny statistikkälla eller myndighetssida ska hämtas automatiskt |
 | [Bygg om sökindexet](ops/reindex.md) | Sökningen saknar innehåll eller visar borttaget innehåll |
 | [Innehållsjobb](ops/innehallsjobb.md) | Kön för översättning och indexering som publiceringar fyller, och kontraktet för den som bygger konsumenten |
+| [Översättningsworkern](ops/oversattning.md) | Maskinöversättningen ska slås på, kostar för mycket, eller ett jobb står som `failed` |
 | [När en collector fallerar](ops/collector-fel.md) | Ett schemalagt hämtjobb har misslyckats |
 | [Databasmigreringar](ops/databasmigrering.md) | Konto-/bokmärkesdatabasen ska ändras, eller frontend loggar `[db-migrate] ERROR:` |
 | [Chatten: integritet och missbruksskydd](ops/chatt-integritet.md) | Vad chatten sparar och loggar, gränserna, statistiken över avböjda svar och akutämnen |
