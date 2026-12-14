@@ -4,6 +4,7 @@ import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, Emerge
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 import { officeCities } from "@/lib/step-report-aggregate";
+import { pickSteps, stepKeysOf, stepLocales } from "@/lib/localized-steps";
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337";
 const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
@@ -470,7 +471,31 @@ export async function getGuideBySlug(locale: string, slug: string) {
     { tags: ["guides"] }
   );
 
-  return response.data?.[0] ?? null;
+  const guide = response.data?.[0] ?? null;
+  if (!guide || locale === routing.defaultLocale || (guide.steps ?? []).length > 0) {
+    return guide ? { ...guide, stepsLocale: locale } : null;
+  }
+
+  // Steps are localized (beslutslogg 28). A version without steps of its own
+  // shows the Swedish ones instead of an empty path — see lib/localized-steps.
+  const source = await fetchStrapi<Guide[]>(
+    "/guides",
+    {
+      locale: routing.defaultLocale,
+      filters: { documentId: { $eq: guide.documentId } },
+      fields: ["title"],
+      populate: { steps: GUIDE_DETAIL_POPULATE.steps },
+    },
+    { tags: ["guides"] }
+  );
+  const fallback = source.data?.[0];
+  return {
+    ...guide,
+    ...pickSteps(
+      { steps: guide.steps, locale },
+      fallback ? { steps: fallback.steps, locale: routing.defaultLocale } : null
+    ),
+  };
 }
 
 /** Guides whose steps pass through a given authority (#9 criterion 3). */
@@ -618,13 +643,15 @@ export interface GuideStepKeys {
 /**
  * Guides with just their step keys, for "Mina vägar" (#33): enough to count
  * how many of a guide's current steps are done. Reader's locale first, then
- * the default locale; step keys are not localized, so either counts the same.
+ * the default locale — also when the reader's version has no steps, the same
+ * fallback the guide page makes. Steps are localized but keep their keys
+ * (beslutslogg 28), so progress counts the same in every locale.
  */
 export async function getGuideStepKeys(locale: string, documentIds: string[]): Promise<Map<string, GuideStepKeys>> {
   const result = new Map<string, GuideStepKeys>();
-  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  const locales = stepLocales(locale, routing.defaultLocale);
   for (const loc of locales) {
-    const remaining = documentIds.filter((id) => !result.has(id));
+    const remaining = documentIds.filter((id) => !result.get(id)?.stepKeys.length);
     if (remaining.length === 0) break;
     const response = await fetchStrapi<Guide[]>(
       "/guides",
@@ -638,12 +665,10 @@ export async function getGuideStepKeys(locale: string, documentIds: string[]): P
       { tags: ["guides"] }
     );
     for (const g of response.data ?? []) {
-      result.set(g.documentId, {
-        documentId: g.documentId,
-        title: g.title,
-        slug: g.slug,
-        stepKeys: (g.steps ?? []).map((s) => s.key).filter((k): k is string => typeof k === "string" && k !== ""),
-      });
+      const stepKeys = stepKeysOf(g.steps);
+      const earlier = result.get(g.documentId);
+      // Keep the reader's title; take only the source's keys.
+      result.set(g.documentId, earlier ? { ...earlier, stepKeys } : { documentId: g.documentId, title: g.title, slug: g.slug, stepKeys });
     }
   }
   return result;
@@ -663,10 +688,11 @@ export interface StepReportContext {
  * What the experience report route needs to validate a report: the guide's
  * step keys and the office cities each step's authority lists (#9), plus when
  * a human last verified the guide. Reader's locale first, then the default
- * locale; keys, offices and provenance are not localized.
+ * locale — also when the reader's version has no steps (beslutslogg 28: steps
+ * are localized but keep their keys; offices and provenance are shared).
  */
 export async function getStepReportContext(locale: string, documentId: string): Promise<StepReportContext | null> {
-  const locales = locale === routing.defaultLocale ? [locale] : [locale, routing.defaultLocale];
+  const locales = stepLocales(locale, routing.defaultLocale);
   for (const loc of locales) {
     const response = await fetchStrapi<Guide[]>(
       "/guides",
@@ -683,6 +709,7 @@ export async function getStepReportContext(locale: string, documentId: string): 
     );
     const guide = response.data?.[0];
     if (!guide) continue;
+    if ((guide.steps ?? []).length === 0 && loc !== locales[locales.length - 1]) continue;
     const officesByStep = new Map<string, string[]>();
     for (const step of guide.steps ?? []) {
       if (typeof step.key === "string" && step.key !== "") {

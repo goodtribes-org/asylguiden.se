@@ -49,6 +49,9 @@ Rules every tool follows:
   at 1500 chars. Parameters can lower them, never raise them.
 - **Locale fallback**: localized content missing in the requested locale is served in
   Swedish with `translationMissing: true`. Links are site-relative (`/sv/se/guides/…`).
+  Guide steps are localized (beslutslogg 28): `get_guide`/`get_step` return the
+  locale's own steps, and when that version has none, the Swedish steps with
+  `stepsLocale: "sv"` and `translationMissing: true`.
 
 ## Configuration
 

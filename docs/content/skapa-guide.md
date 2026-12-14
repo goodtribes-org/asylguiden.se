@@ -50,7 +50,7 @@ Ett steg är **en sak läsaren gör**, hos **en** myndighet. Är det två besök
 
 | Fält | Vad du skriver |
 |---|---|
-| **key** | Ett kort, fast id för steget, med små bokstäver och bindestreck: `boka-besok`. Läsaren ser det aldrig, men andra steg pekar på det. **Ändra det inte i efterhand.** |
+| **key** | Ett kort, fast id för steget, med små bokstäver och bindestreck: `boka-besok`. Läsaren ser det aldrig, men andra steg pekar på det. **Ändra det inte i efterhand**, och använd **samma key i alla språkversioner** (se nedan). |
 | **title** | Börja med ett verb: "Boka och gå på besök hos Skatteverket" |
 | **description** | Vad läsaren ska göra och vad som händer sedan. Korta meningar. |
 | **authority** | Myndigheten steget görs hos |
@@ -95,6 +95,24 @@ Kontrollera alltid aktuell information hos Skatteverket innan du bokar besök."*
   sökningen och via länkar. Länka därför till guiden där den hör hemma.
 - Andra språkversioner skapas inte automatiskt än. Se
   [Granska översättningar](granska-oversattning.md).
+
+## Stegen i andra språk
+
+Stegen är **per språk** (beslutslogg 28): varje språkversion av guiden har sina
+egna steg, och en ändring i de svenska stegen ändrar inte stegen på engelska eller
+arabiska. Det betyder att stegtexten går att översätta — och att en rättning måste
+göras i varje språk (se [Rätta fel information](korrigering.md#4-ta-hand-om-språkversionerna)).
+
+Strukturen ska ändå vara **samma som på svenska** i varje språkversion:
+
+- samma steg, i samma ordning, med samma **key** — läsarens avbockade steg,
+  erfarenhetsrapporter och tips hänger på stegets key, inte på språket;
+- samma **authority**, **prerequisiteSteps** och **actionUrl**.
+
+Översätt bara texten: *title*, *description*, *warningNote*, *estimatedTime*,
+*cost* och dokumentens text. När du skapar en ny språkversion i adminpanelen,
+fyll den från svenskan ("Fill in from another locale") så att stegen kommer med.
+En språkversion utan egna steg visar de svenska stegen, märkta som svenska.
 
 ## Guideutkast från collectorn (`machine-draft`)
 

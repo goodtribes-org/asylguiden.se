@@ -90,8 +90,18 @@ const guide: Entity = {
 
 export const LONG_TEXT = 'Ord '.repeat(400);
 
+// Steps are localized (beslutslogg 28): the English version has its own steps
+// with the same keys; the Ukrainian one has none yet.
+const guideEn: Entity = {
+  ...guide,
+  locale: 'en',
+  title: 'Get a personal identity number',
+  steps: guide.steps.map((step: Entity) => ({ ...step, title: `EN: ${step.title}` })),
+};
+const guideUk: Entity = { ...guide, locale: 'uk', title: 'Отримати персональний номер', steps: [] };
+
 const DATA: Record<string, Entity[]> = {
-  guides: [guide],
+  guides: [guide, guideEn, guideUk],
   authorities: [
     { documentId: 'auth1', locale: 'sv', country: { code: 'se' }, provenance: { verificationStatus: 'needs-review', sourceUrl: 'https://www.skatteverket.se' }, ...skatteverket },
     { documentId: 'auth2', locale: 'sv', country: { code: 'se' }, provenance: { verificationStatus: 'needs-review', sourceUrl: 'https://www.migrationsverket.se' }, ...migrationsverket },

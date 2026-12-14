@@ -183,7 +183,13 @@ export interface Guide {
   summary: string;
   country?: Country;
   category?: Category;
+  /** Localized (beslutslogg 28): this locale's own steps, same keys as sv. */
   steps?: GuideStep[];
+  /**
+   * Set by getGuideBySlug, not by Strapi: the locale `steps` are written in.
+   * The default locale when this version has no steps of its own.
+   */
+  stepsLocale?: string;
   prerequisites?: Guide[];
   estimatedTotalTime?: string;
   provenance?: Provenance;

@@ -78,7 +78,15 @@ i Strapi-processen — är en infrastrukturfråga som ska godkännas för sig**
    målspråk som skrivs över. **Skriv aldrig `humanReviewed: true`** — det sätts
    bara av en människa. Rör inte `provenance` (delad mellan språken) och aldrig
    `lastVerifiedAt`.
-7. **Inget befintligt innehåll ligger i kön.** Bara det som publiceras efter att
+7. **Guidens steg är per språk** (beslutslogg 28). Bygg målspråkets steg från den
+   svenska versionens struktur, varje gång: samma antal steg i samma ordning,
+   och `key`, `authority`, `prerequisiteSteps`, `actionUrl` och dokumentlistan
+   kopierade som de är. Översätt bara text (`title`, `description`,
+   `warningNote`, `estimatedTime`, `cost`, dokumentens text). Ett steg vars key
+   saknas eller skiljer sig bryter läsarnas framsteg och rapporter för det
+   steget. Samma regel som för resten av posten: bara utkast, och aldrig en
+   språkversion med `humanReviewed: true`.
+8. **Inget befintligt innehåll ligger i kön.** Bara det som publiceras efter att
    #12 driftsattes. Den första körningen behöver en egen genomgång av allt
    publicerat.
 

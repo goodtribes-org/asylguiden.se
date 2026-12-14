@@ -57,6 +57,9 @@ som läser minst svenska som inte kan jämföra.
 För **varje** språkversion av posten (byt språk i språkväljaren uppe till höger):
 
 - **Kan du — eller någon du litar på — rätta den nu?** Rätta, publicera.
+  En guides **steg** är per språk (beslutslogg 28): att du rättat ett steg på
+  svenska har inte ändrat steget i någon annan språkversion. Kontrollera stegen
+  också, inte bara titel och sammanfattning.
 - **Annars: avpublicera just den språkversionen** tills den är rättad. Läsaren
   får då ingen sida på sitt språk i stället för en felaktig. Det är bättre.
 

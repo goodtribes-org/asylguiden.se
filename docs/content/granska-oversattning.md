@@ -49,6 +49,9 @@
      de ska stå som på svenska eller med den etablerade benämningen, inte fritt
      översatta — läsaren ska känna igen ordet på blanketten.
    - **Länkar**: leder till samma sida som i den svenska versionen.
+   - **Guidens steg** (per språk sedan beslutslogg 28): samma steg i samma
+     ordning som på svenska, med samma *key*, *authority* och
+     *prerequisiteSteps* — bara texten ska skilja.
 4. Hittar du ett sakfel: rätta det mot den svenska texten, eller avpublicera
    språkversionen tills någon som kan språket gjort det.
 
