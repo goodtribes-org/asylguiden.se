@@ -136,6 +136,12 @@ collector:
     frontex: "0 9 * * 1"
     migrationsverket: "0 10 * * 1"
     migrationsverket-excel: "0 11 * * 1"
+    # Guide drafts from Migrationsverket's "Så går det till" tab (#14). Writes
+    # machine-draft guides only; never publishes.
+    migrationsverket-guides: "0 12 * * 1"
+    # Freshness monitor (#17): re-checks source pages and flags changed or
+    # stale content for review. Tuesday, after Monday's collectors have run.
+    freshness: "0 5 * * 2"
   # Collectors whose CronJob is created suspended.
   #
   # All six were suspended by hand in the cluster after every upstream broke,
@@ -161,6 +167,13 @@ collector:
     - frontex
     - migrationsverket
     - migrationsverket-excel
+  #   migrationsverket-guides, freshness — new (#14, #17). Created suspended so
+  #                      each can be run once by hand
+  #                      (kubectl create job --from=cronjob/...) and checked
+  #                      before it runs weekly. The collector token also needs
+  #                      the matching Strapi permissions first (see PR body).
+    - migrationsverket-guides
+    - freshness
 
 # Read-only MCP server (mcp/). Cluster-internal only: a ClusterIP Service at
 # http://asylguiden-mcp:3100/mcp, with no Ingress route and no hostname.
