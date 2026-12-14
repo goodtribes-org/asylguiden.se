@@ -196,6 +196,40 @@ describe('MCP tools', () => {
     assert.equal(missing.data.found, false);
   });
 
+  test('get_guide/get_step: a locale with its own steps gets them, keys unchanged (beslutslogg 29)', async () => {
+    const { data } = await app.call('get_guide', { slug: 'skaffa-personnummer', locale: 'en' });
+    assert.equal(data.locale, 'en');
+    assert.equal(data.translationMissing, false);
+    assert.equal(data.stepsLocale, 'en');
+    assert.deepEqual(
+      data.steps.map((s: any) => s.key),
+      ['kontrollera-krav', 'samla-dokument', 'boka-besok', 'vanta-beslut'],
+    );
+    assert.match(data.steps[0].title, /^EN: /);
+    // Prerequisites resolve against this locale's steps.
+    assert.deepEqual(data.steps[1].prerequisiteSteps, [{ key: 'kontrollera-krav', title: 'EN: Kontrollera att du uppfyller kraven' }]);
+
+    const step = await app.call('get_step', { guideSlug: 'skaffa-personnummer', stepKey: 'samla-dokument', locale: 'en' });
+    assert.equal(step.data.found, true);
+    assert.equal(step.data.stepsLocale, 'en');
+    assert.match(step.data.title, /^EN: /);
+    assert.equal(step.data.link, '/en/se/guides/skaffa-personnummer#step-samla-dokument');
+  });
+
+  test('get_guide/get_step: a locale without steps gets the Swedish ones and says so', async () => {
+    const { data } = await app.call('get_guide', { slug: 'skaffa-personnummer', locale: 'uk' });
+    assert.equal(data.locale, 'uk');
+    assert.equal(data.translationMissing, true, 'the steps the reader follows are Swedish');
+    assert.equal(data.stepsLocale, 'sv');
+    assert.equal(data.steps.length, 4);
+    assert.equal(data.steps[0].title, 'Kontrollera att du uppfyller kraven');
+
+    const step = await app.call('get_step', { guideSlug: 'skaffa-personnummer', stepKey: 'boka-besok', locale: 'uk' });
+    assert.equal(step.data.found, true);
+    assert.equal(step.data.stepsLocale, 'sv');
+    assert.equal(step.data.number, 3);
+  });
+
   test("get_step('skaffa-personnummer', 'samla-dokument'): two documents, Migrationsverket", async () => {
     const { data } = await app.call('get_step', { guideSlug: 'skaffa-personnummer', stepKey: 'samla-dokument' });
     assert.equal(data.found, true);

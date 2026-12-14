@@ -595,7 +595,7 @@ uppdelning).
 **Byggt, avstängt** (#15, `translator/`, `chart/templates/translator-cronjob.yaml`,
 [Översättningsworkern](ops/oversattning.md)). `translator.enabled: false` — inget
 renderas förrän ops slår på den.
-*Numret kan behöva ändras om en öppen PR också lagt till beslut 28.*
+
 
 - **Form:** en egen workspace och en CronJob (var 15:e minut) som går en runda och
   avslutas: hämta klara batchar, skriv tillbaka, skicka en ny. En batch tar minuter
@@ -645,3 +645,42 @@ renderas förrän ops slår på den.
   blir obegripliga); att lagra batchläget i en egen tabell eller på disk (kön har
   redan kolumnerna); `envFrom` på `asylguiden-secret` (den bär `MEILI_MASTER_KEY`
   och frontendens token); att publicera automatiskt.
+
+### 29. Guidens steg är per språk
+
+**Gäller** (`guide.steps` med `localized: true`,
+`backend/database/migrations/2026.12.14T00.00.00.unshare-guide-steps.js`,
+[Skapa en guide](content/skapa-guide.md#stegen-i-andra-språk),
+[Innehållsjobb](ops/innehallsjobb.md#kontrakt-för-den-som-bygger-konsumenten))
+
+- **Skäl:** Med stegen gemensamma för alla språk gick det inte att översätta just den
+  text läsaren följer: en arabisk guide hade arabisk titel och svenska steg, och en
+  ändring av ett steg på ett språk skrev över stegen på alla andra. Översättningsworkern
+  (#15) kunde bara översätta titel, sammanfattning och tid.
+- **Strukturen följer svenskan.** Varje språkversion har egna steg men samma *key*,
+  ordning, *authority*, *prerequisiteSteps* och *actionUrl* som den svenska. Stegprogress
+  (beslut 15), erfarenhetsrapporter (beslut 19), tips och sökdokumentens id hänger på
+  stegets key, inte på språket, så de räknas lika på alla språk. Översättningsworkern
+  bygger målspråkets steg från den svenska strukturen och översätter bara texten.
+- **En språkversion utan egna steg** visar de svenska stegen (sajten märker dem med
+  `lang="sv"`, MCP-servern svarar med `stepsLocale: "sv"`), i stället för en guide utan
+  väg. Sökindexet faller inte tillbaka: en träff ska vara på det språk den filtreras på.
+  Ett steg vars key bara finns på ett språk räknas bara där.
+- **Befintliga steg flyttas inte.** Kontrollerat mot Postgres 16 med den byggda Strapi
+  och seedade guider på sv och en: medan fältet var gemensamt skrev Strapi redan en egen
+  kopia av stegen för varje språks utkast och publicerade rad, och efter bytet behåller
+  varje rad sin kopia. Varje språk behåller alltså de steg det visade — för alla utom
+  svenskan en kopia av de svenska — och en ändring på svenska når inte längre de andra.
+- **Migrationen är ett skydd för ett läge som inte ska finnas:** en stegrad som två
+  guiderader pekar på (import, handredigerad databas). Strapi tar bort en rads gamla
+  komponenter när den sparas, så en sparning på svenska hade raderat stegen för engelskan
+  — och efter bytet kopierar inget tillbaka dem (också det kontrollerat). Migrationen ger
+  varje sådan extra länk en egen kopia av steget, med myndighetslänk och dokument.
+  Idempotent, en transaktion, loggar bara antal, kastar aldrig. Den beror inte på seedad
+  data (beslut 7). Kontroll för hand, ska ge noll rader:
+  `SELECT cmp_id FROM guides_cmps WHERE component_type = 'guide.step' GROUP BY cmp_id HAVING count(*) > 1;`
+- **Bortvalt:** Lokalisera bara text-fälten inne i steget — Strapi kan inte lokalisera
+  fält i en icke-lokaliserad komponent (samma skäl som i beslut 25). Ett eget
+  översättningsfält per steg (t.ex. JSON med text per språk) — dubblerar i18n, syns inte i
+  adminpanelens språkväljare och skulle läsas av varje konsument för sig. Att låta
+  översättningar ha egna keys — då tappar läsaren sina avbockade steg när hen byter språk.

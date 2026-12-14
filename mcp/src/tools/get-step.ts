@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { authorityRef, fetchGuide, requiredDocumentList, slugInput, stepKeyOf } from './get-guide';
+import { authorityRef, fetchGuide, requiredDocumentList, slugInput, stepKeyOf, stepsOf } from './get-guide';
 import {
   blocksToText,
   communityTipsFor,
@@ -37,8 +37,8 @@ export async function getStep(deps: ToolDeps, args: { guideSlug: string; stepKey
   const found = await fetchGuide(deps, args.guideSlug, requested, true);
   if (!found) return { found: false as const, guideFound: false, guideSlug: args.guideSlug, locale: requested };
 
-  const { value: guide, locale } = found;
-  const steps: Record<string, any>[] = Array.isArray(guide.steps) ? guide.steps : [];
+  const { value: guide, locale, stepsLocale } = found;
+  const steps = stepsOf(guide);
   const position = steps.findIndex((s, i) => stepKeyOf(s, i) === args.stepKey);
   if (position === -1) {
     return {
@@ -72,7 +72,11 @@ export async function getStep(deps: ToolDeps, args: { guideSlug: string; stepKey
     actionUrl: text(step.actionUrl),
     warningNote: text(step.warningNote),
     locale,
-    translationMissing: locale !== requested,
+    // Also true when only the steps fell back to Swedish: the chat's frozen
+    // prompt (beslutslogg 17) reads this flag, not stepsLocale.
+    translationMissing: locale !== requested || stepsLocale !== requested,
+    // The locale the step is written in: `locale`, or sv when this version has no steps of its own.
+    stepsLocale,
     country,
     link: sitePath(locale, country, `/guides/${guide.slug}#step-${encodeURIComponent(key)}`),
     // A step is part of its guide and has no provenance of its own.

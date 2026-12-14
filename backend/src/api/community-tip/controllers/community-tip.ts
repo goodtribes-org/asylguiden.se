@@ -4,6 +4,8 @@ const UID = "api::community-tip.community-tip";
 const GUIDE_UID = "api::guide.guide";
 const COUNTRY_UID = "api::country.country";
 const DEFAULT_COUNTRY_CODE = "se";
+/** The source language of all content (beslutslogg 1). */
+const SOURCE_LOCALE = "sv";
 
 /** Hard ceiling on the tip text, also enforced by the schema and the frontend. */
 export const MAX_BODY_LENGTH = 2000;
@@ -99,9 +101,20 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest("guide not found");
     }
 
-    const stepKeys = new Set(
-      ((guide as { steps?: Array<{ key?: string }> }).steps ?? []).map((s) => s.key),
-    );
+    // Steps are localized but keep their keys (beslutslogg 29). A version
+    // without steps of its own shows the Swedish ones, so tips about those
+    // are checked against the Swedish keys.
+    let steps = (guide as { steps?: Array<{ key?: string }> }).steps ?? [];
+    if (steps.length === 0 && parsed.locale !== SOURCE_LOCALE) {
+      const source = await strapi.documents(GUIDE_UID).findOne({
+        documentId: parsed.guideDocumentId,
+        locale: SOURCE_LOCALE,
+        status: "published",
+        populate: { steps: { fields: ["key"] } },
+      });
+      steps = (source as { steps?: Array<{ key?: string }> } | null)?.steps ?? [];
+    }
+    const stepKeys = new Set(steps.map((s) => s.key));
     if (parsed.stepKey !== null && !stepKeys.has(parsed.stepKey)) {
       return ctx.badRequest("stepKey does not belong to the guide");
     }

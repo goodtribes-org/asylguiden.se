@@ -56,9 +56,16 @@ function guidePopulate(fullAuthority: boolean) {
   };
 }
 
-/** One published guide by slug, in the requested locale or else the default one. */
+/**
+ * One published guide by slug, in the requested locale or else the default one.
+ *
+ * Steps are localized (beslutslogg 29): a locale's version has its own steps,
+ * with the same keys as sv. A version that has none gets the Swedish steps,
+ * and `stepsLocale` says so — a guide without its path is no answer, and the
+ * caller must know the steps are not in the reader's language.
+ */
 export async function fetchGuide(deps: ToolDeps, slug: string, locale: Locale, fullAuthority: boolean) {
-  return withLocaleFallback(locale, async (l) => {
+  const lookup = async (l: Locale) => {
     const res = await deps.strapi.find('guides', {
       locale: l,
       filters: { slug: { $eq: slug } },
@@ -66,7 +73,20 @@ export async function fetchGuide(deps: ToolDeps, slug: string, locale: Locale, f
       pagination: { page: 1, pageSize: 1 },
     });
     return res.data[0] ?? null;
-  });
+  };
+  const found = await withLocaleFallback(locale, lookup);
+  if (!found) return null;
+  if (found.locale === DEFAULT_LOCALE || stepsOf(found.value).length > 0) {
+    return { ...found, stepsLocale: found.locale };
+  }
+  const source = await lookup(DEFAULT_LOCALE);
+  if (!source || stepsOf(source).length === 0) return { ...found, stepsLocale: found.locale };
+  return { value: { ...found.value, steps: stepsOf(source) }, locale: found.locale, stepsLocale: DEFAULT_LOCALE as Locale };
+}
+
+/** A guide's steps, in order — the component array IS the order (#7). */
+export function stepsOf(guide: Record<string, any>): Record<string, any>[] {
+  return Array.isArray(guide?.steps) ? guide.steps : [];
 }
 
 /**
@@ -120,9 +140,9 @@ export async function getGuide(deps: ToolDeps, args: { slug: string; locale?: Lo
   const found = await fetchGuide(deps, args.slug, requested, false);
   if (!found) return { found: false as const, slug: args.slug, locale: requested };
 
-  const { value: guide, locale } = found;
+  const { value: guide, locale, stepsLocale } = found;
   const country = countryOf(guide);
-  const steps: Record<string, any>[] = Array.isArray(guide.steps) ? guide.steps : [];
+  const steps = stepsOf(guide);
   const titleByKey = new Map(steps.map((s, i) => [stepKeyOf(s, i), text(s?.title)]));
 
   return {
@@ -132,7 +152,11 @@ export async function getGuide(deps: ToolDeps, args: { slug: string; locale?: Lo
     slug: text(guide.slug),
     summary: text(guide.summary),
     locale,
-    translationMissing: locale !== requested,
+    // Also true when only the steps fell back to Swedish: the chat's frozen
+    // prompt (beslutslogg 17) reads this flag, not stepsLocale.
+    translationMissing: locale !== requested || stepsLocale !== requested,
+    // The locale the steps are written in: `locale`, or sv when this version has no steps of its own.
+    stepsLocale,
     country,
     category: text(guide.category?.slug),
     estimatedTotalTime: text(guide.estimatedTotalTime),

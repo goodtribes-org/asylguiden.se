@@ -151,19 +151,24 @@ function GuideContent({
             <h2 id="guide-steps" className="mb-6 text-2xl font-bold text-gray-900">
               {t("guide.steps")}
             </h2>
-            {/* Signed-in step checklist (#33): one data source for this page and "Mina vägar". */}
-            <StepProgressProvider
-              guideDocumentId={guide.documentId}
-              stepKeys={steps.map((s) => s.key).filter(Boolean)}
-            >
-              <JourneyMap
-                steps={steps}
-                concepts={tips}
+            {/* Steps are localized (beslutslogg 29). A version without its own
+                steps shows the Swedish ones; `lang` keeps screen readers and
+                translation tools from treating them as the page language. */}
+            <div lang={guide.stepsLocale && guide.stepsLocale !== locale ? guide.stepsLocale : undefined}>
+              {/* Signed-in step checklist (#33): one data source for this page and "Mina vägar". */}
+              <StepProgressProvider
                 guideDocumentId={guide.documentId}
-                locale={locale}
-                reportSummaries={reportSummaries}
-              />
-            </StepProgressProvider>
+                stepKeys={steps.map((s) => s.key).filter(Boolean)}
+              >
+                <JourneyMap
+                  steps={steps}
+                  concepts={tips}
+                  guideDocumentId={guide.documentId}
+                  locale={locale}
+                  reportSummaries={reportSummaries}
+                />
+              </StepProgressProvider>
+            </div>
           </section>
         )}
 

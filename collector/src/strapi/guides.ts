@@ -18,6 +18,11 @@ import type { GuidePayload, StrapiGuideRow, StrapiListResponse } from './types';
  *  3. **One guide per source page.** The page URL in `provenance.sourceUrl` is
  *     the key: a second run updates the draft rather than adding another.
  *
+ * Every write is the `sv` version only. Steps are localized (beslutslogg 29),
+ * so the Swedish steps written here no longer replace the steps of any other
+ * language version; those come from the translation worker or an editor, with
+ * the same step keys as the Swedish ones.
+ *
  * Logs URL, documentId and outcome — never page text, never the request
  * (an axios error carries the API token header).
  */

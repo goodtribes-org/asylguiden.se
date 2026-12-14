@@ -49,6 +49,9 @@
      de ska stå som på svenska eller med den etablerade benämningen, inte fritt
      översatta — läsaren ska känna igen ordet på blanketten.
    - **Länkar**: leder till samma sida som i den svenska versionen.
+   - **Guidens steg** (per språk sedan beslutslogg 29): samma steg i samma
+     ordning som på svenska, med samma *key*, *authority* och
+     *prerequisiteSteps* — bara texten ska skilja.
 4. Hittar du ett sakfel: rätta det mot den svenska texten, eller avpublicera
    språkversionen tills någon som kan språket gjort det.
 
@@ -62,7 +65,7 @@ följer fel instruktion med full tillit.
   och `humanReviewed` urkryssat. Den publicerar aldrig: du läser utkastet,
   sätter land och kategori om de saknas, och publicerar.
 - Först engelska; fler språk när ops lägger till dem.
-- **Guidens steg översätts inte** — de delas av alla språk i dag (beslutslogg 28).
+- **Guidens steg översätts inte än** — de är per språk sedan beslutslogg 29, men översättningsworkern (beslutslogg 28) fyller bara titel, sammanfattning och tidsåtgång. Tills den byggs ut visas de svenska stegen, märkta som svenska.
 - När svenskan publiceras igen översätts maskinöversättningarna om, också som
   utkast. Den publicerade språkversionen ligger kvar tills du publicerar det nya
   utkastet eller avpublicerar språket.
