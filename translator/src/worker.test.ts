@@ -4,7 +4,7 @@ import { parseCustomId } from './batch';
 import { extractUnits, sourceHash, TYPE_SPECS } from './content';
 import { BATCH_CLAIM_PREFIX, type Job, type Queue } from './queue';
 import type { Doc, StrapiApi } from './strapi';
-import { ARTICLE, captureLogger, fakeTranslate, testConfig } from './test-helpers';
+import { ARTICLE, captureLogger, fakeTranslate, GUIDE, testConfig } from './test-helpers';
 import { runOnce, type BatchApi } from './worker';
 
 /**
@@ -94,12 +94,16 @@ class MemoryQueue implements Queue {
 class MemoryStrapi implements StrapiApi {
   docs = new Map<string, { published?: Doc; draft?: Doc }>();
   writes: Array<{ documentId: string; locale: string; data: Record<string, any> }> = [];
+  lookups: string[] = [];
   set(documentId: string, locale: string, version: 'published' | 'draft', doc: Doc) {
     const key = `${documentId}:${locale}`;
     this.docs.set(key, { ...this.docs.get(key), [version]: doc });
   }
   async getPublished(_path: string, documentId: string, locale: string) {
     return this.docs.get(`${documentId}:${locale}`)?.published ?? null;
+  }
+  async getDraft(_path: string, documentId: string, locale: string) {
+    return this.docs.get(`${documentId}:${locale}`)?.draft ?? null;
   }
   async getVersions(_path: string, documentId: string, locale: string) {
     const d = this.docs.get(`${documentId}:${locale}`);
@@ -108,6 +112,10 @@ class MemoryStrapi implements StrapiApi {
   async writeDraft(_path: string, documentId: string, locale: string, data: Record<string, unknown>) {
     this.writes.push({ documentId, locale, data: data as Record<string, any> });
     this.set(documentId, locale, 'draft', data);
+  }
+  async existing(_path: string, locale: string, documentIds: readonly string[]) {
+    this.lookups.push(...documentIds.map((id) => `${id}:${locale}`));
+    return new Set(documentIds.filter((id) => this.docs.has(`${id}:${locale}`)));
   }
   async listTerms() {
     return ['Skatteverket', 'Migrationsverket'];
@@ -347,4 +355,100 @@ test('dry run: no API client, no queue change, no write, no content in the log',
   assert.ok(!lines().join('\n').includes('Kontakta'));
   // Sanity: the units a request would carry are the article's.
   assert.equal(extractUnits(ARTICLE, TYPE_SPECS[ARTICLE_TYPE]).length > 3, true);
+});
+
+const GUIDE_TYPE = 'api::guide.guide';
+
+test('a guide with 3 steps: en gets the same step keys with translated text, and its relations', async () => {
+  const { queue, strapi, anthropic, run, lines } = setup();
+  queue.add('guide1', { contentType: GUIDE_TYPE });
+  strapi.set('guide1', 'sv', 'published', GUIDE);
+  // The sv draft holds an unpublished provenance edit: the new locale must copy that, not the published one.
+  strapi.set('guide1', 'sv', 'draft', {
+    ...GUIDE,
+    provenance: { id: 40, verificationStatus: 'needs-review', sourceUrl: 'https://draft', sourceAuthority: { id: 5, documentId: 'authSKV' } },
+  });
+  // The en versions that exist: the country, the category and one of the two step authorities.
+  strapi.set('countrySE', 'en', 'draft', {});
+  strapi.set('catID', 'en', 'draft', {});
+  strapi.set('authSKV', 'en', 'draft', {});
+
+  await run();
+  const sent = anthropic.created[0].requests[0].params.messages[0].content as string;
+  for (const text of ['boka-besok', 'https://', 'authSKV']) assert.ok(!sent.includes(text), `${text} sent`);
+  assert.ok(sent.includes('Vänta på beslut'));
+  anthropic.status = 'ended';
+  const summary = await run();
+  assert.equal(summary.collected.written, 1);
+
+  const { locale, data } = strapi.writes[0];
+  assert.equal(locale, 'en');
+  const steps = data.steps as any[];
+  assert.deepEqual(steps.map((s) => s.key), ['boka-besok', 'ga-till-kontoret', 'vanta-pa-beslut']);
+  assert.deepEqual(steps.map((s) => s.title), ['EN-guide1[Boka ett besök]', 'EN-guide1[Gå till kontoret]', 'EN-guide1[Vänta på beslut]']);
+  assert.deepEqual(steps[0].authority, { connect: [{ documentId: 'authSKV', locale: 'en' }] });
+  assert.equal('authority' in steps[1], false);
+  assert.deepEqual(data.country, { connect: [{ documentId: 'countrySE', locale: 'en' }] });
+  assert.deepEqual(data.category, { connect: [{ documentId: 'catID', locale: 'en' }] });
+  assert.equal('prerequisites' in data, false);
+  assert.equal(data.machineTranslated, true);
+  assert.equal(data.humanReviewed, false);
+  // Shared (non-localized) fields from the sv draft, so Strapi's sync leaves the sv draft as it is.
+  assert.deepEqual(data.provenance, {
+    verificationStatus: 'needs-review',
+    sourceUrl: 'https://draft',
+    sourceAuthority: { connect: [{ documentId: 'authSKV', locale: 'en' }] },
+  });
+  assert.equal(queue.rows[0].status, 'done');
+
+  const events = lines().map((l) => JSON.parse(l));
+  const omitted = events.filter((e) => e.event === 'relation_omitted').map((e) => [e.field, e.relatedDocumentId]);
+  assert.deepEqual(omitted.sort(), [['prerequisites', 'guidePre'], ['steps[1].authority', 'authMissing']]);
+  const written = events.find((e) => e.event === 'locale_written');
+  assert.equal(written.steps, 3);
+  assert.deepEqual(written.relationsSet, ['country', 'category']);
+  const log = lines().join('\n');
+  for (const text of ['Boka', 'Pass', 'närmaste kontor', 'Skaffa personnummer']) assert.ok(!log.includes(text), `log contains ${text}`);
+});
+
+test('a re-translation rebuilds the steps but leaves relations the en version already has', async () => {
+  const { queue, strapi, anthropic, run } = setup();
+  queue.add('guide1', { contentType: GUIDE_TYPE });
+  strapi.set('guide1', 'sv', 'published', GUIDE);
+  strapi.set('catID', 'en', 'draft', {});
+  strapi.set('countrySE', 'en', 'draft', {});
+  // An earlier machine draft whose category an editor changed; country still empty.
+  strapi.set('guide1', 'en', 'draft', {
+    machineTranslated: true,
+    humanReviewed: false,
+    category: { documentId: 'catOther' },
+    country: null,
+    prerequisites: [],
+    steps: [{ key: 'old', title: 'Old' }],
+  });
+  await run();
+  anthropic.status = 'ended';
+  await run();
+  const { data } = strapi.writes[0];
+  assert.deepEqual((data.steps as any[]).map((s) => s.key), ['boka-besok', 'ga-till-kontoret', 'vanta-pa-beslut']);
+  assert.equal('category' in data, false);
+  // Not a new locale: shared fields are not sent, so nothing is synced back to sv.
+  assert.equal('provenance' in data, false);
+  assert.deepEqual(data.country, { connect: [{ documentId: 'countrySE', locale: 'en' }] });
+  assert.ok(!strapi.lookups.includes('catID:en'));
+});
+
+test('a new locale waits while the sv provenance authority has no version in it', async () => {
+  const { queue, strapi, anthropic, run, lines } = setup();
+  queue.add('guide1', { contentType: GUIDE_TYPE });
+  strapi.set('guide1', 'sv', 'published', GUIDE);
+  strapi.set('guide1', 'sv', 'draft', { ...GUIDE, provenance: { verificationStatus: 'verified', sourceAuthority: { documentId: 'authMissing' } } });
+  await run();
+  anthropic.status = 'ended';
+  await run();
+  assert.equal(strapi.writes.length, 0);
+  assert.equal(queue.rows[0].status, 'pending');
+  assert.equal(queue.rows[0].lastError, 'en:shared_link_missing');
+  const waiting = lines().map((l) => JSON.parse(l)).find((e) => e.event === 'locale_waiting');
+  assert.deepEqual([waiting.field, waiting.relatedDocumentId], ['provenance.sourceAuthority', 'authMissing']);
 });

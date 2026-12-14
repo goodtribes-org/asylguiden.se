@@ -1,11 +1,12 @@
 # Översättningsworkern
 
-> Senast kontrollerad mot koden: 2026-12-12 (#15)
+> Senast kontrollerad mot koden: 2026-12-14 (#15)
 
 `translator/` översätter publicerat svenskt innehåll till andra språk med Claude
 (Message Batches API) och skriver resultatet till Strapi som **utkast**. Den
 konsumerar `translate`-jobben i [kön](innehallsjobb.md) och publicerar aldrig
-något själv. Varför den ser ut som den gör: [beslutslogg 28](../beslutslogg.md#28-översättningsworkern-cronjob-message-batches-och-bara-utkast).
+något själv. Varför den ser ut som den gör: [beslutslogg 28](../beslutslogg.md#28-översättningsworkern-cronjob-message-batches-och-bara-utkast)
+och [30](../beslutslogg.md#30-översättningsworkern-stegen-relationerna-och-de-delade-fälten-på-en-ny-språkversion).
 
 **Den är avstängd** (`translator.enabled: false` i `chart/values.yaml`). Med den
 inställningen renderas ingenting, och kön fylls som förut utan att något händer.
@@ -29,7 +30,7 @@ ingen pod står och väntar, och läget mellan körningarna finns i kön.
 
 | Typ | Översätts | Kopieras ordagrant |
 |---|---|---|
-| guide | `title`, `summary`, `estimatedTotalTime` | `slug` |
+| guide | `title`, `summary`, `estimatedTotalTime`, stegens text | `slug`, stegens struktur |
 | concept | `shortDefinition`, `explanation`, `whyYouNeedIt` | `term`, `slug`, `aliases` |
 | authority | `whatTheyDo` | `name`, `slug` |
 | article | `title`, `summary`, `content` | `slug`, `sourceUrl`, `sourceOrganization` |
@@ -37,19 +38,51 @@ ingen pod står och väntar, och läget mellan körningarna finns i kön.
 Plus `machineTranslated: true` och `humanReviewed: false`. Länkadresser, kodblock
 och bilder rörs inte; rubriker, listor, fetstil och länkar behåller sin struktur.
 
-**Guidernas steg översätts inte.** `steps` är inte lokaliserat i schemat — samma
-steg visas på alla språk — så det finns ingen språkversion att skriva till. Det
-kräver en schemaändring (se beslut 28). Inte heller relationer (land, kategori,
-taggar) sätts på den nya språkversionen; redaktören sätter dem innan publicering.
+**Guidens steg** byggs om från de svenska stegen vid varje översättning (punkt 7 i
+[Innehållsjobb](innehallsjobb.md#kontrakt-för-den-som-bygger-konsumenten)): samma
+antal i samma ordning, med samma `key`, `prerequisiteSteps`, `actionUrl` och
+dokumentlista. Översätts gör stegets `title`, `description`, `warningNote`,
+`estimatedTime` och `cost` och dokumentens `label`, `description` och
+`whereToGetIt`. Stegets myndighet pekar på målspråkets version av samma myndighet,
+eller utelämnas om den inte finns där.
+
+### Relationer och delade fält
+
+**Relationer** — land, kategori, taggar, förkunskapsguider, relaterade begrepp och
+artiklar — kopieras från svenskan till **målspråkets version av samma dokument**.
+Strapi 5 har relationer per språk, så en ny språkversion har annars inga.
+
+- Bara relationer som är **tomma** på målspråket sätts. En ny språkversion får alla;
+  en befintlig maskinöversättning får de som saknas. En relation som redaktören satt
+  på målspråket ändras inte, och ändras relationen på svenska följer det inte med —
+  det rättar redaktören.
+- Finns det relaterade dokumentet inte på målspråket (en kategori utan engelsk
+  version, en myndighet som inte översatts) utelämnas länken och loggas som
+  `relation_omitted` med fält och id. Nästa översättning fyller den om dokumentet
+  finns då.
+
+**Delade fält** — de icke-lokaliserade, t.ex. `provenance`, myndighetens
+kontaktuppgifter och `offices`, artikelns bild och `seo` — är gemensamma för alla
+språk: Strapi kopierar en ny språkversions värden till alla andra språks utkast. När
+workern **skapar** ett språk skickar den därför det svenska utkastets värden, så
+att svenskan inte ändras. När språket redan finns skickas de inte.
+
+Pekar svenskans `provenance.sourceAuthority` på en myndighet som saknar version på
+målspråket **skapas språket inte än**: det loggas som `locale_waiting`, jobbet
+försöker igen (`shared_link_missing`) och blir till slut `failed`. Skapa
+myndighetens språkversion först (workern gör det själv för myndigheter med text i
+`whatTheyDo`) och publicera svenskan igen.
 
 **Vad den aldrig gör:**
 
-- publicerar (inget `status=published`; publiceringen är en människas beslut)
+- publicerar (varje skrivning har `status=draft` — utan den publicerar Strapis
+  REST-API; publiceringen är en människas beslut)
 - skriver över en språkversion där `humanReviewed` är ikryssat, eller som finns
   utan `machineTranslated` (handskriven) — den hoppas över och loggas som
   `locale_skipped`
-- skriver `humanReviewed: true`, `provenance`, `lastVerifiedAt` eller
-  `verificationStatus`
+- skriver `humanReviewed: true`, eller ändrar `provenance`, `lastVerifiedAt` eller
+  `verificationStatus` (en ny språkversion får samma värden som det svenska
+  utkastet, se ovan)
 - loggar innehållstext eller svar från API:t
 
 Rättas svenskan och publiceras igen översätts maskinöversättningarna om — som
@@ -70,9 +103,13 @@ typen **Custom**, utan utgångsdatum eller med ett som någon bevakar, med **bar
 | Typ | Rättigheter |
 |---|---|
 | Guide, Concept, Authority, Article | `find`, `findOne`, `update` |
+| Country, Category, Tag | `find` |
 
 Inte `create` eller `delete` — en ny språkversion skapas med `update`
-(`PUT …?locale=en`). Strapi 5 har ingen separat publiceringsrättighet för
+(`PUT …?locale=en&status=draft`). `find` på Country, Category och Tag behövs för
+relationerna: utan den läses de inte och blir aldrig satta (ingen felrad), och
+uppslaget av målspråkets version ger `strapi_list_countries:403`. Ingen rättighet
+på Upload behövs; bilden kopieras med sitt id. Strapi 5 har ingen separat publiceringsrättighet för
 API-tokens: `update` skulle tekniskt kunna publicera med `?status=published`,
 vilket workern aldrig skickar. `find` på Authority och Concept behövs också för
 termlistan.
@@ -156,6 +193,8 @@ En JSON-rad per händelse, med `service: translator`. Aldrig text.
 | `result` | Ett resultat: `locale`, `outcome` (`ok`/`retry`/`fail`), `reason`, `usage` |
 | `locale_written` | Utkast skrivet |
 | `locale_skipped` | Språket hoppades över (`human_owned`) |
+| `relation_omitted` | En länk utelämnades: `field` och `relatedDocumentId` saknar version på målspråket |
+| `locale_waiting` | Språket skapades inte: `provenance.sourceAuthority` saknar version på målspråket |
 | `job_skipped` | Inget att översätta (`unchanged`, `human_owned`, `empty`) |
 | `job_superseded` | Publicerades igen under batchen; svaret kastades |
 | `run_done` | Summering för körningen |
@@ -171,6 +210,9 @@ En JSON-rad per händelse, med `service: translator`. Aldrig text.
   - `… (after N attempts)` — upprepade tillfälliga fel (`expired`,
     `errored:overloaded_error`, `strapi_write:5xx`, `unit_mismatch`).
   - `strapi_write:403` — tokenen saknar `update` på typen.
+  - `en:shared_link_missing` — källans myndighet (`provenance.sourceAuthority`)
+    har ingen engelsk version; se [Relationer och delade fält](#relationer-och-delade-fält).
+  - `strapi_list_<typ>:403` — tokenen saknar `find` på Country, Category eller Tag.
   Publicera svenskan igen för att köra om ett jobb.
 - **Workern startar inte**: `Invalid configuration` i loggen räknar upp vilka
   variabler som saknas (namnen, aldrig värdena).

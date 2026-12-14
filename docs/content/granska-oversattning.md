@@ -1,6 +1,6 @@
 # Granska översättningar
 
-> Senast kontrollerad mot koden: 2026-12-12 (#16, #15)
+> Senast kontrollerad mot koden: 2026-12-14 (#16, #15)
 
 ## Läget i dag
 
@@ -62,10 +62,20 @@ följer fel instruktion med full tillit.
 ## När den automatiska översättningen är påslagen (#15)
 
 - Workern skriver översättningen som **utkast** med `machineTranslated` ikryssat
-  och `humanReviewed` urkryssat. Den publicerar aldrig: du läser utkastet,
-  sätter land och kategori om de saknas, och publicerar.
+  och `humanReviewed` urkryssat. Den publicerar aldrig: du läser utkastet och
+  publicerar.
+- **Land, kategori, taggar och andra relationer** kopieras från svenskan till samma
+  dokument på ditt språk. Finns kategorin, taggen eller myndigheten inte på ditt språk
+  är fältet tomt — skapa den språkversionen eller sätt fältet själv innan du
+  publicerar. Det workern inte satte fyller den nästa gång, om den finns då; det du
+  satt ändrar den aldrig.
 - Först engelska; fler språk när ops lägger till dem.
-- **Guidens steg översätts inte än** — de är per språk sedan beslutslogg 29, men översättningsworkern (beslutslogg 28) fyller bara titel, sammanfattning och tidsåtgång. Tills den byggs ut visas de svenska stegen, märkta som svenska.
+- **Guidens steg översätts** (beslutslogg 30): samma steg som på svenska, med samma
+  *key*, ordning, *prerequisiteSteps*, länk och dokumentlista, och översatt text.
+  Kontrollera särskilt *warningNote* och dokumentens namn. Stegets myndighet är
+  tom om myndigheten inte finns på ditt språk. Nästa gång svenskan publiceras byggs
+  stegen om från svenskan — rättar du ett steg i ett maskinöversatt utkast, kryssa i
+  `humanReviewed` så att det inte skrivs över.
 - När svenskan publiceras igen översätts maskinöversättningarna om, också som
   utkast. Den publicerade språkversionen ligger kvar tills du publicerar det nya
   utkastet eller avpublicerar språket.
