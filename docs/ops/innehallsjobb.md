@@ -1,13 +1,14 @@
 # Innehållsjobb: kön för översättning och indexering
 
-> Senast kontrollerad mot koden: 2026-12-08 (#12, #16)
+> Senast kontrollerad mot koden: 2026-12-12 (#12, #16, #15)
 
 När en guide, ett begrepp, en myndighet eller en artikel publiceras, avpubliceras
 eller raderas skriver backenden en rad i tabellen `content_jobs` i Strapis egen
 Postgres. Raden är en beställning — "översätt det här", "bygg embedding för det
-här", "ta bort det här igen" — och den som utför beställningen finns **inte än**
-(#15/#16 översättning, #19 embeddings). Fram till dess fylls kön och ingenting
-händer; sajten påverkas inte.
+här", "ta bort det här igen". `translate`-jobben utförs av
+[översättningsworkern](oversattning.md) (#15) — **när den är påslagen**; den är
+avstängd tills ops slår på den. `index`/`deindex` har ingen konsument än (#19).
+Tills dess fylls kön och ingenting händer; sajten påverkas inte.
 
 Den vanliga sökningen berörs inte av kön. Den hålls i synk direkt av
 `backend/src/search/sync.ts` ([Bygg om sökindexet](reindex.md)), också när
@@ -51,8 +52,10 @@ publicera igen är att köra om det.
 
 ## Kontrakt för den som bygger konsumenten
 
-Konsumenten är inte byggd. **Hur den körs — en CronJob, en egen worker eller inne
-i Strapi-processen — är en infrastrukturfråga som ska godkännas för sig**
+Översättningens konsument är byggd: en CronJob, se [Översättningsworkern](oversattning.md)
+och beslutslogg 28. Embeddings-konsumenten (#19) är inte byggd. **Hur en ny
+konsument körs — en CronJob, en egen worker eller inne i Strapi-processen — är en
+infrastrukturfråga som ska godkännas för sig**
 ([När man kallar på ops](nar-kalla-ops.md)). Oavsett form gäller:
 
 1. **Ta jobb atomärt.** `UPDATE … SET status = 'running', claimed_at = now(),
@@ -76,7 +79,9 @@ i Strapi-processen — är en infrastrukturfråga som ska godkännas för sig**
    `machineTranslated: true, humanReviewed: false` på målspråkets version. När
    svenskan översätts om ska `humanReviewed` nollställas (`false`) för varje
    målspråk som skrivs över. **Skriv aldrig `humanReviewed: true`** — det sätts
-   bara av en människa. Rör inte `provenance` (delad mellan språken) och aldrig
+   bara av en människa. Översättningsworkern skriver dessutom aldrig över en
+   språkversion där `humanReviewed` är sant, eller som är handskriven (saknar
+   `machineTranslated`) — beslutslogg 28. Rör inte `provenance` (delad mellan språken) och aldrig
    `lastVerifiedAt`.
 7. **Inget befintligt innehåll ligger i kön.** Bara det som publiceras efter att
    #12 driftsattes. Den första körningen behöver en egen genomgång av allt
