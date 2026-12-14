@@ -3,10 +3,24 @@ import type { Logger } from 'pino';
 import { buildRequest, classifyResult, parseCustomId, type Outcome, type Usage } from './batch';
 import type { Config, TargetLocale } from './config';
 import { SOURCE_LOCALE } from './config';
-import { buildLocaleData, extractUnits, sourceHash, TYPE_SPECS, type Unit } from './content';
+import {
+  buildLocaleData,
+  emptyRelations,
+  extractUnits,
+  linkTargets,
+  relationPopulate,
+  sharedData,
+  sharedPopulate,
+  sourceHash,
+  sourcePopulate,
+  TYPE_SPECS,
+  type Links,
+  type TypeSpec,
+  type Unit,
+} from './content';
 import { buildSystemPrompt, BASE_TERMS, normaliseTerms } from './prompt';
 import { BATCH_CLAIM_PREFIX, type Job, type Queue } from './queue';
-import { isHumanOwned, StrapiError, type StrapiApi } from './strapi';
+import { isHumanOwned, StrapiError, type Doc, type StrapiApi } from './strapi';
 
 /**
  * One run of the worker (a CronJob tick):
@@ -182,7 +196,7 @@ async function finishJob(
     return;
   }
   // Contract rule 2: still published? The source is re-read, not taken from the request.
-  const source = await strapi.getPublished(spec.path, job.documentId, SOURCE_LOCALE);
+  const source = await strapi.getPublished(spec.path, job.documentId, SOURCE_LOCALE, sourcePopulate(spec));
   if (!source) {
     await queue.cancel(job, 'source_unpublished');
     logger.info({ event: 'job_cancelled', ...log, reason: 'source_unpublished' }, 'source no longer published');
@@ -194,7 +208,7 @@ async function finishJob(
   const retries: string[] = [];
   const failures: string[] = [];
   for (const locale of locales) {
-    const versions = await strapi.getVersions(spec.path, job.documentId, locale);
+    const versions = await strapi.getVersions(spec.path, job.documentId, locale, relationPopulate(spec));
     // Re-checked here: an editor may have reviewed the locale during the batch.
     if (isHumanOwned(versions)) {
       summary.collected.skipped += 1;
@@ -221,9 +235,41 @@ async function finishJob(
       continue;
     }
     try {
-      await strapi.writeDraft(spec.path, job.documentId, locale, buildLocaleData(source, spec, outcome.translations));
+      const target = versions.draft ?? versions.published;
+      // A new locale gets the sv draft's shared fields (beslutslogg 30).
+      const svDraft = target ? null : ((await strapi.getDraft(spec.path, job.documentId, SOURCE_LOCALE, sharedPopulate(spec))) ?? source);
+      const links = await resolveLinks(strapi, source, spec, locale, target, svDraft);
+      const shared = svDraft ? sharedData(svDraft, spec, links) : { data: {} };
+      if ('missing' in shared) {
+        logger.info(
+          { event: 'locale_waiting', ...log, locale, field: shared.missing.field, relatedDocumentId: shared.missing.documentId },
+          'related document has no version in this locale yet; locale not created',
+        );
+        retries.push(`${locale}:shared_link_missing`);
+        continue;
+      }
+      const { data, omitted } = buildLocaleData(source, spec, outcome.translations, links);
+      Object.assign(data, shared.data);
+      for (const o of omitted) {
+        logger.info(
+          { event: 'relation_omitted', ...log, locale, field: o.field, relatedDocumentId: o.documentId },
+          'related document has no version in this locale; link left out',
+        );
+      }
+      await strapi.writeDraft(spec.path, job.documentId, locale, data);
       summary.collected.written += 1;
-      logger.info({ event: 'locale_written', ...log, locale, units: units.length }, 'draft written');
+      logger.info(
+        {
+          event: 'locale_written',
+          ...log,
+          locale,
+          units: units.length,
+          steps: Array.isArray(data.steps) ? data.steps.length : undefined,
+          relationsSet: spec.relations.filter((r) => r.field in data).map((r) => r.field),
+          omitted: omitted.length,
+        },
+        'draft written',
+      );
     } catch (error) {
       retries.push(`${locale}:${errorCode(error)}`);
     }
@@ -239,6 +285,24 @@ async function finishJob(
   } else {
     await queue.done(job, hash);
   }
+}
+
+/**
+ * Which relations to fill on the target (those it has none of — all of them
+ * for a new locale) and which linked documents have a version in `locale`.
+ */
+async function resolveLinks(
+  strapi: StrapiApi,
+  source: Doc,
+  spec: TypeSpec,
+  locale: string,
+  target: Doc | null,
+  svDraft: Doc | null,
+): Promise<Links> {
+  const fill = emptyRelations(target, spec);
+  const found = new Map<string, Set<string>>();
+  for (const [path, ids] of linkTargets(source, spec, fill, svDraft)) found.set(path, await strapi.existing(path, locale, ids));
+  return { locale, fill, exists: (path, documentId) => found.get(path)?.has(documentId) ?? false };
 }
 
 // ---------------------------------------------------------------------------
@@ -263,7 +327,7 @@ async function prepareJob(
 > {
   const spec = TYPE_SPECS[job.contentType];
   if (!spec) return { kind: 'unsupported' };
-  const source = await deps.strapi.getPublished(spec.path, job.documentId, SOURCE_LOCALE);
+  const source = await deps.strapi.getPublished(spec.path, job.documentId, SOURCE_LOCALE, sourcePopulate(spec));
   if (!source) return { kind: 'unpublished' };
   const hash = sourceHash(source, spec, locales);
   if (job.sourceHash === hash) return { kind: 'unchanged', hash };

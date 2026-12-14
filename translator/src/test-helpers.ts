@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import pino from 'pino';
 import type { Config } from './config';
-import type { Unit } from './content';
+import type { Links, Unit } from './content';
 
 /** A guide-like article with headings, two list kinds, nesting, bold, a link and code. */
 export const ARTICLE: Record<string, any> = {
@@ -54,6 +54,81 @@ export const ARTICLE: Record<string, any> = {
     },
     { type: 'code', children: [{ type: 'text', text: 'npm run build' }] },
     { type: 'paragraph', children: [{ type: 'text', text: '   ' }] },
+  ],
+};
+
+/** Links that fill no relation and find no document in the target locale. */
+export const NO_LINKS: Links = { locale: 'en', fill: new Set(), exists: () => false };
+
+/**
+ * A published sv guide as the worker reads it (populated): three steps — one
+ * with an authority and two required documents, one with a prerequisite and a
+ * link in its description, one with no optional text — plus relations.
+ */
+export const GUIDE: Record<string, any> = {
+  id: 7,
+  documentId: 'guide1',
+  title: 'Skaffa personnummer',
+  summary: 'Så får du ett personnummer.',
+  estimatedTotalTime: '2–8 veckor',
+  slug: 'skaffa-personnummer',
+  machineTranslated: false,
+  humanReviewed: false,
+  country: { id: 1, documentId: 'countrySE' },
+  category: { id: 2, documentId: 'catID' },
+  prerequisites: [{ id: 3, documentId: 'guidePre' }],
+  steps: [
+    {
+      id: 11,
+      key: 'boka-besok',
+      title: 'Boka ett besök',
+      description: [{ type: 'paragraph', children: [{ type: 'text', text: 'Boka tid hos Skatteverket.' }] }],
+      warningNote: 'Gå inte utan bokning.',
+      estimatedTime: '1 dag',
+      cost: null,
+      authority: { id: 5, documentId: 'authSKV' },
+      prerequisiteSteps: [],
+      actionUrl: 'https://www.skatteverket.se/boka',
+      requiredDocuments: [
+        { id: 21, label: 'Pass', description: 'Giltigt pass.', whereToGetIt: null },
+        { id: 22, label: 'Uppehållstillståndskort', description: null, whereToGetIt: 'Migrationsverket' },
+      ],
+    },
+    {
+      id: 12,
+      key: 'ga-till-kontoret',
+      title: 'Gå till kontoret',
+      description: [
+        {
+          type: 'paragraph',
+          children: [
+            { type: 'text', text: 'Hitta ' },
+            { type: 'link', url: 'https://www.skatteverket.se/kontor', children: [{ type: 'text', text: 'närmaste kontor' }] },
+            { type: 'text', text: '.' },
+          ],
+        },
+      ],
+      warningNote: null,
+      estimatedTime: '2 timmar',
+      cost: 'Gratis',
+      authority: { id: 6, documentId: 'authMissing' },
+      prerequisiteSteps: ['boka-besok'],
+      actionUrl: null,
+      requiredDocuments: [],
+    },
+    {
+      id: 13,
+      key: 'vanta-pa-beslut',
+      title: 'Vänta på beslut',
+      description: null,
+      warningNote: null,
+      estimatedTime: null,
+      cost: null,
+      authority: null,
+      prerequisiteSteps: ['ga-till-kontoret'],
+      actionUrl: null,
+      requiredDocuments: [],
+    },
   ],
 };
 

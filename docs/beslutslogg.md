@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-12 (`main` @ c0cf3a9, #15; tidigare #78, #79, #82, #37, #41, #39, #26, #17, #14)
+> Senast kontrollerad mot koden: 2026-12-14 (#15 beslut 30; 2026-12-12 `main` @ c0cf3a9, #15; tidigare #78, #79, #82, #37, #41, #39, #26, #17, #14)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -623,7 +623,9 @@ renderas förrän ops slår på den.
   `refusal` gör jobbet `failed` med kategorin, utan omförsök — `fallbacks` går
   inte att använda i en batch, och samma text ger samma svar.
 - **Bara utkast, aldrig över en människa:** språkversionen skrivs som utkast med
-  `machineTranslated: true, humanReviewed: false` och publiceras aldrig. En
+  `machineTranslated: true, humanReviewed: false` och publiceras aldrig. *Rättat i
+  beslut 30: utkastet kräver `status=draft` på skrivningen — utan den publicerar
+  REST-API:t.* En
   version med `humanReviewed` ikryssat, eller som finns utan `machineTranslated`
   (handskriven), skrivs inte över — inte heller när svenskan ändras. Det är
   stramare än [Innehållsjobb](ops/innehallsjobb.md) regel 6 och den tidigare
@@ -638,6 +640,8 @@ renderas förrän ops slår på den.
 - **Kvar att besluta:** `guide.steps` är en icke-lokaliserad komponent, så stegen
   — guidens huvudinnehåll — delas av alla språk och kan inte översättas utan en
   schemaändring. Relationer (land, kategori) sätts inte på en ny språkversion.
+  *Löst i beslut 29 (stegen per språk) och 30 (workern översätter stegen och sätter
+  relationerna).*
 - **Bortvalt:** en Deployment som pollar (tomgång i timmar); synkrona anrop (dubbla
   priset, och översättning är inte bråttom); att skicka hela blockträdet genom ett
   JSON-schema (stort schema, modellen återger noder den inte ska röra); att
@@ -684,3 +688,54 @@ renderas förrän ops slår på den.
   översättningsfält per steg (t.ex. JSON med text per språk) — dubblerar i18n, syns inte i
   adminpanelens språkväljare och skulle läsas av varje konsument för sig. Att låta
   översättningar ha egna keys — då tappar läsaren sina avbockade steg när hen byter språk.
+
+### 30. Översättningsworkern: stegen, relationerna och de delade fälten på en ny språkversion
+
+**Gäller** (#15, `translator/src/content.ts`, `translator/src/strapi.ts`,
+[Översättningsworkern](ops/oversattning.md#relationer-och-delade-fält))
+
+- **Stegen byggs om från svenskan vid varje översättning** (kontraktet i
+  [Innehållsjobb](ops/innehallsjobb.md) punkt 7): samma antal, ordning, `key`,
+  `prerequisiteSteps`, `actionUrl` och dokumentlista. Modellen får bara texten — stegets
+  `title`, `description`, `warningNote`, `estimatedTime`, `cost` och dokumentens
+  `label`, `description`, `whereToGetIt` — som enheter i samma blockhantering som
+  resten (länkadresser, kod och bilder skickas inte).
+- **Relationer kopieras från svenskan till målspråkets version av samma dokument**
+  (`connect` med `documentId` + `locale`). Strapi 5 behandlar varje relation som
+  lokaliserad oavsett schemats `localized: false`, så en ny språkversion börjar utan.
+  Gäller land, kategori, taggar, förkunskapsguider, relaterade begrepp och artiklar, och
+  stegets myndighet. Finns det relaterade dokumentet inte på målspråket utelämnas länken
+  och loggas (`relation_omitted`, bara id:n).
+- **Bara där målspråket saknar relationen.** En ny språkversion får alla; en befintlig
+  maskinöversättning får bara de som är tomma (t.ex. en kategori som fått en engelsk
+  version sedan sist). En relation som redaktören satt eller ändrat på målspråket rörs
+  inte, och en ändrad relation på svenska följer inte med automatiskt. Stegets myndighet
+  sätts alltid, eftersom stegen byggs om.
+- **Utkast på riktigt: `status=draft` på varje skrivning.** Kontrollerat mot den byggda
+  Strapi 5.36: REST-API:ts `PUT` utan `status` betyder `published` (core-api
+  `getFetchParams`) och publicerar språkversionen direkt efter skrivningen. Det
+  kontrakt beslut 28 bygger på ("ingen `status`-parameter, alltså utkast") stämde inte;
+  det märktes inte förut eftersom publiceringens validering stoppade varje ny
+  språkversion (obligatorisk `provenance`).
+- **En ny språkversion får svenska utkastets delade fält.** Icke-lokaliserade fält
+  (`provenance`; för myndigheter även kontaktuppgifter och `offices`; för artiklar bild,
+  `seo` m.m.) är gemensamma: Strapi kopierar den nya språkversionens värden till alla
+  andra språks utkast, och fyller själv bara vanliga kolumner. Ett utkast utan
+  `provenance` raderade därför `provenance` på det svenska utkastet (kontrollerat).
+  Workern skickar de delade fälten, bara när språket skapas, med värdena från det
+  svenska **utkastet**, så att synkningen skriver samma värden tillbaka och en
+  opublicerad ändring på svenska inte backas. Vid uppdatering av en befintlig
+  språkversion skickas de inte, och då synkar Strapi inget.
+- **Pekar svenskans `provenance.sourceAuthority` på en myndighet utan version på
+  målspråket skapas språket inte än** (`locale_waiting`, omförsök med
+  `shared_link_missing`, till slut `failed`). Länken kan inte sättas, och utan den hade
+  synkningen tömt den på det svenska utkastet. Myndigheten behöver en version på
+  målspråket först — workern översätter myndigheter med text i `whatTheyDo`, andra får en
+  redaktör skapa.
+- **Bortvalt:** Kopiera relationerna vid varje översättning (skriver över en redaktörs
+  val); kopiera de delade fälten från den publicerade svenska versionen (backar
+  opublicerade ändringar på svenskans utkast); skapa språket utan
+  `provenance.sourceAuthority` (tömmer länken på svenska); länka till den svenska
+  myndigheten från målspråket (Strapi avvisar en relation till fel språk); hoppa över
+  relationer helt och låta redaktören sätta dem (det var läget: varje ny språkversion
+  behövde land, kategori och taggar för hand innan publicering).
