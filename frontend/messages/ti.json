@@ -25,7 +25,8 @@
     "skipToContent": "ናብ ትሕዝቶ ኺድ",
     "menu": "ዝርዝር",
     "changeLanguage": "ቋንቋ ቐይር",
-    "chat": "ሕተት"
+    "chat": "ሕተት",
+    "offices": "ቤት ጽሕፈታት"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -69,7 +70,16 @@
     "prerequisiteGuides": "ቅድሚ ምጅማርካ",
     "prerequisiteGuidesIntro": "እዚ መምርሒ እዚ ነዚ ድሮ ከም ዝገበርካዮ ይግምት:",
     "warning": "ኣገዳሲ",
-    "print": "ሕተም ወይ ከም PDF ዓቅብ"
+    "print": "ሕተም ወይ ከም PDF ዓቅብ",
+    "share": "ኣካፍል",
+    "copied": "ተቐዲሑ።",
+    "copyManually": "ካብዚ ቕዳሕ:",
+    "textVersion": "ናይ ጽሑፍ ቅዳሕ",
+    "copyText": "ከም ጽሑፍ ቕዳሕ",
+    "backToGuide": "ናብ መምርሒ ተመለስ",
+    "seeOffices": "ቤት ጽሕፈታት ርአ",
+    "link": "መላግቦ",
+    "totalTimeLabel": "ጠቕላላ ግዜ"
   },
   "concept": {
     "title": "ቃላት",
@@ -391,5 +401,26 @@
     "savedNone": "ገና ዝተዓቀበ ገጽ የለን። ምስ ኢንተርነት ከለኻ ዝኸፈትካዮም ገጻት ብዘይ ኢንተርነት እንደገና ክተንብቦም ምእንቲ ኣብዚ ይዕቀቡ።",
     "savedVersion": "ኢንተርነት የለን – ካብ {date} ዝተዓቀበ ቅዳሕ ትርኢ ኣለኻ።",
     "needsConnection": "ርክብ ኢንተርነት የለን። እዚ ኢንተርነት የድልዮ – ምስ ኢንተርነት ምስ ተራኸብካ እንደገና ፈትን።"
+  },
+  "offices": {
+    "title": "ቤት ጽሕፈት ድለ",
+    "intro": "ኣድራሻታት፡ ናይ ስራሕ ሰዓታትን ቁጽሪ ተሌፎንን ናይ ቤት ጽሕፈታት ሰበ ስልጣን። ቅድሚ ምኻድካ ኩሉ ግዜ ናይቲ ትካል ወብሳይት ኣረጋግጽ።",
+    "city": "ከተማ",
+    "anyCity": "ኩለን ከተማታት",
+    "authority": "ትካል",
+    "anyAuthority": "ኩሎም ትካላት",
+    "filter": "ኣርኢ",
+    "clearFilter": "ኩሎም ቤት ጽሕፈታት ኣርኢ",
+    "none": "ኣብዚ ገና ዝተመዝገበ ቤት ጽሕፈት የለን።",
+    "noneForFilter": "ምስ ምርጫኻ ዝሰማማዕ ቤት ጽሕፈት የለን።",
+    "count": "ብዝሒ ቤት ጽሕፈታት: {count}",
+    "address": "ኣድራሻ",
+    "openingHours": "ናይ ስራሕ ሰዓታት",
+    "phone": "ተሌፎን",
+    "website": "ወብሳይት",
+    "bookingRequired": "ቆጸራ ክትሕዝ ኣለካ",
+    "directions": "መምርሒ መገዲ",
+    "openInMapApp": "ብናይ ካርታ ኣፕ ክፈት",
+    "privacyNote": "ካርታ ኣየርእን ብዛዕባኻ ዝኾነ ነገር ኣይንሰድን። መላግቦ መምርሒ መገዲ ናይቲ ቤት ጽሕፈት ኣድራሻ ጥራይ ሒዙ ናይ ካርታ ኣፕ ይኸፍት።"
   }
 }

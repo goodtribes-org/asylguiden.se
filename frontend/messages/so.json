@@ -25,7 +25,8 @@
     "skipToContent": "U gudub nuxurka",
     "menu": "Liiska",
     "changeLanguage": "Beddel luqadda",
-    "chat": "Weydii"
+    "chat": "Weydii",
+    "offices": "Xafiisyada"
   },
   "home": {
     "heroTitle": "[TODO] Välkommen till Asylguiden",
@@ -69,7 +70,16 @@
     "prerequisiteGuides": "Intaadan bilaabin",
     "prerequisiteGuidesIntro": "Hagahan wuxuu u qaadanayaa inaad horey u samaysay tan:",
     "warning": "Muhiim",
-    "print": "Daabac ama u keydi PDF ahaan"
+    "print": "Daabac ama u keydi PDF ahaan",
+    "share": "La wadaag",
+    "copied": "Waa la koobiyeeyay.",
+    "copyManually": "Halkan ka koobiyee:",
+    "textVersion": "Nooca qoraalka",
+    "copyText": "U koobiyee qoraal ahaan",
+    "backToGuide": "Ku noqo hagaha",
+    "seeOffices": "Arag xafiisyada",
+    "link": "Xiriir",
+    "totalTimeLabel": "Wadarta waqtiga"
   },
   "concept": {
     "title": "Erayo",
@@ -391,5 +401,26 @@
     "savedNone": "Weli bog lama kaydin. Bogagga aad furto adigoo internetka ku xiran ayaa halkan lagu kaydiyaa, si aad mar kale ugu akhrin karto internet la'aan.",
     "savedVersion": "Internet ma jiro – waxaad aragtaa nuqul la kaydiyay {date}.",
     "needsConnection": "Internet kuma xirnid. Tani waxay u baahan tahay internet – isku day mar kale marka aad ku xiran tahay."
+  },
+  "offices": {
+    "title": "Hel xafiis",
+    "intro": "Cinwaannada, saacadaha furitaanka iyo lambarrada taleefanka ee xafiisyada hay'adaha. Had iyo jeer ka hubi bogga hay'adda ka hor intaadan tagin.",
+    "city": "Magaalada",
+    "anyCity": "Dhammaan magaalooyinka",
+    "authority": "Hay'adda",
+    "anyAuthority": "Dhammaan hay'adaha",
+    "filter": "Muuji",
+    "clearFilter": "Muuji dhammaan xafiisyada",
+    "none": "Weli xafiisyo halkan laguma qorin.",
+    "noneForFilter": "Ma jiraan xafiisyo ku habboon doorashadaada.",
+    "count": "Tirada xafiisyada: {count}",
+    "address": "Cinwaanka",
+    "openingHours": "Saacadaha furitaanka",
+    "phone": "Taleefanka",
+    "website": "Bogga internetka",
+    "bookingRequired": "Waa inaad ballan qabsataa",
+    "directions": "Tilmaamaha jidka",
+    "openInMapApp": "Ku fur app-ka khariidadda",
+    "privacyNote": "Ma muujinno khariidad waxna kaama dirno. Xiriirka tilmaamaha jidka wuxuu furaa app khariidad oo wata cinwaanka xafiiska oo keliya."
   }
 }
