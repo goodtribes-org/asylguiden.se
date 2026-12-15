@@ -25,7 +25,8 @@
     "skipToContent": "Hoppa till innehållet",
     "menu": "Meny",
     "changeLanguage": "Byt språk",
-    "chat": "Fråga"
+    "chat": "Fråga",
+    "offices": "Kontor"
   },
   "home": {
     "heroTitle": "Välkommen till Asylguiden",
@@ -69,7 +70,16 @@
     "prerequisiteGuides": "Innan du börjar",
     "prerequisiteGuidesIntro": "Den här guiden förutsätter att du redan har gjort det här:",
     "warning": "Viktigt",
-    "print": "Skriv ut eller spara som PDF"
+    "print": "Skriv ut eller spara som PDF",
+    "share": "Dela",
+    "copied": "Kopierat.",
+    "copyManually": "Kopiera härifrån:",
+    "textVersion": "Textversion",
+    "copyText": "Kopiera som text",
+    "backToGuide": "Tillbaka till guiden",
+    "seeOffices": "Se kontor",
+    "link": "Länk",
+    "totalTimeLabel": "Total tid"
   },
   "concept": {
     "title": "Begrepp",
@@ -382,5 +392,26 @@
       "delete": "Ta bort mitt svar",
       "deleted": "Ditt svar är borttaget."
     }
+  },
+  "offices": {
+    "title": "Hitta kontor",
+    "intro": "Adresser, öppettider och telefonnummer till myndigheternas kontor. Kontrollera alltid på myndighetens egen webbplats innan du går dit.",
+    "city": "Stad",
+    "anyCity": "Alla städer",
+    "authority": "Myndighet",
+    "anyAuthority": "Alla myndigheter",
+    "filter": "Visa",
+    "clearFilter": "Visa alla kontor",
+    "none": "Det finns inga kontor här ännu.",
+    "noneForFilter": "Inga kontor matchar ditt val.",
+    "count": "Antal kontor: {count}",
+    "address": "Adress",
+    "openingHours": "Öppettider",
+    "phone": "Telefon",
+    "website": "Webbplats",
+    "bookingRequired": "Du måste boka tid",
+    "directions": "Vägbeskrivning",
+    "openInMapApp": "Öppna i kartappen",
+    "privacyNote": "Vi visar ingen karta och skickar ingenting om dig. Länken till vägbeskrivningen öppnar en kartapp med bara kontorets adress."
   }
 }

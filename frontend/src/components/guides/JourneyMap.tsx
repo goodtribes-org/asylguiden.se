@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Clock, ExternalLink, FileText, Phone, Wallet } from "lucide-react";
+import { Clock, ExternalLink, FileText, MapPin, Phone, Wallet } from "lucide-react";
 import type { GuideStep } from "@/types";
 import type { ConceptTip } from "@/lib/concept-linking";
 import { ContentBlocks } from "@/components/content/ContentBlocks";
@@ -8,6 +8,7 @@ import { StepCheckbox } from "./StepProgress";
 import { StepReportForm } from "./StepReportForm";
 import { StepReportSummary } from "./StepReportSummary";
 import { officeCities, type StepSummary } from "@/lib/step-report-aggregate";
+import { officesHref } from "@/lib/offices";
 
 /**
  * Anchor id for a step: `step-<key>`. Derived from `key`, so links survive
@@ -68,6 +69,7 @@ export function JourneyMap({
   guideDocumentId,
   locale,
   reportSummaries = {},
+  officesBase,
 }: {
   steps: GuideStep[];
   /** Concepts marked in the step descriptions (#32); see ConceptLinker. */
@@ -77,6 +79,8 @@ export function JourneyMap({
   locale?: string;
   /** User-reported aggregates by step key (#37), already past the minimums. */
   reportSummaries?: Record<string, StepSummary>;
+  /** Country path (`/sv/se`) for linking a step's authority to its offices (#114). */
+  officesBase?: string;
 }) {
   const t = useTranslations("guide");
 
@@ -174,6 +178,15 @@ export function JourneyMap({
                     )}
                     {authority.interpreterAvailable && (
                       <span className="mt-1 block text-gray-600">{t("interpreterAvailable")}</span>
+                    )}
+                    {officesBase && authority.slug && (authority.offices ?? []).length > 0 && (
+                      <a
+                        href={officesHref(officesBase, authority.slug)}
+                        className="mt-1 inline-flex items-center gap-1.5 text-primary-700 underline hover:text-primary-800 print:hidden"
+                      >
+                        <MapPin aria-hidden="true" className="h-4 w-4" />
+                        {t("seeOffices")}
+                      </a>
                     )}
                   </dd>
                 </div>

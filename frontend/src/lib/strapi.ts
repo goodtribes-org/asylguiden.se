@@ -1,6 +1,7 @@
 import qs from "qs";
 import { cache } from "react";
-import type { Article, Category, Country, FAQ, Homepage, EmergencyBanner, EmergencyNumber, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
+import type { Article, Authority, Category, Country, FAQ, Homepage, EmergencyBanner, EmergencyNumber, Concept, Guide, CommunityTip, StrapiResponse } from "@/types";
+import type { OfficeAuthority } from "@/lib/offices";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { routing } from "@/i18n/routing";
 import { officeCities } from "@/lib/step-report-aggregate";
@@ -509,6 +510,52 @@ export async function getGuidesByAuthority(locale: string, authoritySlug: string
     },
     { tags: ["guides"] }
   );
+}
+
+// Offices (#114)
+
+const OFFICE_AUTHORITY_QUERY = {
+  fields: ["name", "slug", "phone", "website", "bookingRequired", "interpreterAvailable"],
+  populate: { offices: true },
+  sort: ["name:asc"],
+  pagination: { pageSize: 100 },
+};
+
+/**
+ * Published authorities of one country, with their offices, for the office
+ * finder. Authorities are localized and many exist only in Swedish, so any
+ * authority missing in the reader's locale is filled in from the default
+ * locale (marked by its `locale`, so the page can set `lang`) rather than
+ * dropped — an office does not stop existing because its name is untranslated.
+ *
+ * Never throws: an unreachable CMS (or a CI build without one) gives an empty
+ * list, and the page says there are no offices.
+ */
+export async function getOfficeAuthorities(locale: string, country: string): Promise<OfficeAuthority[]> {
+  const fetchLocale = async (loc: string) =>
+    (
+      await fetchStrapi<Authority[]>(
+        "/authorities",
+        { ...OFFICE_AUTHORITY_QUERY, locale: loc, filters: countryFilter(country) },
+        { tags: ["authorities"] }
+      )
+    ).data ?? [];
+
+  try {
+    const own = await fetchLocale(locale);
+    const all = locale === routing.defaultLocale ? own : [...own];
+    if (locale !== routing.defaultLocale) {
+      const have = new Set(own.map((a) => a.documentId));
+      for (const a of await fetchLocale(routing.defaultLocale)) {
+        if (!have.has(a.documentId)) all.push(a);
+      }
+    }
+    return all
+      .filter((a) => (a.offices ?? []).length > 0)
+      .map((a) => ({ ...a, locale: a.locale ?? locale }));
+  } catch {
+    return [];
+  }
 }
 
 // Community tips (#35)

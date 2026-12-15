@@ -19,3 +19,21 @@
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
 }
+
+/* Print / "save as PDF" (#114). Pages hide their own chrome with `print:hidden`;
+   this only sets the paper basics. Equal @page margins suit LTR and RTL alike. */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  html {
+    font-size: 11pt;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  #main-content {
+    min-height: 0;
+  }
+}
