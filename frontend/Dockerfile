@@ -56,6 +56,13 @@ COPY --from=builder /app/frontend/scripts/migrate-on-start.mjs ./frontend/script
 COPY --from=builder /app/frontend/docker-entrypoint.sh ./frontend/docker-entrypoint.sh
 ENV PRISMA_CLI=/app/prisma-cli/node_modules/prisma/build/index.js
 
+# Build info for the version route (#112): the commit CI built from (GIT_SHA
+# build-arg, `dev` without it) and when this image was built. Written with node
+# so the JSON is always well formed; owned by root, read-only for the app user.
+ARG GIT_SHA=dev
+ENV BUILD_INFO_FILE=/app/build-info.json
+RUN node -e 'require("fs").writeFileSync(process.env.BUILD_INFO_FILE, JSON.stringify({ commit: process.env.GIT_SHA || "dev", builtAt: new Date().toISOString() }) + "\n")'
+
 USER nextjs
 
 EXPOSE 3000
