@@ -1,6 +1,6 @@
 # När man kallar på ops
 
-> Senast kontrollerad mot koden: 2026-12-02 (`main` @ bb40506, #42)
+> Senast kontrollerad mot koden: 2026-12-15 (`main` @ 815d4bc, #112)
 
 ## Regeln
 
@@ -24,6 +24,24 @@ det i repot förrän det deklarerades i `chart/values.yaml`.
 
 Du behöver alltså aldrig röra klustret för att få ut en kodändring. Följ
 pipelinen till ett resultat innan du går vidare.
+
+### Kontrollera att den nya versionen faktiskt körs
+
+En grön pipeline och sidor som svarar 200 bevisar inte att utrullningen gick igenom:
+de gamla poddarna fortsätter svara om de nya inte kan starta (det hände 2026-12-09–14,
+då varje image-hämtning misslyckades i flera dagar utan att någon märkte det). Varje
+tjänst rapporterar därför vilken commit den byggdes från (#112):
+
+```bash
+curl -s https://asylguiden.se/api/version           # frontend
+curl -s https://content.asylguiden.se/api/version   # backend (Strapi)
+```
+
+Svaret är `{"commit":"<sha>","builtAt":"<tid>"}`. När utrullningen är klar ska
+`commit` vara merge-committens SHA på `main`. Visar den fortfarande en äldre commit
+en stund efter att deploy-körningen blev grön: kalla på ops. MCP-servern har samma
+uppgift under `version` i sin hälsokontroll (`/healthz`), som bara nås inifrån klustret.
+`commit` är `dev` i allt som inte byggts av CI.
 
 ## Vad du gör själv
 

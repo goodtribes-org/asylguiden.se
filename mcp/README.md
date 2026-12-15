@@ -15,7 +15,7 @@ docker build -f mcp/Dockerfile .     # build context is the repo root
 | Path | Auth | |
 |---|---|---|
 | `POST /mcp` | Bearer token | MCP JSON-RPC (stateless Streamable HTTP, JSON responses) |
-| `GET /healthz` | none | liveness/readiness, `{"status":"ok"}` |
+| `GET /healthz` | none | liveness/readiness, `{"status":"ok","version":{"commit":"<sha>","builtAt":"<iso>"}}` — `commit` is `dev` outside a CI-built image (#112) |
 
 `GET`/`DELETE /mcp` return 405: the server is stateless (a fresh MCP server per
 request), so there is no session and no standalone SSE stream.

@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Logger } from 'pino';
 import { TokenAuth } from './auth';
+import { readBuildInfo, type BuildInfo } from './build-info';
 import { MeiliClient, StrapiClient, type FetchLike } from './clients';
 import type { Config } from './config';
 import { RateLimiter } from './rate-limit';
@@ -45,7 +46,13 @@ export interface App {
  * in stateless mode: a fresh McpServer + transport per POST, no session state,
  * so any replica can serve any request.
  */
-export function createApp(config: Config, logger: Logger, options: { fetch?: FetchLike } = {}): App {
+export function createApp(
+  config: Config,
+  logger: Logger,
+  options: { fetch?: FetchLike; buildInfo?: BuildInfo } = {},
+): App {
+  // Commit + build time only (#112), so a rollout can be checked on the health route.
+  const version = options.buildInfo ?? readBuildInfo();
   const deps = createToolDeps(config, options.fetch);
   const auth = new TokenAuth(config.MCP_AUTH_TOKEN);
   const rateLimiter = new RateLimiter(config.RATE_LIMIT_MAX, config.RATE_LIMIT_WINDOW_MS);
@@ -80,7 +87,7 @@ export function createApp(config: Config, logger: Logger, options: { fetch?: Fet
 
     async function handle(): Promise<void> {
       if (path === HEALTH_PATH && req.method === 'GET') {
-        sendJson(res, 200, { status: 'ok' });
+        sendJson(res, 200, { status: 'ok', version });
         return;
       }
       if (path !== MCP_PATH) {

@@ -43,6 +43,13 @@ COPY --from=prod-deps --chown=mcp:mcp /app/mcp/node_modules ./mcp/node_modules
 COPY --from=builder --chown=mcp:mcp /app/mcp/dist ./mcp/dist
 COPY --from=builder --chown=mcp:mcp /app/mcp/package.json ./mcp/package.json
 
+# Build info for the version route (#112): the commit CI built from (GIT_SHA
+# build-arg, `dev` without it) and when this image was built. Written with node
+# so the JSON is always well formed; owned by root, read-only for the app user.
+ARG GIT_SHA=dev
+ENV BUILD_INFO_FILE=/app/build-info.json
+RUN node -e 'require("fs").writeFileSync(process.env.BUILD_INFO_FILE, JSON.stringify({ commit: process.env.GIT_SHA || "dev", builtAt: new Date().toISOString() }) + "\n")'
+
 USER mcp
 WORKDIR /app/mcp
 
