@@ -48,7 +48,21 @@ describe('MCP HTTP server', () => {
   test('health endpoint answers without a token', async () => {
     const res = await fetch(`${app.base}/healthz`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { status: 'ok' });
+    assert.deepEqual(await res.json(), { status: 'ok', version: { commit: 'dev', builtAt: null } });
+  });
+
+  test('health endpoint reports the build it runs (#112)', async () => {
+    const log = captureStream();
+    const buildInfo = { commit: 'a'.repeat(40), builtAt: '2026-12-15T10:00:00.000Z' };
+    const { server } = createApp(testConfig(), createLogger('info', log.stream), { buildInfo });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const res = await fetch(`http://127.0.0.1:${port}/healthz`);
+      assert.deepEqual(await res.json(), { status: 'ok', version: buildInfo });
+    } finally {
+      await new Promise((r) => server.close(() => r(undefined)));
+    }
   });
 
   test('missing and wrong tokens get the same 401', async () => {
