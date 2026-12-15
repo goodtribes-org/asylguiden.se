@@ -382,5 +382,14 @@
       "delete": "Ta bort mitt svar",
       "deleted": "Ditt svar är borttaget."
     }
+  },
+  "offline": {
+    "title": "Du är offline",
+    "body": "Den här sidan går inte att visa utan internet. Chatten, sökningen och inloggningen fungerar bara när du är uppkopplad. Guider och andra sidor som du har öppnat förut sparas på den här enheten och går att läsa utan internet.",
+    "retry": "Försök igen",
+    "savedHeading": "Sparade på den här enheten",
+    "savedNone": "Inga sidor är sparade än. Sidor som du öppnar när du är uppkopplad sparas här, så att du kan läsa dem igen utan internet.",
+    "savedVersion": "Offline – du ser en sparad version från {date}.",
+    "needsConnection": "Du är offline. Det här kräver internet – försök igen när du är uppkopplad."
   }
 }

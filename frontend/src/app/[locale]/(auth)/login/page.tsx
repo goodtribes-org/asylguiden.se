@@ -20,6 +20,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const t = useTranslations("auth");
+  const tOffline = useTranslations("offline");
   const locale = useLocale();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -34,11 +35,22 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginForm) {
     setError(null);
-    const result = await signIn("credentials", {
-      email: data.email,
-      password: data.password,
-      redirect: false,
-    });
+    // Offline, say so (#113) — never "wrong email or password".
+    if (!navigator.onLine) {
+      setError(tOffline("needsConnection"));
+      return;
+    }
+    let result;
+    try {
+      result = await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+    } catch {
+      setError(tOffline("needsConnection"));
+      return;
+    }
 
     if (result?.error) {
       setError(t("invalidCredentials"));

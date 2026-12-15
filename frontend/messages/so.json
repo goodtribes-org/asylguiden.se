@@ -382,5 +382,14 @@
       "delete": "Tirtir jawaabtayda",
       "deleted": "Jawaabtaada waa la tirtiray."
     }
+  },
+  "offline": {
+    "title": "Internet kuma xirnid",
+    "body": "Boggani wuxuu u baahan yahay internet. Wada-sheekeysiga, raadinta iyo gelitaanku waxay shaqeeyaan oo keliya marka aad internetka ku xiran tahay. Hagayaasha iyo bogagga kale ee aad hore u furtay waxay ku kaydsan yihiin qalabkan, waxaana la akhrin karaa internet la'aan.",
+    "retry": "Isku day mar kale",
+    "savedHeading": "Ku kaydsan qalabkan",
+    "savedNone": "Weli bog lama kaydin. Bogagga aad furto adigoo internetka ku xiran ayaa halkan lagu kaydiyaa, si aad mar kale ugu akhrin karto internet la'aan.",
+    "savedVersion": "Internet ma jiro – waxaad aragtaa nuqul la kaydiyay {date}.",
+    "needsConnection": "Internet kuma xirnid. Tani waxay u baahan tahay internet – isku day mar kale marka aad ku xiran tahay."
   }
 }

@@ -382,5 +382,14 @@
       "delete": "Remove my answer",
       "deleted": "Your answer has been removed."
     }
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "This page cannot be shown without an internet connection. The chat, search and login only work when you are online. Guides and other pages you have opened before are saved on this device and can be read without internet.",
+    "retry": "Try again",
+    "savedHeading": "Saved on this device",
+    "savedNone": "No pages saved yet. Pages you open while online are saved here, so you can read them again without internet.",
+    "savedVersion": "Offline – you are seeing a saved version from {date}.",
+    "needsConnection": "You are offline. This needs an internet connection – try again when you are online."
   }
 }

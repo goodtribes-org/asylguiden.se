@@ -26,6 +26,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
+  const tOffline = useTranslations("offline");
   const locale = useLocale();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -40,16 +41,27 @@ export default function RegisterPage() {
 
   async function onSubmit(data: RegisterForm) {
     setError(null);
+    // Offline, say so (#113) instead of failing silently.
+    if (!navigator.onLine) {
+      setError(tOffline("needsConnection"));
+      return;
+    }
 
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          password: data.password,
+        }),
+      });
+    } catch {
+      setError(tOffline("needsConnection"));
+      return;
+    }
 
     if (!res.ok) {
       const json = await res.json();

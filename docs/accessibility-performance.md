@@ -89,6 +89,64 @@ a web font loads and is never invisible.
 - `npm run lint --workspace=frontend` is clean (acceptance criterion 5). This
   includes a pre-existing `set-state-in-effect` error in `useSearch`.
 
+## Offline reading (#113)
+
+The site is an installable PWA, and pages a reader has opened can be read again
+without a connection. The policy is all in `frontend/public/sw.js`, a
+hand-written service worker of about 350 lines (no library), so it can be
+reviewed in one sitting. Decision and rejected alternatives: beslutslogg 31.
+
+| What | How it is handled |
+|---|---|
+| Guides, concepts, articles, categories, FAQ, a country's home page, privacy | Network first. The saved copy is used if the network fails, or after 10 s on a weak connection. Up to 60 pages, oldest dropped first. |
+| `/_next/static` (JS, CSS, fonts) and same-origin images | Cache first. They are content-hashed, so they never go stale. Up to 150 assets and 40 images. |
+| Every `/api/` route: chat, search, auth/session, progress, bookmarks, analytics … | **Never cached.** The worker does not touch them. |
+| Login, register, profile, "Mina vägar", bookmarks, chat, search, any URL with a query string, POST and every other non-GET request, Next's client-navigation (RSC) requests | **Never cached.** Network only. If the network fails, the offline page is shown. |
+| The offline page `/<locale>/offline` | Kept once per locale the reader has used, with its CSS and scripts. It is cleared on every deploy. |
+
+- **Why the stored pages are not personal.** No page on the allowlist reads cookies
+  or the session on the server. Signed-in state (progress checklist, bookmark
+  button) comes from `/api/` calls, which are never cached. A copy is stored
+  without its response headers. `src/lib/offline-cache.test.ts` fails the build if
+  a page on the allowlist (or anything it imports) starts importing `@/lib/auth`,
+  `next-auth`, `next/headers` or `@/lib/saved-items`. If that ever has to change,
+  take the page off the allowlist in `sw.js` first.
+- **"Mina vägar" is not offline.** The plan assumed the checklist was stored on the
+  device. It is not: it is server-side (`StepProgress`, #33), for signed-in users
+  only. It is personal, so it is never cached. Offline, the checklist on a saved
+  guide does not render, so the guide reads as it does for a signed-out reader.
+  `/profile/paths` shows the offline page.
+- **Notice.** When the worker answers from its cache, the page shows "Offline – du
+  ser en sparad version från <datum>" in a polite status region.
+- **Chat and login offline.** Opened offline, they show the offline page in the
+  reader's language. If the connection drops on an open page, the chat already
+  says "could not reach the server" (`chat.errors.network`). Login and register
+  now say "you are offline" instead of "wrong e-mail or password" or nothing.
+- **Cost on the critical path.** Registration waits for the `load` event and runs
+  only in production builds. The page-side code (`OfflineSupport`) is about 1 KiB
+  gzip in the shared layout chunk. `sw.js` itself is about 5 KiB gzip, downloaded
+  after load. Pages reached by client-side navigation, and the first page of a
+  visit, are fetched once more as HTML so they can be stored. That is skipped
+  when the browser's "save data" mode is on.
+- **Deploys.** The page registers `/sw.js?v=<build>`, where `<build>` is fixed
+  at `next build` (`SW_VERSION`, or the build time). A new build installs the
+  worker again, and it deletes the previous build's caches. Saved pages and hashed
+  assets are kept across deploys on purpose: otherwise every merge would empty a
+  reader's offline guides. To clear those too, bump `SCHEMA` in `sw.js`.
+- **Kill switch.** If the worker misbehaves in production, replace `sw.js` with
+  one that deletes every `ag-*` cache and calls `self.registration.unregister()`.
+  Remove the registration in `OfflineSupport`, then deploy. Browsers check
+  `/sw.js` for updates on navigation, and the new build version forces that.
+- **Manifest.** `/<locale>/manifest.webmanifest`, one per locale. Each has its
+  `lang`, its `dir` (`rtl` for ar and fa), the site name in that language, and
+  `start_url` `/<locale>`. Opened offline, the start URL shows the newest saved
+  home page for that language. The icons in `public/icons/` are a plain
+  placeholder (white "A" on the primary blue) until there is a logo.
+
+Still open: a Lighthouse run against a deployed build. Lighthouse 12 dropped
+the PWA category, so "installable" is now checked in Chrome DevTools →
+Application → Manifest.
+
 ## Checked and already right
 
 - RTL: no physical direction classes. `<html lang dir>` is set per locale, and
