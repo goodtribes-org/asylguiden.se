@@ -25,7 +25,8 @@
     "skipToContent": "Skip to content",
     "menu": "Menu",
     "changeLanguage": "Change language",
-    "chat": "Ask"
+    "chat": "Ask",
+    "offices": "Offices"
   },
   "home": {
     "heroTitle": "Welcome to Asylguiden",
@@ -69,7 +70,16 @@
     "prerequisiteGuides": "Before you start",
     "prerequisiteGuidesIntro": "This guide assumes you have already done this:",
     "warning": "Important",
-    "print": "Print or save as PDF"
+    "print": "Print or save as PDF",
+    "share": "Share",
+    "copied": "Copied.",
+    "copyManually": "Copy from here:",
+    "textVersion": "Text version",
+    "copyText": "Copy as text",
+    "backToGuide": "Back to the guide",
+    "seeOffices": "See offices",
+    "link": "Link",
+    "totalTimeLabel": "Total time"
   },
   "concept": {
     "title": "Concepts",
@@ -382,5 +392,26 @@
       "delete": "Remove my answer",
       "deleted": "Your answer has been removed."
     }
+  },
+  "offices": {
+    "title": "Find an office",
+    "intro": "Addresses, opening hours and phone numbers of the authorities' offices. Always check the authority's own website before you go.",
+    "city": "City",
+    "anyCity": "All cities",
+    "authority": "Authority",
+    "anyAuthority": "All authorities",
+    "filter": "Show",
+    "clearFilter": "Show all offices",
+    "none": "There are no offices listed here yet.",
+    "noneForFilter": "No offices match your choice.",
+    "count": "Number of offices: {count}",
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "phone": "Phone",
+    "website": "Website",
+    "bookingRequired": "You must book an appointment",
+    "directions": "Directions",
+    "openInMapApp": "Open in map app",
+    "privacyNote": "We show no map and send nothing about you. The directions link opens a map app with only the office's address."
   }
 }

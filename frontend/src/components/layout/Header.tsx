@@ -24,6 +24,7 @@ export function Header({ countries }: { countries: CountryOption[] }) {
     { href: `${base}/guides`, label: t("guides") },
     { href: `${base}/concepts`, label: t("concepts") },
     { href: `${base}/faq`, label: t("faq") },
+    { href: `${base}/offices`, label: t("offices") },
     { href: `${base}/search`, label: t("search") },
     ...(chatAvailable ? [{ href: `${base}/chat`, label: t("chat") }] : []),
   ];

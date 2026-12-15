@@ -1,6 +1,6 @@
 # Skapa en guide
 
-> Senast kontrollerad mot koden: 2026-12-08 (#42, #14)
+> Senast kontrollerad mot koden: 2026-12-15 (#42, #14, #114)
 
 En **guide** beskriver en väg genom en process: gå hit först, ta med det här, gå
 sedan dit. Den visas som en karta med numrerade steg. Allt görs i Strapis
@@ -16,6 +16,11 @@ administrationsgränssnitt (adminpanelen) — du behöver inte röra någon kod.
   (innehållstypen Authority). Sex vanliga svenska myndigheter finns förberedda
   som utkast — utan telefonnummer, med flit. Saknas en, skapa den först och
   fyll i kontaktuppgifter bara från myndighetens egen webbplats.
+- **Kontor syns för läsarna** (#114). Myndighetens *offices* (adress, stad,
+  öppettider) listas på kontorssidan `/sv/se/offices`, som går att filtrera på stad
+  och myndighet, och varje steg med en myndighet som har kontor länkar dit. Fyll i
+  **address** och **city**: utan dem visas ingen vägbeskrivning. Länken byggs bara
+  av adressen — ingen karta bäddas in.
 
 ## Steg för steg i adminpanelen
 

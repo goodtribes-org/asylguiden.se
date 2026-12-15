@@ -10,6 +10,7 @@ import { MachineTranslationNotice } from "@/components/content/MachineTranslatio
 import { JourneyMap } from "@/components/guides/JourneyMap";
 import { StepProgressProvider } from "@/components/guides/StepProgress";
 import { PrintButton } from "@/components/guides/PrintButton";
+import { ShareButton } from "@/components/guides/ShareButton";
 import { GuideUsageBeacon } from "@/components/guides/GuideUsageBeacon";
 import { CommunityTips } from "@/components/community/CommunityTips";
 import { countryPath, DEFAULT_COUNTRY } from "@/lib/countries";
@@ -118,6 +119,23 @@ function GuideContent({
               </span>
             )}
             <PrintButton label={t("guide.print")} />
+            {/* #114: the browser's share sheet, or copy the link; no share widgets. */}
+            <ShareButton
+              title={guide.title}
+              summary={guide.summary}
+              path={`${base}/guides/${guide.slug}`}
+              labels={{
+                share: t("guide.share"),
+                copied: t("guide.copied"),
+                copyManually: t("guide.copyManually"),
+              }}
+            />
+            <Link
+              href={`${base}/guides/${guide.slug}/text`}
+              className="text-sm font-medium text-primary-700 underline hover:text-primary-800 print:hidden"
+            >
+              {t("guide.textVersion")}
+            </Link>
           </div>
         </header>
 
@@ -166,6 +184,7 @@ function GuideContent({
                   guideDocumentId={guide.documentId}
                   locale={locale}
                   reportSummaries={reportSummaries}
+                  officesBase={base}
                 />
               </StepProgressProvider>
             </div>
