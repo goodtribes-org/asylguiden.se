@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Inter, Noto_Sans_Arabic, Noto_Sans_Ethiopic } from "next/font/google";
@@ -6,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CountryEmergencyBanner } from "@/components/layout/CountryNotices";
+import { OfflineSupport } from "@/components/layout/OfflineSupport";
 import { getActiveCountryCodes, getCountryNotices } from "@/lib/strapi";
 import { countryDisplayName } from "@/lib/countries";
 import "../globals.css";
@@ -39,6 +41,22 @@ const notoEthiopic = Noto_Sans_Ethiopic({
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
+};
+
+// Installable app (#113): the manifest is per locale, so an installed app
+// keeps its language, name and writing direction.
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "common" });
+  return {
+    manifest: `/${locale}/manifest.webmanifest`,
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: t("siteName"), statusBarStyle: "default" },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#1d4ed8",
 };
 
 export function generateStaticParams() {
@@ -93,6 +111,8 @@ export default async function LocaleLayout({ children, params }: Props) {
           </a>
           <CountryEmergencyBanner notices={notices} />
           <Header countries={countries} />
+          {/* "Offline – saved copy from <date>" when the service worker answered (#113). */}
+          <OfflineSupport />
           <div id="main-content" tabIndex={-1} className="min-h-screen focus:outline-none">
             {children}
           </div>

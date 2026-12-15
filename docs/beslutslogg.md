@@ -1,6 +1,6 @@
 # Beslutslogg
 
-> Senast kontrollerad mot koden: 2026-12-14 (#15 beslut 30; 2026-12-12 `main` @ c0cf3a9, #15; tidigare #78, #79, #82, #37, #41, #39, #26, #17, #14)
+> Senast kontrollerad mot koden: 2026-12-15 (#113 beslut 31; 2026-12-14 #15 beslut 30; 2026-12-12 `main` @ c0cf3a9, #15; tidigare #78, #79, #82, #37, #41, #39, #26, #17, #14)
 
 Varför systemet ser ut som det gör. Varje beslut har **skälet** och de
 **alternativ som valdes bort** — ett beslut utan förkastade alternativ går inte att
@@ -739,3 +739,33 @@ renderas förrän ops slår på den.
   myndigheten från målspråket (Strapi avvisar en relation till fel språk); hoppa över
   relationer helt och låta redaktören sätta dem (det var läget: varje ny språkversion
   behövde land, kategori och taggar för hand innan publicering).
+
+### 31. Offline: egen service worker, allowlist över sparbara sidor
+
+**Gäller** (#113, `frontend/public/sw.js`,
+[Tillgänglighet och låg bandbredd](accessibility-performance.md#offline-reading-113))
+
+- **En handskriven service worker, inget bibliotek.** Hela policyn — vad som sparas,
+  vad som aldrig sparas — ryms i en fil som går att granska rad för rad. Det väger
+  tyngre här än färdiga strategier: felet vi inte får göra är att spara något
+  personligt.
+- **Bara sidor på en allowlist sparas** (guider, begrepp, artiklar, kategorier, FAQ,
+  ett lands startsida, integritetssidan), och bara utan query string. Allt under
+  `/api/`, konto-, chatt- och söksidor, RSC-anrop och allt som inte är GET går förbi
+  workern. `Cache-Control` används inte som signal: Next.js skickar
+  `private, no-store` för varje serverrenderad sida, även för guider som är lika för
+  alla. Att sidorna på listan inte läser cookies eller session på servern vaktas av
+  `src/lib/offline-cache.test.ts`.
+- **Sparade sidor och hashade filer överlever en deploy.** Bara föregående bygges
+  offlinesidor rensas. Planen sa "versionerade cacher rensas vid deploy". Vi
+  deployar flera gånger i veckan, så det hade tömt läsarens sparade guider varje
+  gång. `SCHEMA` i `sw.js` höjs när allt ska rensas.
+- **"Mina vägar" görs inte tillgänglig offline.** Den ligger på servern (#33), inte
+  lokalt som planen antog, och den är personlig.
+- **Bortvalt:** next-pwa. Det är ounderhållet och kräver webpack, och vi bygger med
+  Turbopack. Serwist är efterföljaren, men den kopplas in i bygget och behöver
+  egen konfiguration för Turbopack. Den lägger till beroenden för något som är
+  ~350 rader, och dess färdiga strategier cachar bredare än vi vill. Vi valde
+  också bort att lita på `Cache-Control` (se ovan), att förhandsladda alla sju
+  språks offlinesidor (sju sidor för en läsare som använder ett språk) och att
+  rensa allt vid varje deploy (se ovan).
